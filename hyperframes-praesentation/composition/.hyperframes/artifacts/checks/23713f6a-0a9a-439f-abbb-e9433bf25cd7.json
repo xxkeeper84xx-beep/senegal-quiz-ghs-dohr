@@ -1,0 +1,1639 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 481 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/tmp/claude-0/-home-user-senegal-quiz-ghs-dohr/158d10c0-db70-5f5a-9935-e6ba6188d9f8/scratchpad/hf/deck/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 5,
+    "findings": [
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 36.111,
+        "selector": "aside.card.side > ol:nth-of-type(1) > li:nth-of-type(4)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1416,
+          "top": 869.37,
+          "right": 1652.52,
+          "bottom": 1018.37,
+          "width": 236.52,
+          "height": 149
+        },
+        "containerSelector": "#scene-zyklus > aside:nth-of-type(1)",
+        "text": "Ein Zyklus: von Tiefpunkt zu Tiefpunkt.",
+        "fixHint": "Text is 237px x 149px inside 520px x 653px and overflows by up to 115px; increase the container height to at least ~768px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 1300,
+          "top": 250,
+          "right": 1820,
+          "bottom": 903,
+          "width": 520,
+          "height": 653
+        },
+        "overflow": {
+          "bottom": 115.37
+        },
+        "dataAttributes": {
+          "data-frag": "32",
+          "data-frag-type": "up",
+          "data-shown": "1"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1416,
+          "y": 869.37,
+          "width": 236.52,
+          "height": 149
+        },
+        "firstSeen": 36.111,
+        "lastSeen": 36.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.111
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 36.111,
+        "selector": "div.graphbig > svg:nth-of-type(1) > g:nth-of-type(7) > path:nth-of-type(1)",
+        "message": "Connector path endpoints render 123px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 283.44,
+          "top": 881.36,
+          "right": 864.69,
+          "bottom": 881.36,
+          "width": 581.25,
+          "height": 0
+        },
+        "containerSelector": "div.graphbig > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-start\",\"localName\":\"marker-start\",\"namespaceURI\":null,\"before\":\"url(#zarrO)\",\"after\":\"url(#zarrO)\"},{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#zarrO)\",\"after\":\"url(#zarrO)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 283.44,
+          "y": 881.36,
+          "width": 581.25,
+          "height": 0
+        },
+        "firstSeen": 36.111,
+        "lastSeen": 36.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.111
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 36.111,
+        "selector": "div.graphbig > svg:nth-of-type(1) > g:nth-of-type(7) > path:nth-of-type(1)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 283.44,
+          "top": 881.36,
+          "right": 864.69,
+          "bottom": 881.36,
+          "width": 581.25,
+          "height": 0
+        },
+        "containerSelector": "div.graphbig > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-start\",\"localName\":\"marker-start\",\"namespaceURI\":null,\"before\":\"url(#zarrO)\",\"after\":\"url(#zarrO)\"},{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#zarrO)\",\"after\":\"url(#zarrO)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 283.44,
+          "y": 881.36,
+          "width": 581.25,
+          "height": 0
+        },
+        "firstSeen": 36.111,
+        "lastSeen": 36.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.111
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 93.889,
+        "selector": "#scene-l1 > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(7) > path:nth-of-type(1)",
+        "message": "Connector path endpoints render 114px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 276.88,
+          "top": 889.93,
+          "right": 839.38,
+          "bottom": 889.93,
+          "width": 562.5,
+          "height": 0
+        },
+        "containerSelector": "#scene-l1 > div:nth-of-type(1) > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-start\",\"localName\":\"marker-start\",\"namespaceURI\":null,\"before\":\"url(#larrO)\",\"after\":\"url(#larrO)\"},{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#larrO)\",\"after\":\"url(#larrO)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 276.88,
+          "y": 889.93,
+          "width": 562.5,
+          "height": 0
+        },
+        "firstSeen": 93.889,
+        "lastSeen": 93.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          93.889
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 93.889,
+        "selector": "#scene-l1 > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(7) > path:nth-of-type(1)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 276.88,
+          "top": 889.93,
+          "right": 839.38,
+          "bottom": 889.93,
+          "width": 562.5,
+          "height": 0
+        },
+        "containerSelector": "#scene-l1 > div:nth-of-type(1) > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-start\",\"localName\":\"marker-start\",\"namespaceURI\":null,\"before\":\"url(#larrO)\",\"after\":\"url(#larrO)\"},{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#larrO)\",\"after\":\"url(#larrO)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 276.88,
+          "y": 889.93,
+          "width": 562.5,
+          "height": 0
+        },
+        "firstSeen": 93.889,
+        "lastSeen": 93.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          93.889
+        ]
+      }
+    ],
+    "duration": 130,
+    "samples": [
+      7.222,
+      21.667,
+      36.111,
+      50.556,
+      65,
+      79.444,
+      93.889,
+      108.333,
+      122.778
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 5,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.08:1; WCAG AA requires 3:1.",
+        "text": "Tiefstand",
+        "fg": "rgb(29,42,48)",
+        "bg": "rgb(61,90,128)",
+        "ratio": 2.08,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(165,170,172)",
+        "large": true,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(1) > svg > g:nth-of-type(6) > text",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 795.5919189453125,
+          "y": 687.0482177734375,
+          "width": 138.191162109375,
+          "height": 47.84356689453125
+        },
+        "time": 36.111,
+        "times": [
+          36.111
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.08:1; WCAG AA requires 3:1.",
+        "text": "Tiefstand",
+        "fg": "rgb(29,42,48)",
+        "bg": "rgb(61,90,128)",
+        "ratio": 2.08,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(165,170,172)",
+        "large": true,
+        "selector": "div > div:nth-of-type(10) > div:nth-of-type(1) > svg > g:nth-of-type(6) > text",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 772.50830078125,
+          "y": 701.9821166992188,
+          "width": 133.7333984375,
+          "height": 46.30023193359375
+        },
+        "time": 93.889,
+        "times": [
+          93.889
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      7.222,
+      36.111,
+      65,
+      93.889,
+      122.778
+    ],
+    "checked": 39,
+    "passed": 37
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 17,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Mal wird mehr produziert, gekauft und investiert, mal wen...\" (18 words) is on screen 1.97 s (±0.01 s), under its 4.42 s floor: hold it about 0.5 s + 0.3 s a word (5.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Mal wird mehr produziert, gekauft und investiert, mal weniger – wie eine Achterbahn, die langfristig leicht nach oben fährt.",
+        "selector": "p.deftext",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 704.93,
+          "width": 824.97,
+          "height": 165
+        },
+        "time": 27.997,
+        "words": 18,
+        "seconds": 1.967,
+        "floorSeconds": 4.425,
+        "measured": [
+          {
+            "time": 27.346,
+            "opacity": 0.42,
+            "heightPx": 165
+          },
+          {
+            "time": 27.563,
+            "opacity": 0.45,
+            "heightPx": 165
+          },
+          {
+            "time": 27.78,
+            "opacity": 0.48,
+            "heightPx": 165
+          },
+          {
+            "time": 27.997,
+            "opacity": 0.5,
+            "heightPx": 165
+          },
+          {
+            "time": 28.214,
+            "opacity": 0.54,
+            "heightPx": 165
+          },
+          {
+            "time": 28.431,
+            "opacity": 0.57,
+            "heightPx": 165
+          },
+          {
+            "time": 28.648,
+            "opacity": 0.59,
+            "heightPx": 165
+          },
+          {
+            "time": 29.299,
+            "opacity": 0.66,
+            "heightPx": 165
+          },
+          {
+            "time": 29.516,
+            "opacity": 0.69,
+            "heightPx": 165
+          },
+          {
+            "time": 29.733,
+            "opacity": 0.71,
+            "heightPx": 165
+          },
+          {
+            "time": 29.95,
+            "opacity": 0.73,
+            "heightPx": 165
+          },
+          {
+            "time": 30.167,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.384,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.601,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Aufträge gehen zurück\" (3 words) is on screen 0.67 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Aufträge gehen zurück",
+        "selector": "div.phasecards > div:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1076.13,
+          "y": 557.92,
+          "width": 225.42000000000007,
+          "height": 96
+        },
+        "time": 49.265,
+        "words": 3,
+        "seconds": 0.666,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 48.614,
+            "opacity": 0.38,
+            "heightPx": 96
+          },
+          {
+            "time": 48.831,
+            "opacity": 0.42,
+            "heightPx": 96
+          },
+          {
+            "time": 49.048,
+            "opacity": 0.48,
+            "heightPx": 96
+          },
+          {
+            "time": 49.265,
+            "opacity": 0.53,
+            "heightPx": 96
+          },
+          {
+            "time": 49.482,
+            "opacity": 0.59,
+            "heightPx": 96
+          },
+          {
+            "time": 49.699,
+            "opacity": 0.63,
+            "heightPx": 96
+          },
+          {
+            "time": 49.917,
+            "opacity": 0.66,
+            "heightPx": 96
+          },
+          {
+            "time": 50.134,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.351,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.568,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Beschrifte die Achsen.\" (3 words) is on screen 0.88 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Beschrifte die Achsen.",
+        "selector": "#scene-ab1 > aside:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1372,
+          "y": 354.21,
+          "width": 346.69000000000005,
+          "height": 54
+        },
+        "time": 59.032,
+        "words": 3,
+        "seconds": 0.882,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 58.381,
+            "opacity": 0.29,
+            "heightPx": 54
+          },
+          {
+            "time": 58.598,
+            "opacity": 0.4,
+            "heightPx": 54
+          },
+          {
+            "time": 58.815,
+            "opacity": 0.46,
+            "heightPx": 54
+          },
+          {
+            "time": 59.032,
+            "opacity": 0.52,
+            "heightPx": 54
+          },
+          {
+            "time": 59.249,
+            "opacity": 0.59,
+            "heightPx": 54
+          },
+          {
+            "time": 59.466,
+            "opacity": 0.63,
+            "heightPx": 54
+          },
+          {
+            "time": 59.683,
+            "opacity": 0.67,
+            "heightPx": 54
+          },
+          {
+            "time": 59.9,
+            "opacity": 0.7,
+            "heightPx": 54
+          },
+          {
+            "time": 60.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.551,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Trage die vier Phasen in die Felder 1–4 ein.\" (10 words) is on screen 0.88 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Trage die vier Phasen in die Felder 1–4 ein.",
+        "selector": "#scene-ab1 > aside:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1372,
+          "y": 431.71,
+          "width": 430.25,
+          "height": 101.50000000000006
+        },
+        "time": 59.032,
+        "words": 10,
+        "seconds": 0.882,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 58.381,
+            "opacity": 0.29,
+            "heightPx": 102
+          },
+          {
+            "time": 58.598,
+            "opacity": 0.4,
+            "heightPx": 101
+          },
+          {
+            "time": 58.815,
+            "opacity": 0.46,
+            "heightPx": 102
+          },
+          {
+            "time": 59.032,
+            "opacity": 0.52,
+            "heightPx": 102
+          },
+          {
+            "time": 59.249,
+            "opacity": 0.59,
+            "heightPx": 102
+          },
+          {
+            "time": 59.466,
+            "opacity": 0.63,
+            "heightPx": 102
+          },
+          {
+            "time": 59.683,
+            "opacity": 0.67,
+            "heightPx": 101
+          },
+          {
+            "time": 59.9,
+            "opacity": 0.7,
+            "heightPx": 102
+          },
+          {
+            "time": 60.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.551,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Zeichne die Trendlinie ein.\" (4 words) is on screen 0.88 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Zeichne die Trendlinie ein.",
+        "selector": "#scene-ab1 > aside:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1372,
+          "y": 556.71,
+          "width": 416.20000000000005,
+          "height": 54
+        },
+        "time": 59.032,
+        "words": 4,
+        "seconds": 0.882,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 58.381,
+            "opacity": 0.29,
+            "heightPx": 54
+          },
+          {
+            "time": 58.598,
+            "opacity": 0.4,
+            "heightPx": 54
+          },
+          {
+            "time": 58.815,
+            "opacity": 0.46,
+            "heightPx": 54
+          },
+          {
+            "time": 59.032,
+            "opacity": 0.52,
+            "heightPx": 54
+          },
+          {
+            "time": 59.249,
+            "opacity": 0.59,
+            "heightPx": 54
+          },
+          {
+            "time": 59.466,
+            "opacity": 0.63,
+            "heightPx": 54
+          },
+          {
+            "time": 59.683,
+            "opacity": 0.67,
+            "heightPx": 54
+          },
+          {
+            "time": 59.9,
+            "opacity": 0.7,
+            "heightPx": 54
+          },
+          {
+            "time": 60.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.551,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Markiere einen ganzen Zyklus.\" (4 words) is on screen 0.88 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Markiere einen ganzen Zyklus.",
+        "selector": "#scene-ab1 > aside:nth-of-type(1) > ol:nth-of-type(1) > li:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1372,
+          "y": 634.21,
+          "width": 356.3299999999999,
+          "height": 101.5
+        },
+        "time": 59.032,
+        "words": 4,
+        "seconds": 0.882,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 58.381,
+            "opacity": 0.29,
+            "heightPx": 102
+          },
+          {
+            "time": 58.598,
+            "opacity": 0.4,
+            "heightPx": 102
+          },
+          {
+            "time": 58.815,
+            "opacity": 0.46,
+            "heightPx": 102
+          },
+          {
+            "time": 59.032,
+            "opacity": 0.52,
+            "heightPx": 102
+          },
+          {
+            "time": 59.249,
+            "opacity": 0.59,
+            "heightPx": 102
+          },
+          {
+            "time": 59.466,
+            "opacity": 0.63,
+            "heightPx": 102
+          },
+          {
+            "time": 59.683,
+            "opacity": 0.67,
+            "heightPx": 102
+          },
+          {
+            "time": 59.9,
+            "opacity": 0.7,
+            "heightPx": 102
+          },
+          {
+            "time": 60.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.551,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Wortkasten Abschwung · Zeit · Hoch­konjunktur · Tiefstand...\" (10 words) is on screen 0.88 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Wortkasten Abschwung · Zeit · Hoch­konjunktur · Tiefstand · Wirtschafts­leistung (BIP) · Aufschwung",
+        "selector": "#scene-ab1 > aside:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1335,
+          "y": 793.21,
+          "width": 361.55999999999995,
+          "height": 239.3699999999999
+        },
+        "time": 59.032,
+        "words": 10,
+        "seconds": 0.882,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 58.381,
+            "opacity": 0.29,
+            "heightPx": 239
+          },
+          {
+            "time": 58.598,
+            "opacity": 0.4,
+            "heightPx": 239
+          },
+          {
+            "time": 58.815,
+            "opacity": 0.46,
+            "heightPx": 239
+          },
+          {
+            "time": 59.032,
+            "opacity": 0.52,
+            "heightPx": 239
+          },
+          {
+            "time": 59.249,
+            "opacity": 0.59,
+            "heightPx": 239
+          },
+          {
+            "time": 59.466,
+            "opacity": 0.63,
+            "heightPx": 239
+          },
+          {
+            "time": 59.683,
+            "opacity": 0.67,
+            "heightPx": 239
+          },
+          {
+            "time": 59.9,
+            "opacity": 0.7,
+            "heightPx": 239
+          },
+          {
+            "time": 60.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.551,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Aufgabe: Trage ein: ↑ steigt · ↓ sinkt · + hoch · – niedr...\" (9 words) is on screen 0.88 s (±0.01 s), under its 2.40 s floor: hold it about 0.5 s + 0.3 s a word (3.20 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Aufgabe: Trage ein: ↑ steigt · ↓ sinkt · + hoch · – niedrig (oder Stichworte).",
+        "selector": "#scene-ab2 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 264.07,
+          "width": 1032.86,
+          "height": 49
+        },
+        "time": 69.015,
+        "words": 9,
+        "seconds": 0.882,
+        "floorSeconds": 2.4,
+        "measured": [
+          {
+            "time": 68.364,
+            "opacity": 0.41,
+            "heightPx": 49
+          },
+          {
+            "time": 68.581,
+            "opacity": 0.43,
+            "heightPx": 49
+          },
+          {
+            "time": 68.798,
+            "opacity": 0.47,
+            "heightPx": 49
+          },
+          {
+            "time": 69.015,
+            "opacity": 0.5,
+            "heightPx": 49
+          },
+          {
+            "time": 69.232,
+            "opacity": 0.52,
+            "heightPx": 49
+          },
+          {
+            "time": 69.449,
+            "opacity": 0.55,
+            "heightPx": 49
+          },
+          {
+            "time": 69.666,
+            "opacity": 0.58,
+            "heightPx": 49
+          },
+          {
+            "time": 69.883,
+            "opacity": 0.61,
+            "heightPx": 49
+          },
+          {
+            "time": 70.1,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 70.317,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 70.534,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Aufgabe 1: Ordne jede Schlagzeile einer Phase zu. Aufgabe...\" (15 words) is on screen 0.23 s (±0.01 s), under its 3.75 s floor: hold it about 0.5 s + 0.3 s a word (5.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Aufgabe 1: Ordne jede Schlagzeile einer Phase zu. Aufgabe 2: Begründe zwei Zuordnungen im Heft.",
+        "selector": "#scene-ab3 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 263.64,
+          "width": 1404.2,
+          "height": 49
+        },
+        "time": 79.649,
+        "words": 15,
+        "seconds": 0.231,
+        "floorSeconds": 3.75,
+        "measured": [
+          {
+            "time": 78.998,
+            "opacity": 0.44,
+            "heightPx": 49
+          },
+          {
+            "time": 79.215,
+            "opacity": 0.46,
+            "heightPx": 49
+          },
+          {
+            "time": 79.432,
+            "opacity": 0.48,
+            "heightPx": 49
+          },
+          {
+            "time": 79.649,
+            "opacity": 0.51,
+            "heightPx": 49
+          },
+          {
+            "time": 79.866,
+            "opacity": 0.54,
+            "heightPx": 49
+          },
+          {
+            "time": 80.083,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 80.301,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 80.518,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Die langfristige Entwicklung nennt man .\" (5 words) is on screen 1.18 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Die langfristige Entwicklung nennt man .",
+        "selector": "#scene-ab4 > div:nth-of-type(2) > p:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 926.29,
+          "width": 908.55,
+          "height": 54
+        },
+        "time": 88.724,
+        "words": 5,
+        "seconds": 1.18,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 88.114,
+            "opacity": 0.4,
+            "heightPx": 54
+          },
+          {
+            "time": 88.331,
+            "opacity": 0.45,
+            "heightPx": 54
+          },
+          {
+            "time": 88.548,
+            "opacity": 0.48,
+            "heightPx": 54
+          },
+          {
+            "time": 88.765,
+            "opacity": 0.54,
+            "heightPx": 54
+          },
+          {
+            "time": 88.982,
+            "opacity": 0.57,
+            "heightPx": 54
+          },
+          {
+            "time": 89.199,
+            "opacity": 0.61,
+            "heightPx": 54
+          },
+          {
+            "time": 89.416,
+            "opacity": 0.65,
+            "heightPx": 54
+          },
+          {
+            "time": 89.633,
+            "opacity": 0.69,
+            "heightPx": 54
+          },
+          {
+            "time": 89.85,
+            "opacity": 0.73,
+            "heightPx": 54
+          },
+          {
+            "time": 90.067,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.284,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.501,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Unter Konjunktur versteht man die der Wirtschaft eines La...\" (13 words) is on screen 1.10 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Unter Konjunktur versteht man die der Wirtschaft eines Landes. Gemessen wird sie am .",
+        "selector": "#scene-ab4 > div:nth-of-type(2) > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 271.79,
+          "width": 1055.25,
+          "height": 120.5
+        },
+        "time": 88.765,
+        "words": 13,
+        "seconds": 1.099,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 88.114,
+            "opacity": 0.4,
+            "heightPx": 121
+          },
+          {
+            "time": 88.331,
+            "opacity": 0.45,
+            "heightPx": 121
+          },
+          {
+            "time": 88.548,
+            "opacity": 0.48,
+            "heightPx": 121
+          },
+          {
+            "time": 88.765,
+            "opacity": 0.54,
+            "heightPx": 121
+          },
+          {
+            "time": 88.982,
+            "opacity": 0.57,
+            "heightPx": 121
+          },
+          {
+            "time": 89.199,
+            "opacity": 0.61,
+            "heightPx": 121
+          },
+          {
+            "time": 89.416,
+            "opacity": 0.65,
+            "heightPx": 121
+          },
+          {
+            "time": 89.633,
+            "opacity": 0.69,
+            "heightPx": 121
+          },
+          {
+            "time": 89.85,
+            "opacity": 0.73,
+            "heightPx": 121
+          },
+          {
+            "time": 90.067,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.284,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.501,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Die vier Phasen heißen Aufschwung, , Abschwung und .\" (7 words) is on screen 1.10 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Die vier Phasen heißen Aufschwung, , Abschwung und .",
+        "selector": "#scene-ab4 > div:nth-of-type(2) > p:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 418.79,
+          "width": 1119.95,
+          "height": 120.49999999999994
+        },
+        "time": 88.765,
+        "words": 7,
+        "seconds": 1.099,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 88.114,
+            "opacity": 0.4,
+            "heightPx": 121
+          },
+          {
+            "time": 88.331,
+            "opacity": 0.45,
+            "heightPx": 121
+          },
+          {
+            "time": 88.548,
+            "opacity": 0.48,
+            "heightPx": 121
+          },
+          {
+            "time": 88.765,
+            "opacity": 0.54,
+            "heightPx": 120
+          },
+          {
+            "time": 88.982,
+            "opacity": 0.57,
+            "heightPx": 121
+          },
+          {
+            "time": 89.199,
+            "opacity": 0.61,
+            "heightPx": 121
+          },
+          {
+            "time": 89.416,
+            "opacity": 0.65,
+            "heightPx": 121
+          },
+          {
+            "time": 89.633,
+            "opacity": 0.69,
+            "heightPx": 121
+          },
+          {
+            "time": 89.85,
+            "opacity": 0.73,
+            "heightPx": 121
+          },
+          {
+            "time": 90.067,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.284,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.501,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Im Aufschwung steigt die . In der Hochkonjunktur sind die...\" (14 words) is on screen 1.10 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Im Aufschwung steigt die . In der Hochkonjunktur sind die Fabriken voll , deshalb steigen die .",
+        "selector": "#scene-ab4 > div:nth-of-type(2) > p:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 565.79,
+          "width": 1122.11,
+          "height": 187
+        },
+        "time": 88.765,
+        "words": 14,
+        "seconds": 1.099,
+        "floorSeconds": 3.525,
+        "measured": [
+          {
+            "time": 88.114,
+            "opacity": 0.4,
+            "heightPx": 187
+          },
+          {
+            "time": 88.331,
+            "opacity": 0.45,
+            "heightPx": 187
+          },
+          {
+            "time": 88.548,
+            "opacity": 0.48,
+            "heightPx": 187
+          },
+          {
+            "time": 88.765,
+            "opacity": 0.54,
+            "heightPx": 187
+          },
+          {
+            "time": 88.982,
+            "opacity": 0.57,
+            "heightPx": 187
+          },
+          {
+            "time": 89.199,
+            "opacity": 0.61,
+            "heightPx": 187
+          },
+          {
+            "time": 89.416,
+            "opacity": 0.65,
+            "heightPx": 187
+          },
+          {
+            "time": 89.633,
+            "opacity": 0.69,
+            "heightPx": 187
+          },
+          {
+            "time": 89.85,
+            "opacity": 0.73,
+            "heightPx": 187
+          },
+          {
+            "time": 90.067,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.284,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.501,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Im Abschwung nimmt die zu. Sinkt das BIP zwei Quartale na...\" (15 words) is on screen 1.10 s (±0.01 s), under its 3.75 s floor: hold it about 0.5 s + 0.3 s a word (5.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Im Abschwung nimmt die zu. Sinkt das BIP zwei Quartale nacheinander, spricht man von einer .",
+        "selector": "#scene-ab4 > div:nth-of-type(2) > p:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 100,
+          "y": 779.29,
+          "width": 1027.33,
+          "height": 120.5
+        },
+        "time": 88.765,
+        "words": 15,
+        "seconds": 1.099,
+        "floorSeconds": 3.75,
+        "measured": [
+          {
+            "time": 88.114,
+            "opacity": 0.4,
+            "heightPx": 121
+          },
+          {
+            "time": 88.331,
+            "opacity": 0.45,
+            "heightPx": 121
+          },
+          {
+            "time": 88.548,
+            "opacity": 0.48,
+            "heightPx": 121
+          },
+          {
+            "time": 88.765,
+            "opacity": 0.54,
+            "heightPx": 121
+          },
+          {
+            "time": 88.982,
+            "opacity": 0.57,
+            "heightPx": 121
+          },
+          {
+            "time": 89.199,
+            "opacity": 0.61,
+            "heightPx": 121
+          },
+          {
+            "time": 89.416,
+            "opacity": 0.65,
+            "heightPx": 121
+          },
+          {
+            "time": 89.633,
+            "opacity": 0.69,
+            "heightPx": 121
+          },
+          {
+            "time": 89.85,
+            "opacity": 0.73,
+            "heightPx": 121
+          },
+          {
+            "time": 90.067,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.284,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 90.501,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"2\" (1 word) is on screen 0.23 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "2",
+        "selector": "#scene-l3 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1024.08,
+          "y": 391.14,
+          "width": 15.839999999999918,
+          "height": 43
+        },
+        "time": 119.583,
+        "words": 1,
+        "seconds": 0.231,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 118.932,
+            "opacity": 0.39,
+            "heightPx": 43
+          },
+          {
+            "time": 119.149,
+            "opacity": 0.43,
+            "heightPx": 43
+          },
+          {
+            "time": 119.366,
+            "opacity": 0.47,
+            "heightPx": 43
+          },
+          {
+            "time": 119.583,
+            "opacity": 0.51,
+            "heightPx": 43
+          },
+          {
+            "time": 119.8,
+            "opacity": 0.55,
+            "heightPx": 43
+          },
+          {
+            "time": 120.017,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.234,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.451,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"„Erste Firmen stellen wieder ein – Aufträge ziehen an“\" (8 words) is on screen 0.23 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "„Erste Firmen stellen wieder ein – Aufträge ziehen an“",
+        "selector": "#scene-l3 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1082,
+          "y": 370.89,
+          "width": 417.8299999999999,
+          "height": 82.75
+        },
+        "time": 119.583,
+        "words": 8,
+        "seconds": 0.231,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 118.932,
+            "opacity": 0.39,
+            "heightPx": 83
+          },
+          {
+            "time": 119.149,
+            "opacity": 0.43,
+            "heightPx": 83
+          },
+          {
+            "time": 119.366,
+            "opacity": 0.47,
+            "heightPx": 83
+          },
+          {
+            "time": 119.583,
+            "opacity": 0.51,
+            "heightPx": 83
+          },
+          {
+            "time": 119.8,
+            "opacity": 0.55,
+            "heightPx": 83
+          },
+          {
+            "time": 120.017,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.234,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.451,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Aufschwung\" (1 word) is on screen 0.23 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Aufschwung",
+        "selector": "#scene-l3 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1592.14,
+          "y": 392.32,
+          "width": 153.70000000000005,
+          "height": 40.629999999999995
+        },
+        "time": 119.583,
+        "words": 1,
+        "seconds": 0.231,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 118.932,
+            "opacity": 0.39,
+            "heightPx": 41
+          },
+          {
+            "time": 119.149,
+            "opacity": 0.43,
+            "heightPx": 41
+          },
+          {
+            "time": 119.366,
+            "opacity": 0.47,
+            "heightPx": 41
+          },
+          {
+            "time": 119.583,
+            "opacity": 0.51,
+            "heightPx": 41
+          },
+          {
+            "time": 119.8,
+            "opacity": 0.55,
+            "heightPx": 41
+          },
+          {
+            "time": 120.017,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.234,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 120.451,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.21699999999999875,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

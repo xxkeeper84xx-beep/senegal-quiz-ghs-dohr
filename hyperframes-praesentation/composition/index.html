@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=1920, height=1080"/>
+<title>Konjunktur – Komposition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<script src="vendor/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#FFFFFF}
+body{font-family:"Source Sans 3","Calibri","Segoe UI",Arial,sans-serif;color:#1D2A30}
+.scene-frame{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#FFFFFF}
+.scene-frame.dark{background:#0F3D4C;color:#fff}
+.scene-frame.sol{background:#EEF3F4}
+h1,h3,.covertitle{font-family:"Lora","Cambria",Georgia,serif}
+.head{position:absolute;left:100px;top:64px;right:640px}
+.head h1{font-size:76px;line-height:1.05;color:#0F3D4C;font-weight:700}
+.head.k h1{font-size:62px}
+.kicker{font-weight:700;font-size:30px;letter-spacing:.14em;margin-bottom:10px}
+.nameline{position:absolute;right:100px;top:74px;font-size:30px;line-height:1.6;color:#1D2A30}
+.footer{position:absolute;left:100px;bottom:36px;font-size:28px;color:#5F7177}
+.bgwave{position:absolute;inset:0;width:1920px;height:1080px}
+.cover{position:absolute;left:150px;top:250px}
+.covertitle{font-size:230px;font-weight:700;line-height:1;margin:14px 0 26px}
+.coversub{font-size:64px;color:#EEF3F4}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.card{background:#EEF3F4;border-radius:32px;padding:44px}
+.scene-frame.sol .card,.scene-frame.sol .wordbox{background:#fff}
+.side{position:absolute;right:100px;top:250px;width:520px}
+.side h3{font-size:44px;color:#0F3D4C;margin:18px 0 18px}
+.side.plain{padding:0}
+.iconcirc{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.iconcirc svg{width:46px;height:46px}
+.iconcirc.sm{width:76px;height:76px}.iconcirc.sm svg{width:36px;height:36px}
+ul.dots{list-style:none}
+ul.dots li{position:relative;padding-left:40px;font-size:40px;line-height:1.25;margin-bottom:22px}
+ul.dots li::before{content:"";position:absolute;left:4px;top:.45em;width:18px;height:18px;border-radius:50%;background:var(--dot,#C8541A)}
+.videobox{position:absolute;left:100px;top:250px;width:1160px;height:653px;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(15,61,76,.25)}
+.videobox video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.side.card{top:250px;height:653px}
+.defcard{position:absolute;left:100px;top:250px;width:880px;background:#0F3D4C;color:#fff;border-radius:32px;padding:50px 56px;font-family:"Lora","Cambria",Georgia,serif;font-size:52px;line-height:1.25}
+.defcard .hl{color:#E09A2B;font-weight:700}
+.deftext{position:absolute;left:100px;top:770px;width:880px;font-size:40px;line-height:1.35}
+.facts{position:absolute;left:1060px;top:250px;width:760px;display:flex;flex-direction:column;gap:34px}
+.fact{display:flex;gap:30px;align-items:center}
+.fact h3{font-size:44px;color:#0F3D4C;margin-bottom:4px}
+.fact p{font-size:36px;line-height:1.25}
+.graphbig{position:absolute;left:80px;top:220px;width:1240px}
+.graphbig svg,.graphws svg{width:100%;height:auto;overflow:visible}
+.graphws{position:absolute;left:80px;top:235px;width:1080px}
+.wordbox.wide{position:absolute;left:100px;top:880px;width:1140px;margin:0;padding:20px 30px;font-size:32px}
+.svgt{font-family:"Source Sans 3","Calibri",Arial,sans-serif;font-size:44px;fill:#1D2A30}
+.svgt.b{font-weight:700}.svgt.i{font-style:italic}
+.steps ol,.tasks{list-style:none;counter-reset:n}
+.steps li,.tasks li{counter-increment:n;position:relative;padding-left:72px;font-size:38px;line-height:1.25;margin-bottom:30px}
+.steps li::before,.tasks li::before{content:counter(n);position:absolute;left:0;top:-2px;width:52px;height:52px;border-radius:50%;background:#0F3D4C;color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps{padding:36px 36px 14px}
+.steps li{font-size:34px;margin-bottom:24px}
+.wordbox{margin-top:30px;background:#EEF3F4;border:3px dashed #9FB0B5;border-radius:24px;padding:28px 32px;font-size:34px;line-height:1.4}
+.extra{display:flex;gap:22px;align-items:flex-start;margin-top:30px;font-size:32px;line-height:1.3}
+.phasecards{position:absolute;left:100px;right:100px;top:240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.pcard{background:#EEF3F4;border-radius:32px;padding:40px 36px;height:700px}
+.pctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.pnum{font-family:"Lora","Cambria",Georgia,serif;font-size:80px;font-weight:700;line-height:1}
+.pcard h3{font-size:41px;color:#0F3D4C}
+.pcard .alt{font-size:32px;color:#5F7177;margin:6px 0 30px}
+.pcard ul.dots li{font-size:36px}
+.task{position:absolute;left:100px;right:100px;top:250px;font-size:34px;line-height:1.3}
+.task b{color:#C8541A}
+table.t2{position:absolute;left:100px;right:100px;top:320px;width:1720px;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px #C9D4D7}
+table.t2 th{color:#fff;font-size:34px;padding:16px 12px;text-align:center}
+table.t2 th:first-child{text-align:left;padding-left:24px}
+table.t2 td{background:#fff;height:70px;border-top:2px solid #D7E0E2;border-left:2px solid #D7E0E2;text-align:center;padding:0 10px}
+table.t2 td.m{font-weight:700;color:#0F3D4C;text-align:left;padding-left:24px;border-left:none;width:380px}
+.news{position:absolute;left:100px;right:100px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:24px 36px}
+.ncard{background:#EEF3F4;border-radius:22px;padding:20px 26px;display:flex;align-items:center;gap:22px;height:132px}
+.nnum{width:56px;height:56px;border-radius:50%;background:#0F3D4C;color:#fff;font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ntext{flex:1;font-size:31px;font-style:italic;line-height:1.25}
+.pill{color:#fff;font-weight:700;font-size:28px;padding:12px 18px;border-radius:14px;flex:0 0 250px;text-align:center}
+.blankpill{flex:0 0 250px;font-size:28px;color:#5F7177}
+.scene-frame.sol .ncard{background:#fff}
+.gaptext{position:absolute;left:100px;top:250px;width:1140px;font-size:38px;line-height:1.75}
+.gaptext p{margin-bottom:14px}
+.gap{display:inline-block;min-width:270px;border-bottom:3px solid #1D2A30;height:1.15em;vertical-align:baseline;text-align:center;line-height:1.1}
+.nowrap{white-space:nowrap}
+.gap .ans{color:#C8541A;font-weight:700}
+</style>
+</head>
+<body>
+<script type="application/hyperframes-slideshow+json">
+{
+  "slides": [
+    {
+      "sceneId": "titel",
+      "notes": "Einstieg: Die Wellenlinie als stummer Impuls – Was könnte sie mit Wirtschaft zu tun haben?"
+    },
+    {
+      "sceneId": "video",
+      "notes": "Video (ca. 2:20 Min.) mit dem Play-Knopf im Video starten. Danach die drei Beobachtungsfragen im Plenum sammeln, dann weiterklicken."
+    },
+    {
+      "sceneId": "definition",
+      "notes": "Definition sichern. Frage an die Klasse: Woran merkt ihr im Alltag, ob es der Wirtschaft gut geht?"
+    },
+    {
+      "sceneId": "zyklus",
+      "notes": "Beim Betreten nur die Achsen zeigen und fragen: Was wird hier abgetragen? Dann Klick für Klick: Wellenlinie, Trend, Phasen, ein ganzer Zyklus.",
+      "fragments": [
+        30.5,
+        31,
+        31.5,
+        32
+      ]
+    },
+    {
+      "sceneId": "phasen",
+      "notes": "Rezession meint im engeren Sinn: Das BIP sinkt zwei Quartale nacheinander. Depression ist ein besonders tiefer, langer Tiefstand."
+    },
+    {
+      "sceneId": "ab1",
+      "notes": "Einzelarbeit, ca. 10 Minuten."
+    },
+    {
+      "sceneId": "ab2",
+      "notes": "Partnerarbeit, ca. 15 Minuten."
+    },
+    {
+      "sceneId": "ab3",
+      "notes": "Einzel- oder Partnerarbeit, ca. 15 Minuten."
+    },
+    {
+      "sceneId": "ab4",
+      "notes": "Zwei Begriffe im Wortkasten bleiben übrig (Export, Urlaub)."
+    },
+    {
+      "sceneId": "l1",
+      "notes": "Lösungen Klick für Klick aufdecken.",
+      "fragments": [
+        90.5,
+        91,
+        91.5
+      ]
+    },
+    {
+      "sceneId": "l2",
+      "notes": "Spalte für Spalte aufdecken und vorher die Klasse fragen.",
+      "fragments": [
+        100.5,
+        101,
+        101.5,
+        102
+      ]
+    },
+    {
+      "sceneId": "l3",
+      "notes": "Erster Klick: Schlagzeilen 1–4, zweiter Klick: 5–8.",
+      "fragments": [
+        110.5,
+        111
+      ]
+    },
+    {
+      "sceneId": "l4",
+      "notes": "Satz für Satz aufdecken.",
+      "fragments": [
+        120.5,
+        121,
+        121.5,
+        122,
+        122.5
+      ]
+    }
+  ]
+}
+</script>
+<div id="root" data-composition-id="root" data-start="0" data-duration="130" data-width="1920" data-height="1080">
+<div id="scene-titel" class="scene-frame clip dark" data-composition-id="titel" data-label="Titel" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+  <svg class="bgwave" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path d="M0.0,967.3 L12.0,962.4 L24.0,957.3 L36.0,951.9 L48.0,946.4 L60.0,940.8 L72.0,935.0 L84.0,929.1 L96.0,923.3 L108.0,917.4 L120.0,911.6 L132.0,905.9 L144.0,900.3 L156.0,894.8 L168.0,889.6 L180.0,884.6 L192.0,879.8 L204.0,875.4 L216.0,871.2 L228.0,867.4 L240.0,864.0 L252.0,861.0 L264.0,858.3 L276.0,856.1 L288.0,854.3 L300.0,853.0 L312.0,852.1 L324.0,851.7 L336.0,851.7 L348.0,852.1 L360.0,853.0 L372.0,854.3 L384.0,856.0 L396.0,858.1 L408.0,860.6 L420.0,863.4 L432.0,866.5 L444.0,869.9 L456.0,873.6 L468.0,877.5 L480.0,881.6 L492.0,885.8 L504.0,890.2 L516.0,894.6 L528.0,899.1 L540.0,903.6 L552.0,908.0 L564.0,912.4 L576.0,916.7 L588.0,920.8 L600.0,924.8 L612.0,928.5 L624.0,932.0 L636.0,935.2 L648.0,938.1 L660.0,940.6 L672.0,942.8 L684.0,944.6 L696.0,946.0 L708.0,947.0 L720.0,947.6 L732.0,947.7 L744.0,947.4 L756.0,946.6 L768.0,945.4 L780.0,943.7 L792.0,941.6 L804.0,939.1 L816.0,936.1 L828.0,932.8 L840.0,929.1 L852.0,925.1 L864.0,920.7 L876.0,916.0 L888.0,911.0 L900.0,905.8 L912.0,900.5 L924.0,894.9 L936.0,889.2 L948.0,883.4 L960.0,877.5 L972.0,871.7 L984.0,865.8 L996.0,860.0 L1008.0,854.3 L1020.0,848.8 L1032.0,843.4 L1044.0,838.2 L1056.0,833.3 L1068.0,828.6 L1080.0,824.2 L1092.0,820.1 L1104.0,816.4 L1116.0,813.1 L1128.0,810.2 L1140.0,807.7 L1152.0,805.6 L1164.0,803.9 L1176.0,802.7 L1188.0,802.0 L1200.0,801.6 L1212.0,801.8 L1224.0,802.3 L1236.0,803.3 L1248.0,804.7 L1260.0,806.6 L1272.0,808.7 L1284.0,811.3 L1296.0,814.2 L1308.0,817.4 L1320.0,820.9 L1332.0,824.6 L1344.0,828.6 L1356.0,832.7 L1368.0,837.0 L1380.0,841.4 L1392.0,845.8 L1404.0,850.3 L1416.0,854.8 L1428.0,859.2 L1440.0,863.6 L1452.0,867.8 L1464.0,871.9 L1476.0,875.8 L1488.0,879.5 L1500.0,882.9 L1512.0,886.0 L1524.0,888.8 L1536.0,891.2 L1548.0,893.3 L1560.0,895.0 L1572.0,896.3 L1584.0,897.2 L1596.0,897.6 L1608.0,897.6 L1620.0,897.2 L1632.0,896.3 L1644.0,895.0 L1656.0,893.2 L1668.0,891.0 L1680.0,888.3 L1692.0,885.3 L1704.0,881.8 L1716.0,878.0 L1728.0,873.9 L1740.0,869.4 L1752.0,864.7 L1764.0,859.6 L1776.0,854.4 L1788.0,849.0 L1800.0,843.3 L1812.0,837.6 L1824.0,831.8 L1836.0,825.9 L1848.0,820.1 L1860.0,814.2 L1872.0,808.5 L1884.0,802.8 L1896.0,797.3 L1908.0,792.0 L1920.0,786.8 " class="draw" stroke="#2A9D8F" stroke-opacity=".55" stroke-width="6" fill="none" pathLength="1" data-draw-entrance/>
+    <path d="M0.0,960.0 L12.0,959.0 L24.0,957.3 L36.0,955.1 L48.0,952.3 L60.0,948.9 L72.0,945.0 L84.0,940.6 L96.0,935.6 L108.0,930.3 L120.0,924.5 L132.0,918.3 L144.0,911.7 L156.0,904.9 L168.0,897.8 L180.0,890.5 L192.0,883.0 L204.0,875.4 L216.0,867.8 L228.0,860.1 L240.0,852.5 L252.0,845.0 L264.0,837.6 L276.0,830.4 L288.0,823.5 L300.0,816.8 L312.0,810.5 L324.0,804.5 L336.0,799.0 L348.0,793.9 L360.0,789.3 L372.0,785.2 L384.0,781.6 L396.0,778.6 L408.0,776.2 L420.0,774.3 L432.0,773.0 L444.0,772.4 L456.0,772.3 L468.0,772.8 L480.0,773.9 L492.0,775.6 L504.0,777.8 L516.0,780.5 L528.0,783.8 L540.0,787.5 L552.0,791.7 L564.0,796.2 L576.0,801.1 L588.0,806.4 L600.0,811.9 L612.0,817.6 L624.0,823.5 L636.0,829.6 L648.0,835.7 L660.0,841.9 L672.0,848.0 L684.0,854.1 L696.0,860.0 L708.0,865.8 L720.0,871.3 L732.0,876.6 L744.0,881.5 L756.0,886.1 L768.0,890.3 L780.0,894.1 L792.0,897.4 L804.0,900.2 L816.0,902.4 L828.0,904.1 L840.0,905.3 L852.0,905.9 L864.0,905.8 L876.0,905.2 L888.0,904.0 L900.0,902.2 L912.0,899.8 L924.0,896.9 L936.0,893.3 L948.0,889.3 L960.0,884.7 L972.0,879.7 L984.0,874.2 L996.0,868.3 L1008.0,862.0 L1020.0,855.3 L1032.0,848.4 L1044.0,841.3 L1056.0,833.9 L1068.0,826.4 L1080.0,818.8 L1092.0,811.1 L1104.0,803.5 L1116.0,795.9 L1128.0,788.4 L1140.0,781.1 L1152.0,773.9 L1164.0,767.1 L1176.0,760.5 L1188.0,754.3 L1200.0,748.4 L1212.0,743.0 L1224.0,738.0 L1236.0,733.6 L1248.0,729.6 L1260.0,726.2 L1272.0,723.3 L1284.0,721.1 L1296.0,719.4 L1308.0,718.3 L1320.0,717.7 L1332.0,717.8 L1344.0,718.5 L1356.0,719.8 L1368.0,721.6 L1380.0,724.0 L1392.0,726.8 L1404.0,730.2 L1416.0,734.0 L1428.0,738.3 L1440.0,743.0 L1452.0,748.0 L1464.0,753.3 L1476.0,758.9 L1488.0,764.7 L1500.0,770.6 L1512.0,776.7 L1524.0,782.9 L1536.0,789.0 L1548.0,795.1 L1560.0,801.2 L1572.0,807.1 L1584.0,812.8 L1596.0,818.2 L1608.0,823.4 L1620.0,828.3 L1632.0,832.8 L1644.0,836.8 L1656.0,840.5 L1668.0,843.6 L1680.0,846.3 L1692.0,848.4 L1704.0,850.0 L1716.0,851.0 L1728.0,851.4 L1740.0,851.2 L1752.0,850.4 L1764.0,849.0 L1776.0,847.1 L1788.0,844.5 L1800.0,841.4 L1812.0,837.7 L1824.0,833.5 L1836.0,828.8 L1848.0,823.7 L1860.0,818.1 L1872.0,812.0 L1884.0,805.6 L1896.0,798.9 L1908.0,791.9 L1920.0,784.7 " class="draw" stroke="#E09A2B" stroke-width="12" fill="none" pathLength="1" data-draw-entrance/>
+  </svg>
+  <div class="cover">
+    <div class="kicker" style="color:#E09A2B" data-anim>WAHLPFLICHTFACH WIRTSCHAFT</div>
+    <div class="covertitle" data-anim>Konjunktur</div>
+    <div class="coversub" data-anim>Das Auf und Ab der Wirtschaft</div>
+  </div></div>
+<div id="scene-video" class="scene-frame clip" data-composition-id="video" data-label="Erklärvideo" data-start="10" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head" data-anim>
+    
+    <h1>Das Erklärvideo</h1>
+  </header>
+  <div class="videobox" data-anim>
+    <video id="erklaervideo" src="assets/erklaervideo.mp4" poster="assets/poster.jpg" controls playsinline preload="auto"
+      data-start="10" data-duration="10" data-has-audio="true"></video>
+  </div>
+  <aside class="card side" data-anim>
+    <div class="iconcirc" style="background:#C8541A"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z"></path></svg></div>
+    <h3>Achte beim Schauen auf:</h3>
+    <ul class="dots">
+      <li>Was bedeutet Konjunktur?</li>
+      <li>Wie heißen die vier Phasen?</li>
+      <li>Was passiert mit Jobs und Preisen?</li>
+    </ul>
+  </aside>
+  </div>
+<div id="scene-definition" class="scene-frame clip" data-composition-id="definition" data-label="Was ist Konjunktur?" data-start="20" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head" data-anim>
+    
+    <h1>Was ist Konjunktur?</h1>
+  </header>
+  <div class="defcard" data-anim>
+    <span class="hl">Konjunktur</span> sind die wiederkehrenden Schwankungen der Wirtschaftsleistung eines Landes.
+  </div>
+  <p class="deftext" data-anim>Mal wird mehr produziert, gekauft und investiert, mal weniger – wie eine Achterbahn, die langfristig leicht nach oben fährt.</p>
+  <div class="facts">
+    <div class="fact" data-anim><div class="iconcirc" style="background:#23877B"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M475.115 163.781L336 252.309v-68.28c0-18.916-20.931-30.399-36.885-20.248L160 252.309V56c0-13.255-10.745-24-24-24H24C10.745 32 0 42.745 0 56v400c0 13.255 10.745 24 24 24h464c13.255 0 24-10.745 24-24V184.029c0-18.917-20.931-30.399-36.885-20.248z"></path></svg></div><div><h3>Messgröße: BIP</h3><p>Wert aller Waren und Dienst­leistungen eines Jahres</p></div></div><div class="fact" data-anim><div class="iconcirc" style="background:#A9650B"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div><div><h3>Konjunktur</h3><p>kurzfristiges Auf und Ab um den Trend</p></div></div><div class="fact" data-anim><div class="iconcirc" style="background:#C9533D"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M313.941 216H12c-6.627 0-12 5.373-12 12v56c0 6.627 5.373 12 12 12h301.941v46.059c0 21.382 25.851 32.09 40.971 16.971l86.059-86.059c9.373-9.373 9.373-24.569 0-33.941l-86.059-86.059c-15.119-15.119-40.971-4.411-40.971 16.971V216z"></path></svg></div><div><h3>Trend</h3><p>die langfristige Entwicklung</p></div></div><div class="fact" data-anim><div class="iconcirc" style="background:#3D5A80"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M96 224c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm448 0c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm32 32h-64c-17.6 0-33.5 7.1-45.1 18.6 40.3 22.1 68.9 62 75.1 109.4h66c17.7 0 32-14.3 32-32v-32c0-35.3-28.7-64-64-64zm-256 0c61.9 0 112-50.1 112-112S381.9 32 320 32 208 82.1 208 144s50.1 112 112 112zm76.8 32h-8.3c-20.8 10-43.9 16-68.5 16s-47.6-6-68.5-16h-8.3C179.6 288 128 339.6 128 403.2V432c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48v-28.8c0-63.6-51.6-115.2-115.2-115.2zm-223.7-13.4C161.5 263.1 145.6 256 128 256H64c-35.3 0-64 28.7-64 64v32c0 17.7 14.3 32 32 32h65.9c6.3-47.4 34.9-87.3 75.2-109.4z"></path></svg></div><div><h3>Betrifft alle</h3><p>Jobs, Löhne, Preise, Steuern</p></div></div>
+  </div>
+  </div>
+<div id="scene-zyklus" class="scene-frame clip" data-composition-id="zyklus" data-label="Der Konjunkturzyklus" data-start="30" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head" data-anim>
+    
+    <h1>Der Konjunkturzyklus</h1>
+  </header>
+  <div class="graphbig" data-anim-none><svg class="cycle" viewBox="0 0 1600 920" role="img" aria-label="Konjunkturzyklus mit vier Phasen">
+  <defs>
+    <marker id="zarr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2A30"/></marker>
+    <marker id="zarrO" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#C8541A"/></marker>
+  </defs>
+  <g data-draw-entrance>
+    <path d="M90,790 L90,70" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#zarr)"/>
+    <path d="M90,790 L1560,790" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#zarr)"/>
+  </g><text x="120" y="80" class="svgt b">Wirtschaftsleistung (BIP)</text>
+  <text x="1560" y="852" class="svgt b" text-anchor="end">Zeit</text><path d="M150.0,658.8 L159.6,665.3 L169.3,671.3 L178.9,676.7 L188.6,681.4 L198.2,685.5 L207.9,688.8 L217.5,691.4 L227.1,693.2 L236.8,694.1 L246.4,694.3 L256.1,693.6 L265.7,692.0 L275.4,689.6 L285.0,686.4 L294.6,682.3 L304.3,677.5 L313.9,671.8 L323.6,665.3 L333.2,658.2 L342.9,650.3 L352.5,641.7 L362.1,632.6 L371.8,622.8 L381.4,612.6 L391.1,601.9 L400.7,590.8 L410.4,579.3 L420.0,567.6 L429.6,555.6 L439.3,543.6 L448.9,531.4 L458.6,519.2 L468.2,507.1 L477.9,495.2 L487.5,483.4 L497.1,471.9 L506.8,460.7 L516.4,449.9 L526.1,439.5 L535.7,429.7 L545.4,420.4 L555.0,411.7 L564.6,403.7 L574.3,396.3 L583.9,389.7 L593.6,383.8 L603.2,378.8 L612.9,374.5 L622.5,371.1 L632.1,368.5 L641.8,366.8 L651.4,365.9 L661.1,365.9 L670.7,366.7 L680.4,368.3 L690.0,370.7 L699.6,373.8 L709.3,377.7 L718.9,382.3 L728.6,387.5 L738.2,393.4 L747.9,399.8 L757.5,406.7 L767.1,414.1 L776.8,421.9 L786.4,430.0 L796.1,438.4 L805.7,447.0 L815.4,455.7 L825.0,464.5 L834.6,473.3 L844.3,482.0 L853.9,490.6 L863.6,499.0 L873.2,507.1 L882.9,514.9 L892.5,522.3 L902.1,529.2 L911.8,535.6 L921.4,541.5 L931.1,546.7 L940.7,551.3 L950.4,555.2 L960.0,558.3 L969.6,560.7 L979.3,562.3 L988.9,563.1 L998.6,563.1 L1008.2,562.2 L1017.9,560.5 L1027.5,557.9 L1037.1,554.5 L1046.8,550.2 L1056.4,545.2 L1066.1,539.3 L1075.7,532.7 L1085.4,525.3 L1095.0,517.3 L1104.6,508.6 L1114.3,499.3 L1123.9,489.5 L1133.6,479.1 L1143.2,468.3 L1152.9,457.1 L1162.5,445.6 L1172.1,433.8 L1181.8,421.9 L1191.4,409.8 L1201.1,397.6 L1210.7,385.4 L1220.4,373.4 L1230.0,361.4 L1239.6,349.7 L1249.3,338.2 L1258.9,327.1 L1268.6,316.4 L1278.2,306.2 L1287.9,296.4 L1297.5,287.3 L1307.1,278.7 L1316.8,270.8 L1326.4,263.7 L1336.1,257.2 L1345.7,251.5 L1355.4,246.7 L1365.0,242.6 L1374.6,239.4 L1384.3,237.0 L1393.9,235.4 L1403.6,234.7 L1413.2,234.9 L1422.9,235.8 L1432.5,237.6 L1442.1,240.2 L1451.8,243.5 L1461.4,247.6 L1471.1,252.3 L1480.7,257.7 L1490.4,263.7 L1500.0,270.2 " class="draw" data-frag="30.5" data-frag-type="draw" stroke="#0F3D4C" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1"/><g data-frag="31" data-frag-type="up">
+    <path d="M150,582.5 L1500,346.5" stroke="#5F7177" stroke-width="5" fill="none" stroke-dasharray="22 16"/>
+    <text x="1500" y="398.5" class="svgt i" text-anchor="end" fill="#5F7177">Trend</text></g><g data-frag="31.5" data-frag-type="pop">
+      <circle cx="450.00000000000006" cy="530.0555555555555" r="16" fill="#23877B" stroke="#fff" stroke-width="4"/>
+      <rect x="484.00000000000006" y="542.0555555555555" width="340" height="76" rx="14" fill="#23877B"/>
+      <text x="654" y="594.0555555555555" class="svgt b" fill="#fff" text-anchor="middle">Aufschwung</text></g><g data-frag="31.5" data-frag-type="pop">
+      <circle cx="637.5" cy="367.47777777777776" r="16" fill="#A9650B" stroke="#fff" stroke-width="4"/>
+      <rect x="467.5" y="257.47777777777776" width="340" height="76" rx="14" fill="#A9650B"/>
+      <text x="637.5" y="309.47777777777776" class="svgt b" fill="#fff" text-anchor="middle">Hochkonjunktur</text></g><g data-frag="31.5" data-frag-type="pop">
+      <circle cx="825.0000000000001" cy="464.49999999999994" r="16" fill="#C9533D" stroke="#fff" stroke-width="4"/>
+      <rect x="859.0000000000001" y="402.49999999999994" width="340" height="76" rx="14" fill="#C9533D"/>
+      <text x="1029" y="454.49999999999994" class="svgt b" fill="#fff" text-anchor="middle">Abschwung</text></g><g data-frag="31.5" data-frag-type="pop">
+      <circle cx="1012.5000000000001" cy="561.5222222222222" r="16" fill="#3D5A80" stroke="#fff" stroke-width="4"/>
+      <rect x="842.5000000000001" y="595.5222222222222" width="340" height="76" rx="14" fill="#3D5A80"/>
+      <text x="1012.5000000000001" y="647.5222222222222" class="svgt b" fill="#fff" text-anchor="middle">Tiefstand</text></g><g data-frag="32" data-frag-type="up">
+    <line x1="262.5" y1="712.6333333333332" x2="262.5" y2="836" stroke="#5F7177" stroke-width="3" stroke-dasharray="4 8"/>
+    <line x1="1012.5000000000001" y1="581.5222222222222" x2="1012.5000000000001" y2="836" stroke="#5F7177" stroke-width="3" stroke-dasharray="4 8"/>
+    <path d="M262.5,836 L1012.5000000000001,836" stroke="#C8541A" stroke-width="6" fill="none" marker-start="url(#zarrO)" marker-end="url(#zarrO)"/>
+    <text x="637.5" y="896" class="svgt b" fill="#C8541A" text-anchor="middle">ein Konjunkturzyklus</text></g></svg></div>
+  <aside class="card side steps">
+    <h3>Klick für Klick</h3>
+    <ol>
+      <li data-frag="30.5" data-frag-type="up">Die Wellenlinie zeigt die Wirtschafts­leistung.</li>
+      <li data-frag="31" data-frag-type="up">Der Trend zeigt die langfristige Entwicklung.</li>
+      <li data-frag="31.5" data-frag-type="up">Vier Phasen wiederholen sich.</li>
+      <li data-frag="32" data-frag-type="up">Ein Zyklus: von Tiefpunkt zu Tiefpunkt.</li>
+    </ol>
+  </aside>
+  </div>
+<div id="scene-phasen" class="scene-frame clip" data-composition-id="phasen" data-label="Die vier Phasen" data-start="40" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head" data-anim>
+    
+    <h1>Die vier Phasen im Überblick</h1>
+  </header>
+  <div class="phasecards">
+    <div class="pcard" data-anim style="--c:#23877B">
+      <div class="pctop"><div class="iconcirc" style="background:#23877B"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M34.9 289.5l-22.2-22.2c-9.4-9.4-9.4-24.6 0-33.9L207 39c9.4-9.4 24.6-9.4 33.9 0l194.3 194.3c9.4 9.4 9.4 24.6 0 33.9L413 289.4c-9.5 9.5-25 9.3-34.3-.4L264 168.6V456c0 13.3-10.7 24-24 24h-32c-13.3 0-24-10.7-24-24V168.6L69.2 289.1c-9.3 9.8-24.8 10-34.3.4z"></path></svg></div><span class="pnum" style="color:#23877B">1</span></div>
+      <h3>Aufschwung</h3><div class="alt">(Expansion)</div>
+      <ul class="dots" style="--dot:#23877B"><li>Nachfrage und Produktion steigen</li><li>Firmen stellen neue Leute ein</li><li>Stimmung: optimistisch</li></ul>
+    </div><div class="pcard" data-anim style="--c:#A9650B">
+      <div class="pctop"><div class="iconcirc" style="background:#A9650B"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 384 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M216 23.86c0-23.8-30.65-32.77-44.15-13.04C48 191.85 224 200 224 288c0 35.63-29.11 64.46-64.85 63.99-35.17-.45-63.15-29.77-63.15-64.94v-85.51c0-21.7-26.47-32.23-41.43-16.5C27.8 213.16 0 261.33 0 320c0 105.87 86.13 192 192 192s192-86.13 192-192c0-170.29-168-193-168-296.14z"></path></svg></div><span class="pnum" style="color:#A9650B">2</span></div>
+      <h3>Hochkonjunktur</h3><div class="alt">(Boom)</div>
+      <ul class="dots" style="--dot:#A9650B"><li>Maschinen voll ausgelastet</li><li>Fachkräfte fehlen</li><li>Preise und Löhne steigen stark</li></ul>
+    </div><div class="pcard" data-anim style="--c:#C9533D">
+      <div class="pctop"><div class="iconcirc" style="background:#C9533D"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M413.1 222.5l22.2 22.2c9.4 9.4 9.4 24.6 0 33.9L241 473c-9.4 9.4-24.6 9.4-33.9 0L12.7 278.6c-9.4-9.4-9.4-24.6 0-33.9l22.2-22.2c9.5-9.5 25-9.3 34.3.4L184 343.4V56c0-13.3 10.7-24 24-24h32c13.3 0 24 10.7 24 24v287.4l114.8-120.5c9.3-9.8 24.8-10 34.3-.4z"></path></svg></div><span class="pnum" style="color:#C9533D">3</span></div>
+      <h3>Abschwung</h3><div class="alt">(Rezession)</div>
+      <ul class="dots" style="--dot:#C9533D"><li>Aufträge gehen zurück</li><li>Investitionen gestoppt</li><li>Arbeitslosigkeit steigt</li></ul>
+    </div><div class="pcard" data-anim style="--c:#3D5A80">
+      <div class="pctop"><div class="iconcirc" style="background:#3D5A80"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M440.3 345.2l-33.8-19.5 26-7c8.2-2.2 13.1-10.7 10.9-18.9l-4-14.9c-2.2-8.2-10.7-13.1-18.9-10.9l-70.8 19-63.9-37 63.8-36.9 70.8 19c8.2 2.2 16.7-2.7 18.9-10.9l4-14.9c2.2-8.2-2.7-16.7-10.9-18.9l-26-7 33.8-19.5c7.4-4.3 9.9-13.7 5.7-21.1L430.4 119c-4.3-7.4-13.7-9.9-21.1-5.7l-33.8 19.5 7-26c2.2-8.2-2.7-16.7-10.9-18.9l-14.9-4c-8.2-2.2-16.7 2.7-18.9 10.9l-19 70.8-62.8 36.2v-77.5l53.7-53.7c6.2-6.2 6.2-16.4 0-22.6l-11.3-11.3c-6.2-6.2-16.4-6.2-22.6 0L256 56.4V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v40.4l-19.7-19.7c-6.2-6.2-16.4-6.2-22.6 0L138.3 48c-6.3 6.2-6.3 16.4 0 22.6l53.7 53.7v77.5l-62.8-36.2-19-70.8c-2.2-8.2-10.7-13.1-18.9-10.9l-14.9 4c-8.2 2.2-13.1 10.7-10.9 18.9l7 26-33.8-19.5c-7.4-4.3-16.8-1.7-21.1 5.7L2.1 145.7c-4.3 7.4-1.7 16.8 5.7 21.1l33.8 19.5-26 7c-8.3 2.2-13.2 10.7-11 19l4 14.9c2.2 8.2 10.7 13.1 18.9 10.9l70.8-19 63.8 36.9-63.8 36.9-70.8-19c-8.2-2.2-16.7 2.7-18.9 10.9l-4 14.9c-2.2 8.2 2.7 16.7 10.9 18.9l26 7-33.8 19.6c-7.4 4.3-9.9 13.7-5.7 21.1l15.5 26.8c4.3 7.4 13.7 9.9 21.1 5.7l33.8-19.5-7 26c-2.2 8.2 2.7 16.7 10.9 18.9l14.9 4c8.2 2.2 16.7-2.7 18.9-10.9l19-70.8 62.8-36.2v77.5l-53.7 53.7c-6.3 6.2-6.3 16.4 0 22.6l11.3 11.3c6.2 6.2 16.4 6.2 22.6 0l19.7-19.7V496c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16v-40.4l19.7 19.7c6.2 6.2 16.4 6.2 22.6 0l11.3-11.3c6.2-6.2 6.2-16.4 0-22.6L256 387.7v-77.5l62.8 36.2 19 70.8c2.2 8.2 10.7 13.1 18.9 10.9l14.9-4c8.2-2.2 13.1-10.7 10.9-18.9l-7-26 33.8 19.5c7.4 4.3 16.8 1.7 21.1-5.7l15.5-26.8c4.3-7.3 1.8-16.8-5.6-21z"></path></svg></div><span class="pnum" style="color:#3D5A80">4</span></div>
+      <h3>Tiefstand</h3><div class="alt">(Depression)</div>
+      <ul class="dots" style="--dot:#3D5A80"><li>Produktion niedrig</li><li>Hohe Arbeitslosigkeit</li><li>Stimmung: pessimistisch</li></ul>
+    </div>
+  </div>
+  </div>
+<div id="scene-ab1" class="scene-frame clip" data-composition-id="ab1" data-label="Arbeitsblatt 1" data-start="50" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#C8541A">ARBEITSBLATT 1</div>
+    <h1>Den Konjunkturzyklus beschriften</h1>
+  </header><div class="nameline" data-anim>Name: ______________________<br/>Klasse: ________ Datum: __________</div>
+  <div class="graphws" data-anim><svg class="cycle" viewBox="0 0 1600 920" role="img" aria-label="Konjunkturzyklus mit vier Phasen">
+  <defs>
+    <marker id="aarr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2A30"/></marker>
+    <marker id="aarrO" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#C8541A"/></marker>
+  </defs>
+  <g data-draw-entrance>
+    <path d="M90,790 L90,70" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#aarr)"/>
+    <path d="M90,790 L1560,790" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#aarr)"/>
+  </g><text x="120" y="80" class="svgt">y-Achse: ______________</text>
+  <text x="1560" y="852" class="svgt" text-anchor="end">x-Achse: __________</text><path d="M150.0,658.8 L159.6,665.3 L169.3,671.3 L178.9,676.7 L188.6,681.4 L198.2,685.5 L207.9,688.8 L217.5,691.4 L227.1,693.2 L236.8,694.1 L246.4,694.3 L256.1,693.6 L265.7,692.0 L275.4,689.6 L285.0,686.4 L294.6,682.3 L304.3,677.5 L313.9,671.8 L323.6,665.3 L333.2,658.2 L342.9,650.3 L352.5,641.7 L362.1,632.6 L371.8,622.8 L381.4,612.6 L391.1,601.9 L400.7,590.8 L410.4,579.3 L420.0,567.6 L429.6,555.6 L439.3,543.6 L448.9,531.4 L458.6,519.2 L468.2,507.1 L477.9,495.2 L487.5,483.4 L497.1,471.9 L506.8,460.7 L516.4,449.9 L526.1,439.5 L535.7,429.7 L545.4,420.4 L555.0,411.7 L564.6,403.7 L574.3,396.3 L583.9,389.7 L593.6,383.8 L603.2,378.8 L612.9,374.5 L622.5,371.1 L632.1,368.5 L641.8,366.8 L651.4,365.9 L661.1,365.9 L670.7,366.7 L680.4,368.3 L690.0,370.7 L699.6,373.8 L709.3,377.7 L718.9,382.3 L728.6,387.5 L738.2,393.4 L747.9,399.8 L757.5,406.7 L767.1,414.1 L776.8,421.9 L786.4,430.0 L796.1,438.4 L805.7,447.0 L815.4,455.7 L825.0,464.5 L834.6,473.3 L844.3,482.0 L853.9,490.6 L863.6,499.0 L873.2,507.1 L882.9,514.9 L892.5,522.3 L902.1,529.2 L911.8,535.6 L921.4,541.5 L931.1,546.7 L940.7,551.3 L950.4,555.2 L960.0,558.3 L969.6,560.7 L979.3,562.3 L988.9,563.1 L998.6,563.1 L1008.2,562.2 L1017.9,560.5 L1027.5,557.9 L1037.1,554.5 L1046.8,550.2 L1056.4,545.2 L1066.1,539.3 L1075.7,532.7 L1085.4,525.3 L1095.0,517.3 L1104.6,508.6 L1114.3,499.3 L1123.9,489.5 L1133.6,479.1 L1143.2,468.3 L1152.9,457.1 L1162.5,445.6 L1172.1,433.8 L1181.8,421.9 L1191.4,409.8 L1201.1,397.6 L1210.7,385.4 L1220.4,373.4 L1230.0,361.4 L1239.6,349.7 L1249.3,338.2 L1258.9,327.1 L1268.6,316.4 L1278.2,306.2 L1287.9,296.4 L1297.5,287.3 L1307.1,278.7 L1316.8,270.8 L1326.4,263.7 L1336.1,257.2 L1345.7,251.5 L1355.4,246.7 L1365.0,242.6 L1374.6,239.4 L1384.3,237.0 L1393.9,235.4 L1403.6,234.7 L1413.2,234.9 L1422.9,235.8 L1432.5,237.6 L1442.1,240.2 L1451.8,243.5 L1461.4,247.6 L1471.1,252.3 L1480.7,257.7 L1490.4,263.7 L1500.0,270.2 " class=""  stroke="#0F3D4C" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1"/><circle cx="450.00000000000006" cy="530.0555555555555" r="15" fill="#fff" stroke="#1D2A30" stroke-width="4"/>
+      <rect x="484.00000000000006" y="542.0555555555555" width="340" height="76" rx="14" fill="#fff" stroke="#1D2A30" stroke-width="3"/>
+      <text x="502.00000000000006" y="592.0555555555555" class="svgt" fill="#5F7177">1</text><circle cx="637.5" cy="367.47777777777776" r="15" fill="#fff" stroke="#1D2A30" stroke-width="4"/>
+      <rect x="467.5" y="257.47777777777776" width="340" height="76" rx="14" fill="#fff" stroke="#1D2A30" stroke-width="3"/>
+      <text x="485.5" y="307.47777777777776" class="svgt" fill="#5F7177">2</text><circle cx="825.0000000000001" cy="464.49999999999994" r="15" fill="#fff" stroke="#1D2A30" stroke-width="4"/>
+      <rect x="859.0000000000001" y="402.49999999999994" width="340" height="76" rx="14" fill="#fff" stroke="#1D2A30" stroke-width="3"/>
+      <text x="877.0000000000001" y="452.49999999999994" class="svgt" fill="#5F7177">3</text><circle cx="1012.5000000000001" cy="561.5222222222222" r="15" fill="#fff" stroke="#1D2A30" stroke-width="4"/>
+      <rect x="842.5000000000001" y="595.5222222222222" width="340" height="76" rx="14" fill="#fff" stroke="#1D2A30" stroke-width="3"/>
+      <text x="860.5000000000001" y="645.5222222222222" class="svgt" fill="#5F7177">4</text></svg></div>
+  <aside class="side plain" data-anim>
+    <h3>Aufgaben</h3>
+    <ol class="tasks">
+      <li>Beschrifte die Achsen.</li>
+      <li>Trage die vier Phasen in die Felder 1–4 ein.</li>
+      <li>Zeichne die Trendlinie ein.</li>
+      <li>Markiere einen ganzen Zyklus.</li>
+    </ol>
+  </aside>
+  <div class="wordbox wide" data-anim><b>Wortkasten:</b> Abschwung · Zeit · Hochkonjunktur · Tiefstand · Wirtschaftsleistung (BIP) · Aufschwung</div>
+  </div>
+<div id="scene-ab2" class="scene-frame clip" data-composition-id="ab2" data-label="Arbeitsblatt 2" data-start="60" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#C8541A">ARBEITSBLATT 2</div>
+    <h1>Was passiert in welcher Phase?</h1>
+  </header><div class="nameline" data-anim>Name: ______________________<br/>Klasse: ________ Datum: __________</div>
+  <p class="task" data-anim><b>Aufgabe:</b> Trage ein: ↑ steigt · ↓ sinkt · + hoch · – niedrig (oder Stichworte).</p>
+  <table class="t2" data-anim>
+    <thead><tr><th style="background:#0F3D4C">Merkmal</th><th style="background:#23877B">Aufschwung</th><th style="background:#A9650B">Hochkonjunktur</th><th style="background:#C9533D">Abschwung</th><th style="background:#3D5A80">Tiefstand</th></tr></thead>
+    <tbody><tr><td class="m">Nachfrage</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Produktion</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Arbeitslosigkeit</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Investitionen</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Preise</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Löhne</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Stimmung</td><td></td><td></td><td></td><td></td></tr><tr><td class="m">Steuereinnahmen</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  </div>
+<div id="scene-ab3" class="scene-frame clip" data-composition-id="ab3" data-label="Arbeitsblatt 3" data-start="70" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#C8541A">ARBEITSBLATT 3</div>
+    <h1>Schlagzeilen zuordnen</h1>
+  </header><div class="nameline" data-anim>Name: ______________________<br/>Klasse: ________ Datum: __________</div>
+  <p class="task" data-anim><b>Aufgabe 1:</b> Ordne jede Schlagzeile einer Phase zu. <b>Aufgabe 2:</b> Begründe zwei Zuordnungen im Heft.</p>
+  <div class="news"><div class="ncard" data-anim>
+    <div class="nnum">1</div><div class="ntext">„Autobauer melden Rekordabsatz – Fabriken im Drei-Schicht-Betrieb“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">2</div><div class="ntext">„Erste Firmen stellen wieder ein – Aufträge ziehen an“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">3</div><div class="ntext">„Arbeitslosenzahl auf Höchststand – viele Betriebe in Kurzarbeit“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">4</div><div class="ntext">„Aufträge brechen ein – Firmen stoppen Investitionen“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">5</div><div class="ntext">„Fachkräfte gesucht – Löhne und Preise steigen kräftig“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">6</div><div class="ntext">„Verbraucher halten sich zurück – Handel meldet weniger Umsatz“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">7</div><div class="ntext">„Stimmung hellt sich auf – Bauaufträge steigen wieder“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">8</div><div class="ntext">„Lager voll, Produktion auf Tiefstand“</div>
+    <div class="blankpill">Phase: ________</div>
+  </div></div>
+  </div>
+<div id="scene-ab4" class="scene-frame clip" data-composition-id="ab4" data-label="Arbeitsblatt 4" data-start="80" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#C8541A">ARBEITSBLATT 4</div>
+    <h1>Lückentext Konjunktur</h1>
+  </header><div class="nameline" data-anim>Name: ______________________<br/>Klasse: ________ Datum: __________</div>
+  <div class="gaptext" data-anim><p>Unter Konjunktur versteht man die <span class="nowrap"><span class="gap"></span></span> der Wirtschaft eines Landes. Gemessen wird sie am <span class="nowrap"><span class="gap"></span>.</span></p><p>Die vier Phasen heißen Aufschwung, <span class="nowrap"><span class="gap"></span>,</span> Abschwung und <span class="nowrap"><span class="gap"></span>.</span></p><p>Im Aufschwung steigt die <span class="nowrap"><span class="gap"></span>.</span> In der Hochkonjunktur sind die Fabriken voll <span class="nowrap"><span class="gap"></span>,</span> deshalb steigen die <span class="nowrap"><span class="gap"></span>.</span></p><p>Im Abschwung nimmt die <span class="nowrap"><span class="gap"></span></span> zu. Sinkt das BIP zwei Quartale nacheinander, spricht man von einer <span class="nowrap"><span class="gap"></span>.</span></p><p>Die langfristige Entwicklung nennt man <span class="nowrap"><span class="gap"></span>.</span></p></div>
+  <aside class="side plain" data-anim>
+    <div class="wordbox"><b>Wortkasten</b><br/>Arbeitslosigkeit · ausgelastet · Brutto­inlands­produkt · Export · Hochkonjunktur · Nachfrage · Preise · Rezession · Schwankungen · Tiefstand · Trend · Urlaub</div>
+    <div class="extra"><div class="iconcirc sm" style="background:#C8541A"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#FFFFFF" aria-hidden="true" style="color:#FFFFFF" height="64" width="64" xmlns="http://www.w3.org/2000/svg"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"></path></svg></div><div><b>Zusatz:</b> Recherchiere die aktuelle BIP-Entwicklung (destatis.de). In welcher Phase sind wir?</div></div>
+  </aside>
+  </div>
+<div id="scene-l1" class="scene-frame clip sol" data-composition-id="l1" data-label="Lösung AB 1" data-start="90" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#1B6E64">LÖSUNG ARBEITSBLATT 1</div>
+    <h1>Den Konjunkturzyklus beschriften</h1>
+  </header>
+  <div class="graphws" data-anim-none><svg class="cycle" viewBox="0 0 1600 920" role="img" aria-label="Konjunkturzyklus mit vier Phasen">
+  <defs>
+    <marker id="larr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2A30"/></marker>
+    <marker id="larrO" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#C8541A"/></marker>
+  </defs>
+  <g data-draw-entrance>
+    <path d="M90,790 L90,70" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#larr)"/>
+    <path d="M90,790 L1560,790" class="draw" stroke="#1D2A30" stroke-width="5" fill="none" pathLength="1" marker-end="url(#larr)"/>
+  </g><text x="120" y="80" class="svgt b">Wirtschaftsleistung (BIP)</text>
+  <text x="1560" y="852" class="svgt b" text-anchor="end">Zeit</text><path d="M150.0,658.8 L159.6,665.3 L169.3,671.3 L178.9,676.7 L188.6,681.4 L198.2,685.5 L207.9,688.8 L217.5,691.4 L227.1,693.2 L236.8,694.1 L246.4,694.3 L256.1,693.6 L265.7,692.0 L275.4,689.6 L285.0,686.4 L294.6,682.3 L304.3,677.5 L313.9,671.8 L323.6,665.3 L333.2,658.2 L342.9,650.3 L352.5,641.7 L362.1,632.6 L371.8,622.8 L381.4,612.6 L391.1,601.9 L400.7,590.8 L410.4,579.3 L420.0,567.6 L429.6,555.6 L439.3,543.6 L448.9,531.4 L458.6,519.2 L468.2,507.1 L477.9,495.2 L487.5,483.4 L497.1,471.9 L506.8,460.7 L516.4,449.9 L526.1,439.5 L535.7,429.7 L545.4,420.4 L555.0,411.7 L564.6,403.7 L574.3,396.3 L583.9,389.7 L593.6,383.8 L603.2,378.8 L612.9,374.5 L622.5,371.1 L632.1,368.5 L641.8,366.8 L651.4,365.9 L661.1,365.9 L670.7,366.7 L680.4,368.3 L690.0,370.7 L699.6,373.8 L709.3,377.7 L718.9,382.3 L728.6,387.5 L738.2,393.4 L747.9,399.8 L757.5,406.7 L767.1,414.1 L776.8,421.9 L786.4,430.0 L796.1,438.4 L805.7,447.0 L815.4,455.7 L825.0,464.5 L834.6,473.3 L844.3,482.0 L853.9,490.6 L863.6,499.0 L873.2,507.1 L882.9,514.9 L892.5,522.3 L902.1,529.2 L911.8,535.6 L921.4,541.5 L931.1,546.7 L940.7,551.3 L950.4,555.2 L960.0,558.3 L969.6,560.7 L979.3,562.3 L988.9,563.1 L998.6,563.1 L1008.2,562.2 L1017.9,560.5 L1027.5,557.9 L1037.1,554.5 L1046.8,550.2 L1056.4,545.2 L1066.1,539.3 L1075.7,532.7 L1085.4,525.3 L1095.0,517.3 L1104.6,508.6 L1114.3,499.3 L1123.9,489.5 L1133.6,479.1 L1143.2,468.3 L1152.9,457.1 L1162.5,445.6 L1172.1,433.8 L1181.8,421.9 L1191.4,409.8 L1201.1,397.6 L1210.7,385.4 L1220.4,373.4 L1230.0,361.4 L1239.6,349.7 L1249.3,338.2 L1258.9,327.1 L1268.6,316.4 L1278.2,306.2 L1287.9,296.4 L1297.5,287.3 L1307.1,278.7 L1316.8,270.8 L1326.4,263.7 L1336.1,257.2 L1345.7,251.5 L1355.4,246.7 L1365.0,242.6 L1374.6,239.4 L1384.3,237.0 L1393.9,235.4 L1403.6,234.7 L1413.2,234.9 L1422.9,235.8 L1432.5,237.6 L1442.1,240.2 L1451.8,243.5 L1461.4,247.6 L1471.1,252.3 L1480.7,257.7 L1490.4,263.7 L1500.0,270.2 " class="draw"  stroke="#0F3D4C" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1"/><g data-frag="91" data-frag-type="up">
+    <path d="M150,582.5 L1500,346.5" stroke="#5F7177" stroke-width="5" fill="none" stroke-dasharray="22 16"/>
+    <text x="1500" y="398.5" class="svgt i" text-anchor="end" fill="#5F7177">Trend</text></g><g data-frag="90.5" data-frag-type="pop">
+      <circle cx="450.00000000000006" cy="530.0555555555555" r="16" fill="#23877B" stroke="#fff" stroke-width="4"/>
+      <rect x="484.00000000000006" y="542.0555555555555" width="340" height="76" rx="14" fill="#23877B"/>
+      <text x="654" y="594.0555555555555" class="svgt b" fill="#fff" text-anchor="middle">Aufschwung</text></g><g data-frag="90.5" data-frag-type="pop">
+      <circle cx="637.5" cy="367.47777777777776" r="16" fill="#A9650B" stroke="#fff" stroke-width="4"/>
+      <rect x="467.5" y="257.47777777777776" width="340" height="76" rx="14" fill="#A9650B"/>
+      <text x="637.5" y="309.47777777777776" class="svgt b" fill="#fff" text-anchor="middle">Hochkonjunktur</text></g><g data-frag="90.5" data-frag-type="pop">
+      <circle cx="825.0000000000001" cy="464.49999999999994" r="16" fill="#C9533D" stroke="#fff" stroke-width="4"/>
+      <rect x="859.0000000000001" y="402.49999999999994" width="340" height="76" rx="14" fill="#C9533D"/>
+      <text x="1029" y="454.49999999999994" class="svgt b" fill="#fff" text-anchor="middle">Abschwung</text></g><g data-frag="90.5" data-frag-type="pop">
+      <circle cx="1012.5000000000001" cy="561.5222222222222" r="16" fill="#3D5A80" stroke="#fff" stroke-width="4"/>
+      <rect x="842.5000000000001" y="595.5222222222222" width="340" height="76" rx="14" fill="#3D5A80"/>
+      <text x="1012.5000000000001" y="647.5222222222222" class="svgt b" fill="#fff" text-anchor="middle">Tiefstand</text></g><g data-frag="91.5" data-frag-type="up">
+    <line x1="262.5" y1="712.6333333333332" x2="262.5" y2="836" stroke="#5F7177" stroke-width="3" stroke-dasharray="4 8"/>
+    <line x1="1012.5000000000001" y1="581.5222222222222" x2="1012.5000000000001" y2="836" stroke="#5F7177" stroke-width="3" stroke-dasharray="4 8"/>
+    <path d="M262.5,836 L1012.5000000000001,836" stroke="#C8541A" stroke-width="6" fill="none" marker-start="url(#larrO)" marker-end="url(#larrO)"/>
+    <text x="637.5" y="896" class="svgt b" fill="#C8541A" text-anchor="middle">ein Konjunkturzyklus</text></g></svg></div>
+  <aside class="side plain">
+    <ol class="tasks">
+      <li data-anim>Achsen: Wirtschafts­leistung (BIP) und Zeit</li>
+      <li data-frag="90.5" data-frag-type="up">1 Aufschwung · 2 Hochkonjunktur · 3 Abschwung · 4 Tiefstand</li>
+      <li data-frag="91" data-frag-type="up">Trend: gestrichelt, leicht steigend</li>
+      <li data-frag="91.5" data-frag-type="up">Zyklus: von Tiefpunkt zu Tiefpunkt</li>
+    </ol>
+  </aside>
+  </div>
+<div id="scene-l2" class="scene-frame clip sol" data-composition-id="l2" data-label="Lösung AB 2" data-start="100" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#1B6E64">LÖSUNG ARBEITSBLATT 2</div>
+    <h1>Was passiert in welcher Phase?</h1>
+  </header>
+  <p class="task" data-anim><i>Mögliche Lösung – gleichwertige Pfeile oder Stichworte sind ebenfalls richtig. Spalten erscheinen per Klick.</i></p>
+  <table class="t2" data-anim>
+    <thead><tr><th style="background:#0F3D4C">Merkmal</th><th style="background:#23877B">Aufschwung</th><th style="background:#A9650B">Hochkonjunktur</th><th style="background:#C9533D">Abschwung</th><th style="background:#3D5A80">Tiefstand</th></tr></thead>
+    <tbody><tr><td class="m">Nachfrage</td><td><span data-frag="100.5" data-frag-type="up">steigt</span></td><td><span data-frag="101" data-frag-type="up">sehr hoch</span></td><td><span data-frag="101.5" data-frag-type="up">sinkt</span></td><td><span data-frag="102" data-frag-type="up">niedrig</span></td></tr><tr><td class="m">Produktion</td><td><span data-frag="100.5" data-frag-type="up">steigt</span></td><td><span data-frag="101" data-frag-type="up">voll ausgelastet</span></td><td><span data-frag="101.5" data-frag-type="up">sinkt</span></td><td><span data-frag="102" data-frag-type="up">niedrig</span></td></tr><tr><td class="m">Arbeitslosigkeit</td><td><span data-frag="100.5" data-frag-type="up">sinkt</span></td><td><span data-frag="101" data-frag-type="up">sehr niedrig</span></td><td><span data-frag="101.5" data-frag-type="up">steigt</span></td><td><span data-frag="102" data-frag-type="up">hoch</span></td></tr><tr><td class="m">Investitionen</td><td><span data-frag="100.5" data-frag-type="up">steigen</span></td><td><span data-frag="101" data-frag-type="up">hoch</span></td><td><span data-frag="101.5" data-frag-type="up">sinken</span></td><td><span data-frag="102" data-frag-type="up">niedrig</span></td></tr><tr><td class="m">Preise</td><td><span data-frag="100.5" data-frag-type="up">steigen leicht</span></td><td><span data-frag="101" data-frag-type="up">steigen stark</span></td><td><span data-frag="101.5" data-frag-type="up">steigen langsamer</span></td><td><span data-frag="102" data-frag-type="up">stabil / sinkend</span></td></tr><tr><td class="m">Löhne</td><td><span data-frag="100.5" data-frag-type="up">steigen</span></td><td><span data-frag="101" data-frag-type="up">steigen stark</span></td><td><span data-frag="101.5" data-frag-type="up">steigen kaum</span></td><td><span data-frag="102" data-frag-type="up">stagnieren</span></td></tr><tr><td class="m">Stimmung</td><td><span data-frag="100.5" data-frag-type="up">optimistisch</span></td><td><span data-frag="101" data-frag-type="up">euphorisch</span></td><td><span data-frag="101.5" data-frag-type="up">kippt</span></td><td><span data-frag="102" data-frag-type="up">pessimistisch</span></td></tr><tr><td class="m">Steuereinnahmen</td><td><span data-frag="100.5" data-frag-type="up">steigen</span></td><td><span data-frag="101" data-frag-type="up">hoch</span></td><td><span data-frag="101.5" data-frag-type="up">sinken</span></td><td><span data-frag="102" data-frag-type="up">niedrig</span></td></tr></tbody></table>
+  </div>
+<div id="scene-l3" class="scene-frame clip sol" data-composition-id="l3" data-label="Lösung AB 3" data-start="110" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#1B6E64">LÖSUNG ARBEITSBLATT 3</div>
+    <h1>Schlagzeilen zuordnen</h1>
+  </header>
+  <p class="task" data-anim><i>Begründungen nennen Merkmale wie Nachfrage, Auslastung, Arbeitslosigkeit, Preise oder Stimmung.</i></p>
+  <div class="news"><div class="ncard" data-anim>
+    <div class="nnum">1</div><div class="ntext">„Autobauer melden Rekordabsatz – Fabriken im Drei-Schicht-Betrieb“</div>
+    <div class="pill" style="background:#A9650B" data-frag="110.5" data-frag-type="pop">Hochkonjunktur</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">2</div><div class="ntext">„Erste Firmen stellen wieder ein – Aufträge ziehen an“</div>
+    <div class="pill" style="background:#23877B" data-frag="110.5" data-frag-type="pop">Aufschwung</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">3</div><div class="ntext">„Arbeitslosenzahl auf Höchststand – viele Betriebe in Kurzarbeit“</div>
+    <div class="pill" style="background:#3D5A80" data-frag="110.5" data-frag-type="pop">Tiefstand</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">4</div><div class="ntext">„Aufträge brechen ein – Firmen stoppen Investitionen“</div>
+    <div class="pill" style="background:#C9533D" data-frag="110.5" data-frag-type="pop">Abschwung</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">5</div><div class="ntext">„Fachkräfte gesucht – Löhne und Preise steigen kräftig“</div>
+    <div class="pill" style="background:#A9650B" data-frag="111" data-frag-type="pop">Hochkonjunktur</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">6</div><div class="ntext">„Verbraucher halten sich zurück – Handel meldet weniger Umsatz“</div>
+    <div class="pill" style="background:#C9533D" data-frag="111" data-frag-type="pop">Abschwung</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">7</div><div class="ntext">„Stimmung hellt sich auf – Bauaufträge steigen wieder“</div>
+    <div class="pill" style="background:#23877B" data-frag="111" data-frag-type="pop">Aufschwung</div>
+  </div><div class="ncard" data-anim>
+    <div class="nnum">8</div><div class="ntext">„Lager voll, Produktion auf Tiefstand“</div>
+    <div class="pill" style="background:#3D5A80" data-frag="111" data-frag-type="pop">Tiefstand</div>
+  </div></div>
+  </div>
+<div id="scene-l4" class="scene-frame clip sol" data-composition-id="l4" data-label="Lösung AB 4" data-start="120" data-duration="10" data-width="1920" data-height="1080">
+  
+  <header class="head k" data-anim>
+    <div class="kicker" style="color:#1B6E64">LÖSUNG ARBEITSBLATT 4</div>
+    <h1>Lückentext Konjunktur</h1>
+  </header>
+  <div class="gaptext" data-anim><p>Unter Konjunktur versteht man die <span class="nowrap"><span class="gap"><span class="ans" data-frag="120.5" data-frag-type="up">Schwankungen</span></span></span> der Wirtschaft eines Landes. Gemessen wird sie am <span class="nowrap"><span class="gap"><span class="ans" data-frag="120.5" data-frag-type="up">Bruttoinlandsprodukt</span></span>.</span></p><p>Die vier Phasen heißen Aufschwung, <span class="nowrap"><span class="gap"><span class="ans" data-frag="121" data-frag-type="up">Hochkonjunktur</span></span>,</span> Abschwung und <span class="nowrap"><span class="gap"><span class="ans" data-frag="121" data-frag-type="up">Tiefstand</span></span>.</span></p><p>Im Aufschwung steigt die <span class="nowrap"><span class="gap"><span class="ans" data-frag="121.5" data-frag-type="up">Nachfrage</span></span>.</span> In der Hochkonjunktur sind die Fabriken voll <span class="nowrap"><span class="gap"><span class="ans" data-frag="121.5" data-frag-type="up">ausgelastet</span></span>,</span> deshalb steigen die <span class="nowrap"><span class="gap"><span class="ans" data-frag="121.5" data-frag-type="up">Preise</span></span>.</span></p><p>Im Abschwung nimmt die <span class="nowrap"><span class="gap"><span class="ans" data-frag="122" data-frag-type="up">Arbeitslosigkeit</span></span></span> zu. Sinkt das BIP zwei Quartale nacheinander, spricht man von einer <span class="nowrap"><span class="gap"><span class="ans" data-frag="122" data-frag-type="up">Rezession</span></span>.</span></p><p>Die langfristige Entwicklung nennt man <span class="nowrap"><span class="gap"><span class="ans" data-frag="122.5" data-frag-type="up">Trend</span></span>.</span></p></div>
+  <aside class="side plain" data-anim><div class="wordbox"><b>Übrig bleiben:</b><br/>Export, Urlaub</div></aside>
+  </div>
+</div>
+<script>
+(function () {
+  window.__timelines = window.__timelines || {};
+  var tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: 130 });
+  window.__timelines["root"] = tl;
+})();
+</script>
+<script>
+(function () {
+  var SCENES = [{"id":"scene-titel","start":0,"end":10},{"id":"scene-video","start":10,"end":20},{"id":"scene-definition","start":20,"end":30},{"id":"scene-zyklus","start":30,"end":40},{"id":"scene-phasen","start":40,"end":50},{"id":"scene-ab1","start":50,"end":60},{"id":"scene-ab2","start":60,"end":70},{"id":"scene-ab3","start":70,"end":80},{"id":"scene-ab4","start":80,"end":90},{"id":"scene-l1","start":90,"end":100},{"id":"scene-l2","start":100,"end":110},{"id":"scene-l3","start":110,"end":120},{"id":"scene-l4","start":120,"end":130}];
+  var lastActive = null;
+
+  function drawIn(paths, dur, delay) {
+    gsap.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, delay: delay || 0, ease: "power2.inOut", stagger: 0.15, overwrite: true });
+  }
+  function fireEntrance(el) {
+    var anim = el.querySelectorAll("[data-anim]");
+    if (anim.length) gsap.from(anim, { opacity: 0, y: 34, duration: 0.55, stagger: 0.08, ease: "power3.out", overwrite: true });
+    var draws = el.querySelectorAll("[data-draw-entrance] .draw, path[data-draw-entrance]");
+    if (draws.length) drawIn(draws, el.classList.contains("dark") ? 2.2 : 0.9, 0.1);
+  }
+  function showFrag(f, animate) {
+    var type = f.getAttribute("data-frag-type");
+    f.style.visibility = "visible";
+    if (!animate) { gsap.set(f, { opacity: 1, y: 0, scale: 1, strokeDashoffset: 0 }); return; }
+    if (type === "draw") { gsap.set(f, { opacity: 1 }); gsap.fromTo(f, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut", overwrite: true }); }
+    else if (type === "pop") { gsap.fromTo(f, { opacity: 0, scale: 0.85, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.06, ease: "back.out(2)", overwrite: true }); }
+    else { gsap.fromTo(f, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", overwrite: true }); }
+  }
+  function hideFrag(f) {
+    gsap.killTweensOf(f);
+    if (f.getAttribute("data-frag-type") === "draw") gsap.set(f, { strokeDashoffset: 1 });
+    else gsap.set(f, { opacity: 0 });
+  }
+
+  function updateVisibility(t) {
+    for (var i = 0; i < SCENES.length; i++) {
+      var s = SCENES[i];
+      var el = document.getElementById(s.id);
+      if (!el) continue;
+      var active = t >= s.start && t < s.end;
+      el.style.opacity = active ? "1" : "0";
+      el.style.visibility = active ? "visible" : "hidden";
+      el.style.pointerEvents = active ? "auto" : "none";
+      var entering = active && lastActive !== s.id;
+      if (entering) { lastActive = s.id; fireEntrance(el); }
+      var frags = el.querySelectorAll("[data-frag]");
+      for (var k = 0; k < frags.length; k++) {
+        var f = frags[k];
+        var want = active && t >= parseFloat(f.getAttribute("data-frag"));
+        var shown = f.getAttribute("data-shown") === "1";
+        if (want && !shown) { f.setAttribute("data-shown", "1"); showFrag(f, !entering || true); }
+        else if (!want && shown) { f.setAttribute("data-shown", "0"); hideFrag(f); }
+        else if (!want && !f.hasAttribute("data-shown")) { f.setAttribute("data-shown", "0"); hideFrag(f); }
+      }
+      if (!active) {
+        var vids = el.querySelectorAll("video");
+        for (var v = 0; v < vids.length; v++) { if (!vids[v].paused) vids[v].pause(); }
+      }
+    }
+  }
+  window.__hfSetTime = updateVisibility;
+  updateVisibility(0);
+  var root = window.__timelines && window.__timelines["root"];
+  if (root) root.eventCallback("onUpdate", function () { updateVisibility(root.time()); });
+})();
+</script>
+<script>
+(function () {
+  var scenes = [{"id":"titel","start":0,"duration":10},{"id":"video","start":10,"duration":10},{"id":"definition","start":20,"duration":10},{"id":"zyklus","start":30,"duration":10},{"id":"phasen","start":40,"duration":10},{"id":"ab1","start":50,"duration":10},{"id":"ab2","start":60,"duration":10},{"id":"ab3","start":70,"duration":10},{"id":"ab4","start":80,"duration":10},{"id":"l1","start":90,"duration":10},{"id":"l2","start":100,"duration":10},{"id":"l3","start":110,"duration":10},{"id":"l4","start":120,"duration":10}];
+  function postTimeline() {
+    parent.postMessage({ source: "hf-preview", type: "timeline", durationInFrames: 3900, scenes: scenes }, "*");
+  }
+  if (document.readyState === "complete") setTimeout(postTimeline, 300);
+  else window.addEventListener("load", function () { setTimeout(postTimeline, 300); });
+})();
+</script>
+</body>
+</html>
