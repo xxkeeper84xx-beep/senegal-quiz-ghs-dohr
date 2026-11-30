@@ -96,7 +96,7 @@ p{margin:0;line-height:1.5}
 .cover svg{width:56px;height:56px}
 .cover .q{font-family:var(--display);font-weight:700;font-size:2.4rem}
 
-.countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:5rem;color:var(--blue);background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:14px}
+.countdown{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:5rem;color:var(--blue);background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:14px}
 
 .prompt{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.25;text-wrap:balance;min-height:1.8em}
 .prompt strong{color:var(--red);font-size:1.8rem}
@@ -119,6 +119,39 @@ p{margin:0;line-height:1.5}
 .flame{color:var(--bad)}
 .pop{animation:pop .4s}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* Zahlenstrahl */
+.stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.stage .board{width:100%}
+.strahl{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 6px;width:100%;box-sizing:border-box}
+.strahl svg{display:block;width:100%;height:auto}
+.s-axis{stroke:var(--ink);stroke-width:3}
+.s-axisfill{fill:var(--ink)}
+.s-tick{stroke:var(--ink);stroke-width:2}
+.s-tick.big{stroke-width:3.5}
+.s-lbl{fill:var(--ink);font:700 27px var(--display);text-anchor:middle}
+.s-jump{fill:none;stroke:var(--ok);stroke-width:3.5;stroke-linecap:round}
+.s-jumpfill{fill:var(--ok)}
+.s-jlbl{fill:var(--ok);font:700 25px var(--display);text-anchor:middle}
+.s-arrow{fill:var(--red)}
+.s-dot{fill:var(--red);stroke:var(--card);stroke-width:2}
+.s-dot.nb{fill:var(--blue)}
+.s-dot.start{fill:var(--ink)}
+.s-dot.q,.s-dot.done{fill:var(--ok)}
+.s-bub{fill:var(--card);stroke:var(--red);stroke-width:2.5}
+.s-bub.nb{stroke:var(--blue)}
+.s-bub.start{stroke:var(--ink)}
+.s-bub.q{stroke:var(--ok)}
+.s-bub.done{fill:color-mix(in srgb,var(--ok) 18%,var(--card));stroke:var(--ok)}
+.s-btxt{fill:var(--ink);font:700 24px var(--display);text-anchor:middle}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps:empty{display:none}
+.steps li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.steps li.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.steps li.no{background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.nbrow{display:flex;gap:6px}
+.nbrow i{font-style:normal;font-family:var(--display);font-size:1.2rem;padding:2px 12px;border-radius:10px;border:2px solid var(--blue)}
+.nbrow i.mid{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
 
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
@@ -183,7 +216,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
   <!-- MENÜ -->
   <section id="menu" class="panel">
     <h2>Was möchtest du spielen?</h2>
-    <p class="muted">Das Hunderterfeld blitzt kurz auf. Nicht zählen! Schau auf die vollen Zehnerreihen und die Fünfer.</p>
+    <p class="muted">Am Hunderterfeld: nicht zählen, sondern auf Zehnerreihen und Fünfer schauen. Am Zahlenstrahl: Zahlen finden, Nachbarn nennen und springen.</p>
     <div class="modes" id="modes">
       <button class="mode" data-mode="blitz" aria-pressed="true">
         <span class="t">Blitzblick</span>
@@ -199,6 +232,16 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="t">Profi: Bis 100</span>
         <span class="d">Blitz! Wie viele Punkte sind <b>leer</b>? Also: Wie viele fehlen bis 100?</span>
         <span class="best" data-best="rest">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="strahl" aria-pressed="false">
+        <span class="t">Zahlenstrahl</span>
+        <span class="d">Auf welche Zahl zeigt der Pfeil? Danach nennst du <b>Vorgänger</b> und <b>Nachfolger</b>.</span>
+        <span class="best" data-best="strahl">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="rechnen" aria-pressed="false">
+        <span class="t">Rechnen am Zahlenstrahl</span>
+        <span class="d">Spring vorwärts oder rückwärts: 37 + 5 = ? Danach Vorgänger und Nachfolger vom Ergebnis.</span>
+        <span class="best" data-best="rechnen">Rekord 0</span>
       </button>
     </div>
     <div class="row" style="margin-top:16px;gap:18px;justify-content:space-between">
@@ -245,19 +288,23 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span><span id="streakLbl"></span> Punkte: <span id="scoreLbl">0</span></span>
       </div>
       <div class="progress"><i id="prog"></i></div>
+      <div class="stage">
+      <div class="strahl" id="strahl" hidden><svg id="strahlSvg" viewBox="0 0 520 240" role="img" aria-label="Zahlenstrahl"></svg></div>
       <div class="board" id="board">
         <div class="field" id="field"></div>
         <div class="cover" id="cover">
           <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3 9 23h9l-3 14 15-21h-9z" fill="currentColor"/></svg>
           <span class="q">?</span>
         </div>
-        <div class="countdown" id="countdown" hidden>3</div>
+      </div>
+      <div class="countdown" id="countdown" hidden>3</div>
       </div>
       <div class="speed"><svg class="bolt" viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3 9 23h9l-3 14 15-21h-9z" fill="var(--sun)"/></svg> Blitz-Zeit: <span id="speedLbl">2,0 s</span></div>
     </div>
     <div class="side">
       <div class="panel" style="display:flex;flex-direction:column;gap:12px">
         <div class="prompt" id="prompt">Mach dich bereit …</div>
+        <ol class="steps" id="steps"></ol>
         <div class="answer" id="answer" aria-live="polite"></div>
         <div class="keys" id="keys" aria-disabled="true">
           <button>7</button><button>8</button><button>9</button>
@@ -295,6 +342,8 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Die Lücke in der Mitte und die Farben zeigen die <b>Fünferstruktur</b>. Die obere Hälfte sind 50 Punkte.</li>
       <li>Nach jeder Antwort erscheint das Feld wieder, mit den Zehnern an den vollen Reihen. Sprechen Sie mit Ihrem Kind darüber, <i>wie</i> es die Zahl gesehen hat.</li>
       <li>Die Blitz-Zeit passt sich an: Nach zwei richtigen Antworten in Folge wird sie kürzer, nach einem Fehler wieder etwas länger.</li>
+      <li>Am <b>Zahlenstrahl</b> ist nur ein Ausschnitt von 20 Zahlen zu sehen, beschriftet sind nur die Zehner. Ihr Kind orientiert sich am nächsten Zehner und am langen Fünferstrich. Nach der Zahl nennt es <b>Vorgänger</b> (1 weniger) und <b>Nachfolger</b> (1 mehr).</li>
+      <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
     </ul>
   </details>
@@ -352,9 +401,9 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -362,26 +411,35 @@ function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $
 function clearTimers(){S.timers.forEach(clearTimeout);S.timers=[];}
 function later(fn,ms){S.timers.push(setTimeout(fn,ms));}
 function fmt(ms){return (ms/1000).toFixed(1).replace('.',',')+' s';}
+const isStrahl=m=>m==='strahl'||m==='rechnen';
+const usesBlitz=m=>m==='blitz'||m==='rest';
 
 function startGame(){
   clearTimers();
   Object.assign(S,{task:0,score:0,streak:0,correct:0,ms:S.startMs,phase:'idle',last:-1});
-  board().classList.toggle('legen',S.mode==='legen');
-  $('keys').hidden=S.mode==='legen'; $('answer').hidden=S.mode==='legen'; $('legenBtns').hidden=S.mode!=='legen';
-  dots.forEach(d=>d.tabIndex=S.mode==='legen'?0:-1);
-  $('speedLbl').parentElement.hidden=S.mode==='legen';
+  const legen=S.mode==='legen', strahl=isStrahl(S.mode);
+  board().classList.toggle('legen',legen);
+  board().hidden=strahl; $('strahl').hidden=!strahl;
+  $('keys').hidden=legen; $('answer').hidden=legen; $('legenBtns').hidden=!legen;
+  dots.forEach(d=>d.tabIndex=legen?0:-1);
+  $('speedLbl').parentElement.hidden=!usesBlitz(S.mode);
   show('game'); updateStatus();
   countdown(3,nextTask);
 }
 const board=()=>$('board');
 function countdown(k,done){
-  fill(0);cover(false);labelsOn(false);$('fb').hidden=true;$('prompt').textContent='Mach dich bereit …';$('answer').textContent='';
+  fill(0);cover(false);labelsOn(false);$('fb').hidden=true;$('steps').innerHTML='';
+  $('prompt').textContent='Mach dich bereit …';$('answer').textContent='';
+  if(isStrahl(S.mode)) drawStrahl(0,{});
   const c=$('countdown'); c.hidden=false;
   const step=i=>{ if(i===0){c.hidden=true;done();return;} c.textContent=i;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx.tick();later(()=>step(i-1),650); };
   step(k);
 }
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function newNumber(){
-  let n; do{ n=1+Math.floor(Math.random()*S.range); }while(n===S.last && S.range>1);
+  let n,tries=0;
+  do{ n=S.mode==='strahl'?rnd(1,S.range-1):rnd(1,S.range); tries++; }
+  while((n===S.last || (S.mode==='strahl'&&n%10===0&&tries<30)) && S.range>1);
   S.last=n; return n;
 }
 function updateStatus(){
@@ -391,19 +449,99 @@ function updateStatus(){
   $('prog').style.width=(S.task/TOTAL*100)+'%';
   $('speedLbl').textContent=fmt(S.ms);
 }
+
+/* ---------- Zahlenstrahl zeichnen ---------- */
+const SW=520, SP=24, SY=110;
+function winStart(lo,hi){ // Ausschnitt mit 20 Einheiten, der lo..hi enthält
+  let s=Math.floor(lo/10)*10;
+  if(S.mode==='strahl'&&Math.random()<.5) s-=10;
+  if(hi>s+20) s=Math.floor(lo/10)*10;
+  return Math.max(0,Math.min(s,Math.max(0,S.range-20)));
+}
+function drawStrahl(start,o){
+  const unit=(SW-2*SP)/20, X=v=>SP+(v-start)*unit;
+  const NS='http://www.w3.org/2000/svg', svg=$('strahlSvg');
+  svg.innerHTML='';
+  const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  el('defs',{}).innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="s-axisfill"/></marker>'+
+    '<marker id="jh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-jumpfill"/></marker>';
+  el('line',{x1:6,y1:SY,x2:SW-4,y2:SY,class:'s-axis','marker-end':'url(#ah)'});
+  for(let v=start;v<=start+20;v++){
+    const big=v%10===0, mid=v%5===0;
+    const h=big?16:mid?11:6;
+    el('line',{x1:X(v),y1:SY-h,x2:X(v),y2:SY+h,class:big?'s-tick big':'s-tick'});
+    if(big) el('text',{x:X(v),y:SY+44,class:'s-lbl'},v);
+  }
+  (o.arcs||[]).forEach(a=>{
+    const x1=X(a.from),x2=X(a.to),hgt=Math.min(42,Math.max(18,Math.abs(x2-x1)*.3));
+    el('path',{d:`M${x1} ${SY-6} Q${(x1+x2)/2} ${SY-6-hgt*2} ${x2} ${SY-6}`,class:'s-jump','marker-end':'url(#jh)'});
+    el('text',{x:(x1+x2)/2,y:SY-14-hgt,class:'s-jlbl'},a.label);
+  });
+  (o.marks||[]).forEach(m=>{
+    const x=X(m.v);
+    if(m.dot) el('circle',{cx:x,cy:SY,r:6,class:'s-dot '+(m.cls||'')});
+    if(m.arrow){ el('path',{d:`M${x} ${SY-4} l-9 -16 h6 v-22 h6 v22 h6z`,class:'s-arrow'}); }
+    if(m.text!=null){
+      const y=m.row===2?SY+110:m.row===1?SY+70:SY-60;
+      const w=Math.max(34,String(m.text).length*15+12);
+      el('rect',{x:x-w/2,y:y-22,width:w,height:34,rx:10,class:'s-bub '+(m.cls||'')});
+      el('text',{x:x,y:y+4,class:'s-btxt'},m.text);
+    }
+  });
+}
+function strahlView(){ // aktuellen Zustand (Aufgabe + bisherige Antworten) zeichnen
+  const T=S.T, r=S.results, done=r.length>0;
+  const row=S.mode==='rechnen'?2:1;
+  const nbs=done?[{v:T.n-1,dot:true,row,text:r.length>1?T.n-1:'?',cls:'nb'+(r.length>1?' done':'')},
+                  {v:T.n+1,dot:true,row,text:r.length>2?T.n+1:'?',cls:'nb'+(r.length>2?' done':'')}]:[];
+  if(S.mode==='strahl'){
+    drawStrahl(T.start,{marks:[{v:T.n,arrow:true,dot:true,text:done?T.n:'?',cls:done?'done':''}].concat(nbs)});
+  }else{
+    const sign=T.b>0?'+':'−', B=Math.abs(T.b);
+    let arcs=[{from:T.a,to:T.res,label:sign+B}];
+    if(done && T.via!=null) arcs=[{from:T.a,to:T.via,label:sign+Math.abs(T.via-T.a)},{from:T.via,to:T.res,label:sign+Math.abs(T.res-T.via)}];
+    drawStrahl(T.start,{arcs,marks:[{v:T.a,dot:true,text:T.a,row:1,cls:'start'},{v:T.res,dot:true,text:done?T.res:'?',row:1,cls:done?'done':'q'}].concat(nbs)});
+  }
+}
+
+/* ---------- Aufgaben ---------- */
+function neighborSteps(n){
+  return [{q:`Welche Zahl ist der <b>Vorgänger</b> von <strong>${n}</strong>?`,short:'Vorgänger',a:n-1,kind:'nb'},
+          {q:`Welche Zahl ist der <b>Nachfolger</b> von <strong>${n}</strong>?`,short:'Nachfolger',a:n+1,kind:'nb'}];
+}
+function makeTask(){
+  const m=S.mode;
+  if(m==='rechnen'){
+    let a,b,res;
+    do{ a=rnd(0,S.range); b=rnd(1,Math.min(10,S.range))*(Math.random()<.55?1:-1); res=a+b; }while(res<0||res>S.range||res===S.last);
+    S.last=res;
+    const lo=Math.min(a,res),hi=Math.max(a,res);
+    const tens=Math.floor(lo/10)*10+10; const via=(b>0&&hi>tens&&lo<tens)?tens:(b<0&&lo<Math.floor(hi/10)*10&&hi%10!==0)?Math.floor(hi/10)*10:null;
+    const sign=b>0?'+':'−';
+    return {a,b,res,via,n:res,start:winStart(Math.max(0,Math.min(lo,res-1)),Math.max(hi,res+1)),steps:[{q:`Rechne am Zahlenstrahl:<br><strong>${a} ${sign} ${Math.abs(b)}</strong> = ?`,short:`${a} ${sign} ${Math.abs(b)}`,a:res,kind:'main'}].concat(neighborSteps(res))};
+  }
+  const n=newNumber();
+  if(m==='legen') return {n,steps:[{q:`Lege <strong>${n}</strong> Punkte!`,short:'Gelegt',a:n,kind:'main'}]};
+  if(m==='rest') return {n,steps:[{q:'Wie viele Punkte waren <b>leer</b>?',short:'Leer',a:100-n,kind:'main'}]};
+  if(m==='strahl') return {n,start:winStart(n,n),steps:[{q:'Welche Zahl zeigt der <b>Pfeil</b>?',short:'Zahl',a:n,kind:'main'}].concat(neighborSteps(n))};
+  return {n,steps:[{q:'Wie viele Punkte waren es?',short:'Zahl',a:n,kind:'main'}]};
+}
 function nextTask(){
-  clearTimers(); $('fb').hidden=true; S.input=''; $('answer').textContent=''; labelsOn(false);
-  S.n=newNumber(); updateStatus();
+  clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; S.input=''; $('answer').textContent=''; labelsOn(false);
+  S.T=makeTask(); S.n=S.T.n; S.si=0; S.results=[]; updateStatus();
   if(S.mode==='legen'){
     S.placed=0; fill(0); cover(false); S.phase='answer'; S.t0=performance.now();
-    $('prompt').innerHTML=`Lege <strong>${S.n}</strong> Punkte!`;
-    return;
+    $('prompt').innerHTML=S.T.steps[0].q; return;
+  }
+  if(isStrahl(S.mode)){
+    strahlView(); S.phase='answer'; S.t0=performance.now();
+    $('prompt').innerHTML=S.T.steps[0].q; $('keys').setAttribute('aria-disabled','false'); return;
   }
   S.phase='flash'; cover(false); fill(0);
   $('prompt').textContent='Schau genau hin …'; $('keys').setAttribute('aria-disabled','true');
   later(()=>{ fill(S.n); sfx.flash();
     later(()=>{ cover(true); S.phase='answer'; S.t0=performance.now();
-      $('prompt').innerHTML=S.mode==='rest'?'Wie viele Punkte waren <b>leer</b>?':'Wie viele Punkte waren es?';
+      $('prompt').innerHTML=S.T.steps[0].q;
       $('keys').setAttribute('aria-disabled','false');
     },S.ms);
   },450);
@@ -431,34 +569,64 @@ $('checkBtn').addEventListener('click',()=>{ if(S.phase==='answer'&&S.mode==='le
 function split(n){ const z=Math.floor(n/10),e=n%10;
   const zt=z===1?'1 Zehner':z+' Zehner', et=e===1?'1 Einer':e+' Einer';
   if(z===0)return et; if(e===0)return zt; return `${zt} + ${et}`; }
+
+/* Eine Teilantwort prüfen (Zahl, dann Vorgänger, dann Nachfolger) */
 function submit(val){
-  S.phase='feedback'; $('keys').setAttribute('aria-disabled','true');
-  const target=S.mode==='rest'?100-S.n:S.n;
-  const ok=val===target; const secs=(performance.now()-S.t0)/1000;
-  fill(S.n); cover(false); labelsOn(true);
-  const fb=$('fb'); fb.hidden=false;
+  const st=S.T.steps[S.si], ok=val===st.a;
+  if(S.si===0) S.secs=(performance.now()-S.t0)/1000;
+  S.results.push({val,ok});
+  const li=document.createElement('li'); li.className=ok?'ok':'no';
+  const a=document.createElement('span'); a.textContent=st.short;
+  const b=document.createElement('b'); b.textContent=ok?`${val} ✓`:`${val} ✗  richtig: ${st.a}`;
+  li.append(a,b); $('steps').appendChild(li);
+  S.input=''; $('answer').textContent='';
+  if(S.si===0 && usesBlitz(S.mode)){ fill(S.n); cover(false); labelsOn(true); }
+  if(S.si===0 && S.mode==='legen'){ fill(S.n); labelsOn(true); }
+  const more=S.si<S.T.steps.length-1;
+  if(!more){ finishTask(); return; }
+  S.phase='between'; $('keys').setAttribute('aria-disabled','true');
+  ok?beep(880,.12,'triangle',.1):sfx.bad();
+  S.si++;
+  if(isStrahl(S.mode)) strahlView();
+  later(()=>{ S.phase='answer'; $('prompt').innerHTML=S.T.steps[S.si].q; $('keys').setAttribute('aria-disabled','false'); },ok?650:1500);
+}
+function finishTask(){
+  S.phase='feedback'; $('keys').setAttribute('aria-disabled','true'); $('prompt').textContent='Auflösung';
+  if(isStrahl(S.mode)) strahlView();
+  const T=S.T, mainOk=S.results[0].ok, allOk=S.results.every(r=>r.ok);
+  const nbOk=S.results.slice(1).filter(r=>r.ok).length;
   let gained=0;
-  if(ok){
-    S.correct++; S.streak++;
-    const speed=Math.max(0,Math.round(5-secs*1.2)); gained=10+speed+(S.streak>=3?5:0); S.score+=gained;
-    if(S.mode!=='legen' && S.streak%2===0) S.ms=Math.max(MIN_MS,S.ms-200);
-    sfx.good();
+  if(allOk){ S.correct++; S.streak++; } else S.streak=0;
+  if(mainOk){ const speed=Math.max(0,Math.round(5-S.secs*1.2)); gained=10+speed+(allOk&&S.streak>=3?5:0); }
+  gained+=nbOk*3; S.score+=gained;
+  if(usesBlitz(S.mode)){ if(mainOk&&allOk&&S.streak%2===0) S.ms=Math.max(MIN_MS,S.ms-200); if(!mainOk) S.ms=Math.min(MAX_MS,S.ms+200); }
+  allOk?sfx.good():sfx.bad();
+  const n=S.n, sign=T.b>0?'+':'−';
+  let explain='';
+  if(S.mode==='rechnen'){
+    explain=`<span class="split">${T.a} ${sign} ${Math.abs(T.b)} = ${T.res}</span>`;
+    if(T.via!=null) explain+=`<span class="split">In zwei Sprüngen: ${T.a} ${sign} ${Math.abs(T.via-T.a)} = ${T.via}, dann ${sign} ${Math.abs(T.res-T.via)} = ${T.res}</span>`;
+  }else if(S.mode==='strahl'){
+    explain=`<span class="split">Der Pfeil zeigt auf ${n}.</span>`;
   }else{
-    S.streak=0; if(S.mode!=='legen') S.ms=Math.min(MAX_MS,S.ms+200); sfx.bad();
+    explain=`<span class="split">${n} = ${split(n)}</span>`;
+    if(S.mode==='rest') explain+=`<span class="split">Leer: 100 − ${n} = ${100-n}</span>`;
+    if(S.mode==='legen'&&!mainOk) explain=`<span class="split">Du hast ${S.results[0].val} gelegt. Gesucht war ${n} = ${split(n)}.</span>`;
   }
-  const praise=['Super!','Klasse!','Blitzschnell!','Stark!','Richtig!','Wow!'][Math.floor(Math.random()*6)];
-  let explain = `<span class="split">${S.n} = ${split(S.n)}</span>`;
-  if(S.mode==='rest') explain+=`<span class="split">Leer: 100 − ${S.n} = ${100-S.n}</span>`;
-  if(S.mode==='legen' && !ok) explain=`<span class="split">Du hast ${val} gelegt. Gesucht war ${S.n} = ${split(S.n)}.</span>`;
-  fb.className='feedback '+(ok?'good':'bad');
-  fb.innerHTML= ok
+  if(T.steps.length>1) explain+=`<span class="split nbrow"><i>${n-1}</i><i class="mid">${n}</i><i>${n+1}</i></span><span class="split muted" style="font-weight:700">Vorgänger ist 1 weniger, Nachfolger ist 1 mehr.</span>`;
+  const tip={blitz:'Schau dir das Feld nochmal an: Wo sind die vollen Zehnerreihen?',rest:'Tipp: Zähle die leeren Reihen und die leeren Punkte in der angefangenen Reihe.',legen:'Tipp: Erst die vollen Zehnerreihen, dann die Einer.',
+    strahl:'Tipp: Such den nächsten Zehner und zähl die Striche von dort.',rechnen:'Tipp: Spring erst bis zum Zehner, dann weiter.'}[S.mode];
+  const praise=['Super!','Klasse!','Stark!','Richtig!','Wow!','Prima!'][Math.floor(Math.random()*6)];
+  const fb=$('fb'); fb.hidden=false;
+  fb.className='feedback '+(allOk?'good':'bad');
+  fb.innerHTML= allOk
     ? `<span class="head">${praise} +${gained}</span>${explain}`
-    : `<span class="head">Fast! Richtig ist ${target}.</span>${explain}<span class="muted" style="font-weight:700">Schau dir das Feld nochmal an: Wo sind die vollen Zehnerreihen?</span>`;
+    : `<span class="head">${mainOk?'Fast! Schau dir die Nachbarn nochmal an.':'Fast! Richtig ist '+T.steps[0].a+'.'}${gained?` +${gained}`:''}</span>${explain}<span class="muted" style="font-weight:700">${tip}</span>`;
   const nb=document.createElement('button'); nb.className='big'; nb.id='nextBtn'; nb.textContent=S.task+1>=TOTAL?'Ergebnis ansehen':'Weiter';
   nb.addEventListener('click',advance); fb.appendChild(nb);
   $('scoreLbl').classList.remove('pop');void $('scoreLbl').offsetWidth;$('scoreLbl').classList.add('pop');
   updateStatus();
-  if(ok) later(advance,2200);
+  if(allOk) later(advance,2400);
 }
 function advance(){ if(S.phase!=='feedback')return; S.phase='idle'; S.task++; updateStatus(); if(S.task>=TOTAL) endGame(); else nextTask(); }
 
@@ -471,15 +639,15 @@ function endGame(){
   store.set('stars',store.get('stars',0)+stars);
   $('stars').innerHTML=STAR(stars>=1)+STAR(stars>=2)+STAR(stars>=3);
   $('endScore').textContent=S.score+' Punkte';
-  $('endTitle').textContent=stars===3?'Blitz-Profi!':stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
-  $('endText').innerHTML=`${S.correct} von ${TOTAL} richtig.`+(rec?' <b>Neuer Rekord!</b>':'')+(S.mode!=='legen'?` Dein schnellster Blitz: ${fmt(S.ms)}.`:'');
+  $('endTitle').textContent=stars===3?(isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
+  $('endText').innerHTML=`${S.correct} von ${TOTAL} richtig.`+(rec?' <b>Neuer Rekord!</b>':'')+(usesBlitz(S.mode)?` Dein schnellster Blitz: ${fmt(S.ms)}.`:'');
   refreshMenu(); show('end');
   saveScore({name:S.player,score:S.score,correct:S.correct,mode:S.mode,range:S.range,ts:Date.now()});
   if(stars>=2){sfx.win();confetti();}
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
