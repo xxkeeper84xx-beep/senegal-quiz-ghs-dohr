@@ -31,7 +31,7 @@ function saiParticles(kind){if(!SAI.pts){const N=isTouch?500:1100,g=new THREE.Bu
     SAI.pts=new THREE.Points(g,new THREE.PointsMaterial({size:.22,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,color:0xffffff}));SAI.pts.frustumCulled=false;SAI.pts.renderOrder=5;scene.add(SAI.pts);SAI.N=N}
   SAI.pts.visible=kind!=="none";if(kind==="snow"){SAI.pts.material.size=.2;SAI.pts.material.color.setRGB(1,1,1);SAI.pts.material.opacity=.95}
   else if(kind==="leaves"){SAI.pts.material.size=.32;SAI.pts.material.color.setRGB(.95,.55,.18);SAI.pts.material.opacity=.9}SAI.pk=kind}
-{const base=update;update=function(dt){base(dt);if(!SAI.pts||!SAI.pts.visible)return;const a=SAI.pts.geometry.attributes.position.array,cx=camera.position.x,cz=camera.position.z,gy=groundY(car.x,car.y),snow=SAI.pk==="snow",fall=snow?1.1:1.6,t=performance.now()/1000;
+{const base=update;update=function(dt){base(dt);if(SAI.pts&&SAI.pk&&SAI.pk!=="none")SAI.pts.visible=!(typeof SI!=="undefined"&&SI.G&&SI.G.visible);if(!SAI.pts||!SAI.pts.visible)return;const a=SAI.pts.geometry.attributes.position.array,cx=camera.position.x,cz=camera.position.z,gy=groundY(car.x,car.y),snow=SAI.pk==="snow",fall=snow?1.1:1.6,t=performance.now()/1000;
   if(!SAI.init){SAI.init=1;for(let i=0;i<SAI.N;i++){a[3*i]+=cx;a[3*i+2]+=cz;a[3*i+1]+=gy}}
   for(let i=0;i<SAI.N;i++){let x=a[3*i]+Math.sin(t*.9+i)*dt*(snow?.25:.7),y=a[3*i+1]-fall*dt*(.6+(i%7)/10),z=a[3*i+2];
     if(x-cx>30)x-=60;else if(x-cx<-30)x+=60;if(z-cz>30)z-=60;else if(z-cz<-30)z+=60;if(y<gy-.5||y>gy+30)y=gy+18+Math.random()*6;a[3*i]=x;a[3*i+1]=y;a[3*i+2]=z}

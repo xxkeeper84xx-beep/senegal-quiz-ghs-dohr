@@ -20,13 +20,13 @@ function siBuild(){if(SI.G||typeof hallR!=="function"||!MG.FX)return;const G=new
   const C=c=>new THREE.Color(c).convertSRGBToLinear();
   const tex={
     klinker:T(256,256,(g,w,h)=>{g.fillStyle="#6b3a30";g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=-64;x<w;x+=64){const o=(y/32)%2*32;g.fillStyle=`hsl(8,${38+((x+y)%9)}%,${33+((x*3+y)%7)}%)`;g.fillRect(x+o+2,y+2,60,28)}},[3,3]),
-    terrazzo:T(256,256,(g,w,h)=>{g.fillStyle="#cfccc3";g.fillRect(0,0,w,h);for(let i=0;i<2400;i++){g.fillStyle=["#9d9a92","#e8e5de","#7f7c75","#b9b39f"][i%4];g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle="rgba(0,0,0,.12)";for(let x=0;x<w;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.moveTo(0,x);g.lineTo(w,x);g.stroke()}},[2,2]),
+    terrazzo:T(256,256,(g,w,h)=>{g.fillStyle="#8f8a80";g.fillRect(0,0,w,h);for(let i=0;i<3200;i++){g.fillStyle=["#6a665e","#b3ada2","#55524c","#9a927f"][i%4];g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle="rgba(0,0,0,.12)";for(let x=0;x<w;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.moveTo(0,x);g.lineTo(w,x);g.stroke()}},[2,2]),
     holz:T(256,256,(g,w,h)=>{for(let x=0;x<w;x+=16){g.fillStyle=`hsl(18,40%,${16+((x/16)%3)*3}%)`;g.fillRect(x,0,16,h);g.fillStyle="rgba(0,0,0,.35)";g.fillRect(x,0,1,h)}},[3,1]),
     wand:T(128,128,(g,w,h)=>{g.fillStyle="#f1e7bf";g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle="rgba(120,100,60,.05)";g.fillRect(Math.random()*w,Math.random()*h,2,2)}},[4,2]),
     decke:T(256,256,(g,w,h)=>{g.fillStyle="#ecebe5";g.fillRect(0,0,w,h);g.strokeStyle="#c9c8c0";g.lineWidth=2;for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=128){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}},[3,3]),
     draussen:T(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#bcd6ec");gr.addColorStop(.6,"#e6eef2");gr.addColorStop(.61,"#cfcac0");gr.addColorStop(1,"#8f8b83");g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle="#7f8d5f";for(let i=0;i<8;i++){g.beginPath();g.arc(i*36+10,h*.55,18,0,7);g.fill()}}),
     stufe:T(64,64,(g,w,h)=>{g.fillStyle="#3c3e42";g.fillRect(0,0,w,h);for(let i=0;i<120;i++){g.fillStyle="rgba(255,255,255,.06)";g.fillRect(Math.random()*w,Math.random()*h,1,1)}})};
-  const M={kl:lit({map:tex.klinker}),tz:lit({map:tex.terrazzo}),holz:(()=>{const m=lit({map:tex.holz});m.side=THREE.DoubleSide;return m})(),wand:lit({map:tex.wand}),decke:lit({map:tex.decke}),out:new THREE.MeshBasicMaterial({map:tex.draussen}),
+  const M={kl:lit({map:tex.klinker}),tz:(()=>{const m=lit({map:tex.terrazzo});m.emissiveIntensity=.12;m.color.setRGB(.7,.7,.72);return m})(),holz:(()=>{const m=lit({map:tex.holz});m.side=THREE.DoubleSide;return m})(),wand:lit({map:tex.wand}),decke:lit({map:tex.decke}),out:new THREE.MeshBasicMaterial({map:tex.draussen}),
     grau:lit({color:C(0xa8adb0)}),dgrau:lit({color:C(0x3c3e42)}),blau:lit({color:C(0x1f3f9a)}),dblau:lit({color:C(0x1b2a44)}),rot:lit({color:C(0xc8231d)}),schw:lit({color:C(0x1b1b1d)}),
     ziegel:lit({color:C(0x8a3e2e)}),matte:lit({color:C(0x4a4b4e)}),weiss:lit({color:C(0xf3f3ef)}),glas:new THREE.MeshLambertMaterial({color:C(0xcfe3ee),transparent:true,opacity:.25,depthWrite:false}),
     leuchte:new THREE.MeshBasicMaterial({color:0xfffbe8}),gruen:lit({color:C(0x0f8a3c)}),tafel:lit({color:C(0x24403a)}),tisch:lit({color:C(0xc9a36b)}),stuhl:lit({color:C(0x2f5f9a)}),kork:lit({color:C(0x24356b)})};
@@ -89,7 +89,7 @@ function siBuild(){if(SI.G||typeof hallR!=="function"||!MG.FX)return;const G=new
     // Klassenraumtür in der Westwand (blau, offen)
     const dr=box(M.blau,R.x0-.05,R.x0+.03,up,up+2.15,-85.5,-84.5);dr.rotation.y+=0;box(M.weiss,R.x0+.05,R.x0+.08,up+1.5,up+1.8,-86.2,-85.8)}
   /* ---- Klassenraum (vorläufig) ---- */
-  {const R=SI.rooms[3];floor(lit({color:C(0xb9a98c)}),R.x0,R.x1,R.z0,R.z1,up+.005);ceil(M.decke,R.x0,R.x1,R.z0,R.z1,up+R.h);
+  {const R=SI.rooms[3];floor((()=>{const m=lit({color:C(0x6f6352)});m.emissiveIntensity=.12;return m})(),R.x0,R.x1,R.z0,R.z1,up+.005);ceil(M.decke,R.x0,R.x1,R.z0,R.z1,up+R.h);
     wallX(M.wand,R.x0,R.x1,R.z0,0,up+R.h);wallZ(M.wand,R.z0,R.z1,R.x0,0,up+R.h);wallX(M.wand,R.x0,R.x1,R.z1,0,up+R.h,[[-291,-288.6,up+.9],[-287.6,-285.2,up+.9],[-284.2,-281.8,up+.9]]);
     for(const [a,b] of [[-291,-288.6],[-287.6,-285.2],[-284.2,-281.8]]){box(M.out,a,b,up+.9,up+3.0,R.z1+.25,R.z1+.3);box(lit({color:C(0x9a6a3a)}),a,b,up+.85,up+.95,R.z1-.1,R.z1+.06)}
     box(M.tafel,R.x0+.05,R.x0+.12,up+.95,up+2.25,-87.5,-81.5);box(lit({color:C(0x8a8f94)}),R.x0+.05,R.x0+.2,up+.85,up+.95,-87.5,-81.5);
