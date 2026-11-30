@@ -131,6 +131,18 @@ const THEME = {
   T(s, "Ziel: alle Hauptmissionen lösen und ganz Mönchengladbach freischalten.", { x: 0.75, y: 6.15, w: 12, h: 0.45, fontSize: 16, bold: true, italic: true, color: C.accent1 });
   s.addNotes("Das Spiel verbindet Mathe mit Alltagssituationen. Alle Aufgaben lassen sich mit dem Satz des Pythagoras lösen.");
 
+  // ---------- 3b Trailer ----------
+  s = pres.addSlide({ masterName: "DUNKEL_INHALT", sectionTitle: "Das Spiel" });
+  s.addText("Der Trailer", { placeholder: "title" });
+  {
+    const vw = 9.6, vh = vw * 9 / 16, vx = (W - vw) / 2, vy = 1.45;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: vx - 0.1, y: vy - 0.1, w: vw + 0.2, h: vh + 0.2, rectRadius: 0.1, fill: { color: C.text2 }, line: { color: C.accent1, width: 2.5 }, objectName: "Trailer-Rahmen" });
+    const cover = "image/png;base64," + require("fs").readFileSync(IMG("ppt/trailer_cover.png")).toString("base64");
+    s.addMedia({ type: "video", path: IMG("trailer/Pythagoras_City_Trailer.mp4"), cover, x: vx, y: vy, w: vw, h: vh, objectName: "Trailer Pythagoras City" });
+    T(s, "48 Sekunden · zum Abspielen auf das Video klicken", { x: vx, y: vy + vh + 0.2, w: vw, h: 0.35, fontSize: 14, color: C.accent3, align: "center" });
+  }
+  s.addNotes("Trailer zeigen (48 Sekunden): Stadt, Figuren und Aufgaben im Überblick. Im Präsentationsmodus auf das Video klicken, damit es startet.");
+
   // ---------- 4 Steuerung ----------
   s = pres.addSlide({ masterName: "INHALT", sectionTitle: "Das Spiel" });
   s.addText("Steuerung", { placeholder: "title" });
