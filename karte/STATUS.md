@@ -267,3 +267,8 @@ Offen (Stufe 2): Kachelwechsel ohne Neuladen, feine Luftbilder für alle Bezirke
 - Drinnen wird die Außenhülle der Schule ausgeblendet, Kollision für Räume/Wände/Durchgänge umgeschaltet, Kamera bleibt im Raum, Bodenhöhe folgt den Stufen.
 - Klassenraum nach Fotos vom 30.11.: drei Rundbogenfenster in tiefen Laibungen, senfgelbe Vorhänge, Heizkörper, Tafelanlage (Bildschirm + grüne Kreidetafel), Lehrertisch mit PC, 24 Einzeltische mit hochgestellten Stühlen (zusammengefasste Geometrie), Garderobenschrank, heller Linoleum, Lichtpaneele. Nebenraum (begehbar) hinter Holztür und zwei Innenfenstern: Fliesenspiegel, Waschbecken, Schubladenturm, iPad-Wagen (ohne Logo), Regal, Fenster mit blau-gelbem Vorhang. Wände cremegelb mit Sockelleiste (Flur schwarz, Klassenraum grau).
 - Offen: Obergeschoss nicht begehbar.
+
+## Öffentlich ohne Anmeldung (01.12.)
+- GitHub Pages: https://xxkeeper84xx-beep.github.io/senegal-quiz-ghs-dohr/pythagoras-city/ (Ordner `pythagoras-city/` auf `main`: index.html, mg-*.js und die Datenordner bau, boden, fahrzeuge, fern, figuren, gebiete, sounds, stadt, wahrzeichen). Das Senegal-Quiz im Hauptordner bleibt unverändert.
+- Einführungs-PowerPoint: QR-Code und Link zeigen auf diese Adresse.
+- Neue Spielstände werden nicht automatisch übertragen: nach Änderungen den Ordner `pythagoras-city/` auf `main` neu befüllen.

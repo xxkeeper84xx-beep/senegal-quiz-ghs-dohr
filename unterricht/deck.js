@@ -6,7 +6,7 @@ const { applyTheme } = require("/root/.claude/skills/synced/9b33bb94-ea08-4c9e-8
 
 const SP = path.join(__dirname, "..");
 const IMG = (p) => path.join(SP, p);
-const URL = "https://claude.ai/artifact/9PmUniU6Z4RYzZFxCLfD6x";
+const URL = "https://xxkeeper84xx-beep.github.io/senegal-quiz-ghs-dohr/pythagoras-city/";
 const OUT = process.argv[2] || path.join(__dirname, "Pythagoras_City_Einfuehrung.pptx");
 
 const THEME = {
