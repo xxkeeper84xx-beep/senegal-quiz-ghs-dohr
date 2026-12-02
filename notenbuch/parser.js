@@ -136,35 +136,49 @@
     const warnings = [];
 
     // Klasse erkennen ("7b", "7 b", "Klasse 10a", "Q1")
-    let classId = ctx.currentClassId;
-    const classKeys = (ctx.classes || []).map(c => ({ id: c.id, k: fold(c.name) })).filter(c => c.k);
+    const allClasses = ctx.classes || [];
+    let classId = ctx.currentClassId, classSpoken = false;
+    const classKeys = allClasses.flatMap(c => [c.name].concat(c.aliases || []).map(n => ({ id: c.id, k: fold(n) }))).filter(c => c.k);
     for (let i = 0; i < tokens.length; i++) {
       for (const len of [3, 2, 1]) {
         if (i + len > tokens.length) continue;
         const joined = tokens.slice(i, i + len).map(t => t.f).join('').replace(/\./g, '');
         const hit = classKeys.find(c => c.k === joined);
         if (hit) {
-          classId = hit.id;
+          classId = hit.id; classSpoken = true;
           tokens.splice(i, len);
           i = tokens.length; break;
         }
       }
     }
 
-    const cls = (ctx.classes || []).find(c => c.id === classId);
-    if (!cls) return { classId: null, subjectId: null, date: ctx.today, actions: [], warnings: ['Keine Klasse ausgewählt.'] };
-
-    // Fach erkennen ("Mathe", "Deutsch", Kürzel wie "SU")
-    const subjects = cls.subjects || [];
+    // Fach erkennen ("Mathe", "Deutsch", Kürzel wie "Ek")
     const subjMatch = (f, s) => {
       const keys = [s.name].concat(s.aliases || []).map(fold).filter(Boolean);
       return keys.some(k => k === f || (f.length >= 4 && k.length >= 4 && (k.startsWith(f) || f.startsWith(k))));
     };
     let subjectId = null;
     for (let i = 0; i < tokens.length && !subjectId; i++) {
-      const hit = subjects.find(s => subjMatch(tokens[i].f, s));
+      // Fach in der genannten bzw. aktuellen Klasse
+      const own = allClasses.find(c => c.id === classId);
+      let hit = own && (own.subjects || []).find(s => subjMatch(tokens[i].f, s));
+      if (!hit && !classSpoken) {
+        // Fach gibt es nur in einer anderen Klasse -> dorthin wechseln (bei mehreren: laut Stundenplan bevorzugte)
+        const cands = allClasses.flatMap(c => (c.subjects || []).filter(s => subjMatch(tokens[i].f, s)).map(s => ({ c, s })));
+        if (cands.length) {
+          const pref = ctx.preferClassIds || [];
+          cands.sort((a, b) => ((pref.indexOf(a.c.id) + 1) || 999) - ((pref.indexOf(b.c.id) + 1) || 999));
+          const prefHit = cands.length === 1 || pref.includes(cands[0].c.id);
+          if (!prefHit) warnings.push(cands[0].s.name + ' gibt es in mehreren Klassen – nehme ' + cands[0].c.name + '. Sag die Klasse dazu, z. B. „' + cands[1].c.name + ' ' + cands[1].s.name + '“.');
+          classId = cands[0].c.id; hit = cands[0].s;
+        }
+      }
       if (hit) { subjectId = hit.id; tokens.splice(i, 1); }
     }
+
+    const cls = allClasses.find(c => c.id === classId);
+    if (!cls) return { classId: null, subjectId: null, date: ctx.today, actions: [], warnings: ['Keine Klasse ausgewählt.'] };
+    const subjects = cls.subjects || [];
     if (!subjectId) {
       const cur = subjects.find(s => s.id === ctx.currentSubjectId);
       const prev = (ctx.classes || []).flatMap(c => c.subjects || []).find(s => s.id === ctx.currentSubjectId);

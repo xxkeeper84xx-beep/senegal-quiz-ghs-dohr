@@ -19,12 +19,21 @@ const DEFAULT_CATS = () => [
   { id: 'schriftlich', name: 'Schriftlich', weight: 50, keywords: ['klassenarbeit', 'ka', 'arbeit', 'test', 'lzk', 'lernzielkontrolle', 'klausur'] },
   { id: 'muendlich', name: 'Mündlich', weight: 50, keywords: ['mitarbeit', 'referat', 'abfrage', 'vortrag', 'praesentation', 'mdl'] },
 ];
-const newSubject = name => ({ id: uid(), name: name.trim(), aliases: [], cats: DEFAULT_CATS() });
+// Übliche Kürzel/Synonyme, damit das Diktat Fächer auch so erkennt (pro Fach änderbar)
+const SUBJECT_ALIASES = {
+  mathe: ['mathematik'], erdkunde: ['ek', 'geographie', 'geografie'], wirtschaft: ['wahlpflicht', 'wp'], technik: ['tc'],
+  physik: ['ph'], chemie: ['ch'], biologie: ['bio'], bio: ['biologie'], geschichte: ['ge'], politik: ['pk', 'sowi'],
+  informatik: ['if', 'info'], religion: ['reli'], sport: ['sp'], kunst: ['ku'], musik: ['mu'], gesellschaftslehre: ['gl'],
+};
+const newSubject = (name, aliases) => ({ id: uid(), name: name.trim(), aliases: aliases || (SUBJECT_ALIASES[P.fold(name)] || []).slice(), cats: DEFAULT_CATS() });
+// Klingelzeiten (in „Plan“ änderbar)
+const DEFAULT_PERIODS = () => [['07:55', '08:40'], ['08:40', '09:25'], ['09:45', '10:30'], ['10:30', '11:15'], ['11:30', '12:15'], ['12:15', '13:00'],
+  ['13:00', '13:45'], ['13:45', '14:30'], ['14:30', '15:15'], ['15:15', '16:00']].map(([start, end], i) => ({ n: i + 1, start, end }));
 
 // ---------- Datenhaltung ----------
 function blank() {
-  return { version: 2, classes: [], students: [], grades: [], notes: [],
-    settings: { currentClass: null, currentSubject: null, tendency: 0.25, speak: true, handsfree: true } };
+  return { version: 2, classes: [], students: [], grades: [], notes: [], timetable: [],
+    settings: { currentClass: null, currentSubject: null, tendency: 0.25, speak: true, handsfree: true, periods: DEFAULT_PERIODS(), lastCat: {} } };
 }
 function migrate(d) {
   d = Object.assign(blank(), d); d.settings = Object.assign(blank().settings, d.settings);
@@ -42,6 +51,7 @@ function migrate(d) {
     if (typeof d.settings.lastCat !== 'object') d.settings.lastCat = {};
     d.version = 2;
   }
+  if (!Array.isArray(d.timetable)) d.timetable = [];
   return d;
 }
 let db;
@@ -57,7 +67,7 @@ const stuById = id => db.students.find(s => s.id === id);
 const fullName = s => s ? `${s.first} ${s.last}`.trim() : '?';
 const gradeClass = v => 'c' + Math.min(6, Math.max(1, Math.round(v)));
 const catName = (s, id) => ((s && s.cats.find(k => k.id === id)) || { name: id }).name;
-const label = (c, s) => `${c.name}${s ? ' · ' + s.name : ''}`;
+const label = (c, s) => `${c.name}${c.own ? ' ★' : ''}${s ? ' · ' + s.name : ''}`;
 function select(cid, sid) { db.settings.currentClass = cid; db.settings.currentSubject = sid; save(); }
 
 function averages(sid, s) {
@@ -80,7 +90,7 @@ function toast(msg, ms = 2600) {
 function renderClassSel() {
   const sel = $('#classSel'); const cur = cls(), cs = subj();
   sel.innerHTML = db.classes.slice().sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })).map(c =>
-    `<optgroup label="Klasse ${esc(c.name)}">${c.subjects.map(s => `<option value="${c.id}|${s.id}" ${cur && cs && c.id === cur.id && s.id === cs.id ? 'selected' : ''}>${esc(c.name)} · ${esc(s.name)}</option>`).join('') ||
+    `<optgroup label="${esc(c.name)}${c.own ? ' – meine Klasse' : ''}">${c.subjects.map(s => `<option value="${c.id}|${s.id}" ${cur && cs && c.id === cur.id && s.id === cs.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('') ||
       `<option value="${c.id}|" ${cur && c.id === cur.id ? 'selected' : ''}>${esc(c.name)} (kein Fach)</option>`}</optgroup>`).join('') +
     `<optgroup label="Neu">${cur ? `<option value="__subj">＋ Fach zur ${esc(cur.name)} …</option>` : ''}<option value="__new">＋ Neue Klasse …</option></optgroup>`;
   if (!db.classes.length) sel.value = '__new';
@@ -89,9 +99,9 @@ $('#classSel').addEventListener('change', e => {
   const v = e.target.value;
   if (v === '__new') { newClass(); return; }
   if (v === '__subj') { addSubject(cls()); return; }
-  const [cid, sid] = v.split('|'); select(cid, sid || null); render();
+  const [cid, sid] = v.split('|'); select(cid, sid || null); manualPick = Date.now(); render();
 });
-$$('#nav button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; render(); }));
+$$('#nav button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; if (view === 'voice') autoPick(); render(); }));
 
 function newClass() {
   const name = prompt('Name der Klasse (z. B. 7b):');
@@ -116,15 +126,15 @@ function render() {
   renderClassSel();
   $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.v === view));
   const v = $('#view');
-  if (!cls() && view !== 'more') {
+  if (!cls() && view !== 'more' && view !== 'plan') {
     v.innerHTML = `<div class="card empty"><p style="font-size:40px;margin:0">📒</p><h2>Willkommen im Notenbuch</h2>
       <p>Lege deine erste Klasse mit ihren Fächern an – oder lade Beispieldaten zum Ausprobieren.</p>
-      <div class="row" style="justify-content:center"><button class="btn primary" id="nc">＋ Klasse anlegen</button><button class="btn" id="demo">Beispieldaten laden</button></div>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="nc">＋ Klasse anlegen</button><button class="btn" id="gplan">📅 Mit Stundenplan starten</button><button class="btn" id="demo">Beispieldaten laden</button></div>
       <p class="muted" style="margin-top:16px">Alle Daten bleiben ausschließlich auf diesem Gerät.</p></div>`;
-    $('#nc').onclick = newClass; $('#demo').onclick = loadDemo; return;
+    $('#nc').onclick = newClass; $('#demo').onclick = loadDemo; $('#gplan').onclick = () => { view = 'plan'; render(); }; return;
   }
-  if (!subj() && view !== 'more' && view !== 'students') view = 'students';
-  ({ grades: renderGrades, voice: renderVoice, students: renderStudents, more: renderMore })[view]();
+  if (!subj() && !['more', 'students', 'plan'].includes(view)) view = 'students';
+  ({ grades: renderGrades, plan: renderPlan, voice: renderVoice, students: renderStudents, more: renderMore })[view]();
 }
 
 // ---------- Noten ----------
@@ -225,6 +235,7 @@ function renderStudents() {
     </div>` : ''}
     <div class="card"><h2>Klasse</h2>
       <div class="row"><input type="text" id="cn" value="${esc(c.name)}" class="grow" style="min-width:140px"><button class="btn" id="cren">Umbenennen</button><button class="btn danger" id="cdel">Klasse löschen</button></div>
+      <label class="row" style="margin-top:10px"><input type="checkbox" id="cown" ${c.own ? 'checked' : ''}> <span class="grow">★ Meine Klasse (Klassenleitung)</span></label>
     </div>`;
 
   // Fächer
@@ -290,6 +301,7 @@ function renderStudents() {
   }
 
   // Klasse
+  $('#cown').onchange = e => { c.own = e.target.checked; save(); renderClassSel(); };
   $('#cren').onclick = () => { const n = $('#cn').value.trim(); if (n) { c.name = n; save(); render(); toast('Umbenannt'); } };
   $('#cdel').onclick = () => {
     if (!confirm(`Klasse ${c.name} mit allen Fächern, Schülern und Noten löschen?`)) return;
@@ -298,6 +310,124 @@ function renderStudents() {
     db.grades = db.grades.filter(g => !ids.has(g.studentId)); db.notes = db.notes.filter(g => !ids.has(g.studentId));
     const n = db.classes[0]; select(n?.id || null, n?.subjects[0]?.id || null); view = 'grades'; render();
   };
+}
+
+// ---------- Stundenplan ----------
+const DAYNAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+let manualPick = 0, planDay = Math.min(5, Math.max(1, new Date().getDay()));
+const periodTxt = b => b.from === b.to ? `${b.from}. Std.` : `${b.from}.–${b.to}. Std.`;
+
+// Stunden eines Wochentags, Doppelstunden zusammengefasst
+function lessonsOn(day) {
+  const per = db.settings.periods, blocks = [];
+  db.timetable.filter(e => e.day === day && subjById(clsById(e.classId), e.subjectId)).sort((a, b) => a.period - b.period).forEach(e => {
+    const p = per.find(x => x.n === e.period); if (!p) return;
+    const last = blocks[blocks.length - 1];
+    if (last && last.classId === e.classId && last.subjectId === e.subjectId && last.to === e.period - 1) { last.to = e.period; last.end = p.end; }
+    else blocks.push({ classId: e.classId, subjectId: e.subjectId, from: e.period, to: e.period, start: p.start, end: p.end });
+  });
+  return blocks;
+}
+// Was läuft gerade / was war zuletzt? (+ Reihenfolge der Klassen für das Diktat)
+function timetableNow(now = new Date()) {
+  const m = now.getHours() * 60 + now.getMinutes(), bl = lessonsOn(now.getDay());
+  const current = bl.find(b => toMin(b.start) - 5 <= m && m <= toMin(b.end)) || null;
+  const past = bl.filter(b => toMin(b.end) < m), last = past[past.length - 1] || null;
+  const order = [], push = id => { if (!order.includes(id)) order.push(id); };
+  if (current) push(current.classId); past.slice().reverse().forEach(b => push(b.classId)); bl.forEach(b => push(b.classId));
+  return { current, last, suggestion: current || last, blocks: bl, order };
+}
+// Beim Öffnen von Diktat/Auto-Modus den Kurs aus dem Stundenplan wählen (außer man hat gerade selbst umgestellt)
+function autoPick() {
+  const t = timetableNow();
+  if (!t.suggestion || Date.now() - manualPick < 20 * 60 * 1000) return;
+  select(t.suggestion.classId, t.suggestion.subjectId);
+}
+function planHint() {
+  const t = timetableNow(), c = cls(), s = subj();
+  if (!t.suggestion || !c || !s || t.suggestion.classId !== c.id || t.suggestion.subjectId !== s.id) return '';
+  return t.current ? ' (läuft gerade)' : ` (zuletzt, ${periodTxt(t.suggestion)})`;
+}
+function planBanner() {
+  const t = timetableNow(), c = cls(), s = subj();
+  if (!t.suggestion) return '';
+  const sc = clsById(t.suggestion.classId), ss = subjById(sc, t.suggestion.subjectId);
+  if (c && s && sc.id === c.id && ss.id === s.id) return '';
+  return `<div class="card" style="border-color:var(--accent)"><div class="row"><span class="grow">📅 Laut Stundenplan ${t.current ? 'läuft gerade' : 'zuletzt'}: <b>${esc(label(sc, ss))}</b> (${periodTxt(t.suggestion)})</span>
+    <button class="btn small" onclick="select('${sc.id}','${ss.id}');manualPick=0;render()">Übernehmen</button></div></div>`;
+}
+// Klasse/Fach suchen oder anlegen (für Stundenplan & Einrichtungslink)
+function ensureCourse(cname, sname, opts = {}) {
+  let c = db.classes.find(x => P.fold(x.name) === P.fold(cname));
+  if (!c) { c = { id: uid(), name: cname.trim(), subjects: [] }; db.classes.push(c); }
+  if (opts.own != null) c.own = !!opts.own;
+  if (opts.classAliases) c.aliases = opts.classAliases;
+  let s = c.subjects.find(x => P.fold(x.name) === P.fold(sname));
+  if (!s) {
+    const twin = db.classes.flatMap(x => x.subjects).find(x => P.fold(x.name) === P.fold(sname));
+    s = newSubject(sname, opts.aliases); if (twin) s.cats = JSON.parse(JSON.stringify(twin.cats));
+    c.subjects.push(s);
+  } else if (opts.aliases) s.aliases = opts.aliases;
+  return { c, s };
+}
+function renderPlan() {
+  const t = timetableNow(), per = db.settings.periods;
+  const courses = db.classes.flatMap(c => c.subjects.map(s => ({ c, s })));
+  const cur = e => db.timetable.find(x => x.day === planDay && x.period === e.n);
+  $('#view').innerHTML = `
+    <div class="card"><h2>Heute · ${DAYNAMES[new Date().getDay()]}</h2>
+      ${t.blocks.length ? `<ul class="list">${t.blocks.map(b => { const c = clsById(b.classId), s = subjById(c, b.subjectId);
+        const tag = b === t.current ? '<span class="tag ok">läuft</span>' : b === t.last ? '<span class="tag">zuletzt</span>' : '';
+        return `<li class="stu" data-go="${c.id}|${s.id}"><span class="muted" style="width:86px">${periodTxt(b)}<br>${b.start}–${b.end}</span><span class="grow name">${esc(label(c, s))}</span>${tag}</li>`; }).join('')}</ul>`
+        : '<p class="muted">Heute keine Stunden eingetragen.</p>'}
+    </div>
+    <div class="card"><h2>Stundenplan</h2>
+      <div class="tabs">${[1, 2, 3, 4, 5].map(d => `<button data-day="${d}" class="${d === planDay ? 'on' : ''}">${DAYNAMES[d].slice(0, 2)}</button>`).join('')}</div>
+      <table class="grid">${per.map(p => { const e = cur(p); return `<tr><td style="white-space:nowrap"><b>${p.n}.</b> <span class="muted">${p.start}–${p.end}</span></td>
+        <td><select data-slot="${p.n}" style="width:100%"><option value="">— frei —</option>${courses.map(({ c, s }) => `<option value="${c.id}|${s.id}" ${e && e.classId === c.id && e.subjectId === s.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('')}<option value="__new">＋ Neue Klasse/Fach …</option></select></td></tr>`; }).join('')}</table>
+      <p class="muted">Doppelstunden einfach in beide Zeilen eintragen. Beim Öffnen von Diktat/Auto-Modus wird automatisch der Kurs gewählt, der gerade läuft oder zuletzt war.</p>
+    </div>
+    <div class="card"><h2>Klingelzeiten</h2>
+      <table class="grid">${per.map((p, i) => `<tr><td><b>${p.n}.</b></td><td><input type="time" data-ps="${i}" value="${p.start}"></td><td><input type="time" data-pe="${i}" value="${p.end}"></td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:8px"><button class="btn" id="padd">＋ Stunde</button><button class="btn" id="prm" ${per.length > 1 ? '' : 'disabled'}>− letzte</button><button class="btn primary" id="psave">Speichern</button></div>
+    </div>`;
+  $$('[data-go]').forEach(li => li.onclick = () => { const [c, s] = li.dataset.go.split('|'); select(c, s); manualPick = Date.now(); view = 'grades'; render(); });
+  $$('[data-day]').forEach(b => b.onclick = () => { planDay = +b.dataset.day; render(); });
+  $$('[data-slot]').forEach(sel => sel.onchange = () => {
+    const n = +sel.dataset.slot; let v = sel.value;
+    if (v === '__new') {
+      const cn = prompt('Klasse oder Kurs (z. B. 7a, 9c oder „WP 9“):'); if (!cn || !cn.trim()) { render(); return; }
+      const sn = prompt('Fach (z. B. Mathe):'); if (!sn || !sn.trim()) { render(); return; }
+      const { c, s } = ensureCourse(cn, sn); v = c.id + '|' + s.id;
+      if (!cls()) select(c.id, s.id);
+    }
+    db.timetable = db.timetable.filter(x => !(x.day === planDay && x.period === n));
+    if (v) { const [classId, subjectId] = v.split('|'); db.timetable.push({ day: planDay, period: n, classId, subjectId }); }
+    save(); render();
+  });
+  const readTimes = () => per.forEach((p, i) => { p.start = $(`[data-ps="${i}"]`).value || p.start; p.end = $(`[data-pe="${i}"]`).value || p.end; });
+  $('#psave').onclick = () => { readTimes(); save(); toast('Klingelzeiten gespeichert'); render(); };
+  $('#padd').onclick = () => { readTimes(); const l = per[per.length - 1]; const e = toMin(l.end); const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); per.push({ n: l.n + 1, start: l.end, end: f(e + 45) }); save(); render(); };
+  $('#prm').onclick = () => { readTimes(); const l = per.pop(); db.timetable = db.timetable.filter(x => x.period !== l.n); save(); render(); };
+}
+// Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
+function checkSetupLink() {
+  const m = location.hash.match(/^#setup=(.+)$/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let d; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { toast('Einrichtungslink ist beschädigt.'); return; }
+  const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0);
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten bleiben erhalten.`)) return;
+  const ids = {};
+  (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, classAliases: c.aliases, aliases: s.aliases }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
+  if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1] }));
+  if (d.timetable) {
+    const days = new Set(d.timetable.map(e => e[0]));
+    db.timetable = db.timetable.filter(e => !days.has(e.day)); // nur die mitgeschickten Tage ersetzen
+    d.timetable.forEach(([day, period, cn, sn]) => { const r = ids[P.fold(cn) + '|' + P.fold(sn)] || ensureCourse(cn, sn); db.timetable.push({ day, period, classId: r.c.id, subjectId: r.s.id }); });
+  }
+  if (!cls() && db.classes[0]) select(db.classes[0].id, db.classes[0].subjects[0].id);
+  save(); view = 'plan'; toast('Einrichtung übernommen');
 }
 
 // ---------- Sprache ----------
@@ -333,7 +463,7 @@ function stopListening() { if (rec) try { rec.stop(); } catch (e) {} }
 
 function ctx() {
   return { classes: db.classes, students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
-    defaultCats: db.settings.lastCat || {}, tendency: db.settings.tendency, today: todayISO() };
+    defaultCats: db.settings.lastCat || {}, preferClassIds: timetableNow().order, tendency: db.settings.tendency, today: todayISO() };
 }
 function parseText(t) {
   const r = P.parse(t, ctx());
@@ -379,11 +509,13 @@ function renderVoice() {
       <div class="row" style="width:100%"><input type="text" id="ti" class="grow" placeholder="…oder hier tippen / diktieren"><button class="btn" id="tp">Auswerten</button></div>
       <button class="btn" id="drive">🚗 Auto-Modus (freihändig)</button>
     </div></div>
+    ${planBanner()}
     <div id="pv"></div>
     <div class="card help"><h2>So sprichst du</h2>
-      <p>Gerade gewählt: <b>${esc(label(c, s))}</b>. Klasse und Fach kannst du am Satzanfang nennen – dann wird automatisch umgeschaltet.</p>
+      <p>Gerade gewählt: <b>${esc(label(c, s))}</b>${planHint()}. Klasse und/oder Fach kannst du am Satzanfang nennen – dann wird automatisch umgeschaltet.</p>
       <ul>
         <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc((otherClass || c).subjects[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
+        <li><code>Technik: Max Test 3-</code> – ein Fach, das es nur in einer Klasse gibt, reicht als Angabe</li>
         <li><code>Sophie Test 3-</code> · <code>Emre Referat zwei bis drei</code></li>
         <li><code>Mia Hausaufgaben vergessen</code> · <code>Tim Notiz hat toll präsentiert</code></li>
       </ul>
@@ -429,7 +561,7 @@ function renderPreview() {
   $$('[data-drop]', box).forEach(b => b.onclick = () => { pending.actions.splice(+b.dataset.drop, 1); renderPreview(); });
   const ok = $('#ok', box); if (ok) ok.onclick = () => {
     if (pending.actions.some(a => !a.studentId) && !confirm('Einträge ohne Schüler werden übersprungen. Fortfahren?')) return;
-    const n = commit(); finalText = ''; toast(n + ' Einträge gespeichert'); render();
+    const n = commit(); finalText = ''; toast(n + (n === 1 ? ' Eintrag' : ' Einträge') + ' gespeichert'); render();
   };
   const no = $('#no', box); if (no) no.onclick = () => { pending = null; finalText = ''; render(); };
 }
@@ -438,12 +570,12 @@ function renderPreview() {
 let driving = false;
 function startDrive() {
   if (!SR) { toast('Spracherkennung nicht verfügbar.'); return; }
-  driving = true;
+  driving = true; autoPick();
   // iPhone/Safari: Sprachausgabe muss einmal durch ein Antippen freigeschaltet werden
   try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   const d = document.createElement('div'); d.className = 'drive'; d.id = 'drv';
   d.innerHTML = `<div class="status" id="ds">Tippe auf den Knopf und sprich</div>
-    <button class="bigmic" id="dm">🎙️</button><div class="say" id="dt">Gewählt: ${esc(label(cls(), subj()))}<br><small>Andere Klasse/Fach einfach am Anfang sagen</small></div>
+    <button class="bigmic" id="dm">🎙️</button><div class="say" id="dt">${cls() ? 'Gewählt: ' + esc(label(cls(), subj())) + planHint() : 'Noch keine Klasse angelegt'}<br><small>Andere Klasse/Fach einfach am Anfang sagen</small></div>
     <button class="btn" id="dx" style="background:#222;color:#fff;border-color:#444">Auto-Modus beenden</button>`;
   document.body.appendChild(d);
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { d._lock = l; }).catch(() => {}); } catch (e) {}
@@ -565,6 +697,7 @@ function loadDemo() {
 }
 
 // ---------- Start ----------
+checkSetupLink();
 if (!cls() && db.classes[0]) select(db.classes[0].id, db.classes[0].subjects[0]?.id || null);
 save(); // speichert ggf. umgewandelte Daten aus älteren Versionen
 render();

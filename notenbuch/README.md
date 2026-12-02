@@ -9,8 +9,11 @@ Noten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im A
 - Noten 1–6 mit +/−, „2-3“, „2,5“; Gewichtung pro Fach (Standard: schriftlich 50 % / mündlich 50 %),
   auf Wunsch auf dasselbe Fach in allen Klassen übertragbar
 - Schnitt pro Kategorie und gesamt, Kursschnitt, Sortierung nach Schnitt, im Schülerblatt auch die Schnitte der anderen Fächer
+- **Stundenplan** mit Klingelzeiten: Diktat und Auto-Modus wählen automatisch den Kurs, der gerade läuft oder zuletzt war –
+  im Auto nach der Stunde reicht „Max zwei plus“. Wahlpflicht-/Kurse mit Schülern aus mehreren Klassen werden als eigene „Klasse“ (z. B. „WP 9“) angelegt.
+- Einrichtungslink (`…/notenbuch/#setup=…`) legt Klassen, Fächer und Stundenplan in einem Schritt an; Noten bleiben erhalten
 - Bemerkungen (z. B. „Hausaufgaben vergessen“)
-- **Diktat**: `9a Deutsch mündlich: Max zwei plus, Lisa Schmidt eins minus` – Klasse und Fach am Satzanfang schalten automatisch um
+- **Diktat**: `9a Deutsch mündlich: Max zwei plus, Lisa Schmidt eins minus` – Klasse und Fach am Satzanfang schalten automatisch um; ein Fach, das es nur in einer Klasse gibt („Technik: …“), reicht allein
   - erkennt Namen auch bei abweichender Schreibweise (Meier/Mayer/Maier, Schmidt/Schmitt)
   - bei doppelten Vornamen wird nachgefragt
   - Vorschau vor dem Speichern, nichts landet ungeprüft im Notenbuch
