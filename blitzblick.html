@@ -6,7 +6,7 @@
 <title>Blitzblick 100</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Andika:wght@400;700&display=swap">
 <style>
 /* Layout: Rechenheft-Kästchenpapier als Grund; links das Hunderterfeld, rechts das Bedienfeld (auf dem Handy untereinander). Abdeckblatt aus Pappe deckt das Feld nach dem Blitz ab. */
 :root{
@@ -153,6 +153,27 @@ p{margin:0;line-height:1.5}
 .nbrow i{font-style:normal;font-family:var(--display);font-size:1.2rem;padding:2px 12px;border-radius:10px;border:2px solid var(--blue)}
 .nbrow i.mid{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
 
+/* ABC */
+.subjects button{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.abc{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 10px;width:100%;box-sizing:border-box;overflow:hidden}
+.abcrows{display:flex;flex-direction:column;gap:8px}
+.abcrow{display:flex;gap:5px;align-items:center;border-radius:12px;padding:4px;transition:background .2s}
+.abcrow.hl{background:color-mix(in srgb,var(--sun) 32%,transparent)}
+.abcrow .rn{flex:none;width:1.7em;height:1.7em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .85rem var(--display);color:var(--muted);border:2px solid var(--line)}
+.ltr{all:unset;cursor:pointer;flex:0 1 46px;min-width:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:400 clamp(1.25rem,5.4vw,1.9rem) "Andika",var(--body);color:var(--ink);border-radius:10px;background:var(--paper);border:2px solid var(--line);box-sizing:border-box;transition:transform .12s,background .15s}
+.ltr:hover{transform:scale(1.08)}
+.ltr:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.ltr.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.ltr.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.ltr.nb{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 20%,var(--paper))}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choices button{all:unset;cursor:pointer;text-align:center;font:400 2.1rem "Andika",var(--body);color:var(--ink);padding:8px 0;border-radius:14px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.choices.rows button{font:600 1.25rem var(--display);padding:14px 0}
+.choices button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.choices button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.choices[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.nbrow.abcn i{font-family:"Andika",var(--body);font-size:1.4rem}
+
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
 .stars svg{width:64px;height:64px}
@@ -215,8 +236,15 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
 
   <!-- MENÜ -->
   <section id="menu" class="panel">
-    <h2>Was möchtest du spielen?</h2>
-    <p class="muted">Am Hunderterfeld: nicht zählen, sondern auf Zehnerreihen und Fünfer schauen. Am Zahlenstrahl: Zahlen finden, Nachbarn nennen und springen.</p>
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Was möchtest du spielen?</h2>
+      <div class="seg subjects" id="subjects">
+        <button data-subj="mathe" aria-pressed="true">Mathe</button>
+        <button data-subj="deutsch" aria-pressed="false">Deutsch</button>
+      </div>
+    </div>
+    <p class="muted" id="introMathe" style="margin-top:8px">Am Hunderterfeld: nicht zählen, sondern auf Zehnerreihen und Fünfer schauen. Am Zahlenstrahl: Zahlen finden, Nachbarn nennen und springen.</p>
+    <p class="muted" id="introDeutsch" style="margin-top:8px" hidden>Das Alphabet in den Gruppen wie im ABC-Lied: ABCDEFG – HIJKLMNOP – QRSTUVW – XYZ.</p>
     <div class="modes" id="modes">
       <button class="mode" data-mode="blitz" aria-pressed="true">
         <span class="t">Blitzblick</span>
@@ -243,9 +271,21 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="d">Spring vorwärts oder rückwärts: 37 + 5 = ? Danach Vorgänger und Nachfolger vom Ergebnis.</span>
         <span class="best" data-best="rechnen">Rekord 0</span>
       </button>
+      <button class="mode" data-mode="abc" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">ABC-Spiel</span>
+        <span class="d">Tippe auf den Buchstaben. Dann: Welcher kommt <b>davor</b>, welcher <b>danach</b>, und in welcher <b>Zeile</b> steht er?</span>
+        <span class="best" data-best="abc">Rekord 0</span>
+      </button>
     </div>
     <div class="row" style="margin-top:16px;gap:18px;justify-content:space-between">
-      <div class="row">
+      <div class="row" id="abcSet" hidden>
+        <span class="label">Alphabet beim Antworten</span>
+        <div class="seg" id="abcHelp">
+          <button data-help="1" aria-pressed="false">sichtbar</button>
+          <button data-help="2" aria-pressed="true">abgedeckt</button>
+        </div>
+      </div>
+      <div class="row" id="rangeSet">
         <span class="label">Zahlen</span>
         <div class="seg" id="ranges">
           <button data-range="20" aria-pressed="false">bis 20</button>
@@ -253,7 +293,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
           <button data-range="100" aria-pressed="true">bis 100</button>
         </div>
       </div>
-      <div class="row">
+      <div class="row" id="speedSet">
         <span class="label">Start-Blitz</span>
         <div class="seg" id="speeds">
           <button data-ms="3000" aria-pressed="false">langsam</button>
@@ -289,6 +329,13 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       </div>
       <div class="progress"><i id="prog"></i></div>
       <div class="stage">
+      <div class="abc" id="abc" hidden>
+        <div id="abcRows" class="abcrows"></div>
+        <div class="cover" id="abcCover">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3 9 23h9l-3 14 15-21h-9z" fill="currentColor"/></svg>
+          <span class="q">ABC</span>
+        </div>
+      </div>
       <div class="strahl" id="strahl" hidden><svg id="strahlSvg" viewBox="0 0 520 240" role="img" aria-label="Zahlenstrahl"></svg></div>
       <div class="board" id="board">
         <div class="field" id="field"></div>
@@ -306,6 +353,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <div class="prompt" id="prompt">Mach dich bereit …</div>
         <ol class="steps" id="steps"></ol>
         <div class="answer" id="answer" aria-live="polite"></div>
+        <div class="choices" id="choices" hidden></div>
         <div class="keys" id="keys" aria-disabled="true">
           <button>7</button><button>8</button><button>9</button>
           <button>4</button><button>5</button><button>6</button>
@@ -344,6 +392,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Die Blitz-Zeit passt sich an: Nach zwei richtigen Antworten in Folge wird sie kürzer, nach einem Fehler wieder etwas länger.</li>
       <li>Am <b>Zahlenstrahl</b> ist nur ein Ausschnitt von 20 Zahlen zu sehen, beschriftet sind nur die Zehner. Ihr Kind orientiert sich am nächsten Zehner und am langen Fünferstrich. Nach der Zahl nennt es <b>Vorgänger</b> (1 weniger) und <b>Nachfolger</b> (1 mehr).</li>
       <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
+      <li><b>Deutsch, ABC-Spiel</b> (Lernplan: „Tippe auf den Buchstaben“, „Nenne Vorgänger und Nachfolger“): Das Alphabet steht in den vier Gruppen wie im ABC-Lied. Nach dem Antippen wird es abgedeckt, Vorgänger, Nachfolger und Zeile kommen aus dem Kopf. Zum Einstieg können Sie „sichtbar“ wählen.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
     </ul>
   </details>
@@ -401,9 +450,9 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest','strahl','rechnen'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen','abc'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','abc'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -417,10 +466,10 @@ const usesBlitz=m=>m==='blitz'||m==='rest';
 function startGame(){
   clearTimers();
   Object.assign(S,{task:0,score:0,streak:0,correct:0,ms:S.startMs,phase:'idle',last:-1});
-  const legen=S.mode==='legen', strahl=isStrahl(S.mode);
+  const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc';
   board().classList.toggle('legen',legen);
-  board().hidden=strahl; $('strahl').hidden=!strahl;
-  $('keys').hidden=legen; $('answer').hidden=legen; $('legenBtns').hidden=!legen;
+  board().hidden=strahl||abc; $('strahl').hidden=!strahl; $('abc').hidden=!abc;
+  $('keys').hidden=legen||abc; $('answer').hidden=legen||abc; $('legenBtns').hidden=!legen; $('choices').hidden=true;
   dots.forEach(d=>d.tabIndex=legen?0:-1);
   $('speedLbl').parentElement.hidden=!usesBlitz(S.mode);
   show('game'); updateStatus();
@@ -431,6 +480,7 @@ function countdown(k,done){
   fill(0);cover(false);labelsOn(false);$('fb').hidden=true;$('steps').innerHTML='';
   $('prompt').textContent='Mach dich bereit …';$('answer').textContent='';
   if(isStrahl(S.mode)) drawStrahl(0,{});
+  abcReset(); $('choices').hidden=true;
   const c=$('countdown'); c.hidden=false;
   const step=i=>{ if(i===0){c.hidden=true;done();return;} c.textContent=i;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx.tick();later(()=>step(i-1),650); };
   step(k);
@@ -511,6 +561,14 @@ function neighborSteps(n){
 }
 function makeTask(){
   const m=S.mode;
+  if(m==='abc'){
+    let i; do{ i=rnd(1,24); }while(ABC[i]===S.last); const l=ABC[i]; S.last=l;
+    return {n:l,steps:[
+      {q:`Tippe auf das <strong>${l}</strong>!`,short:'Angetippt',a:l,kind:'tap'},
+      {q:`Welcher Buchstabe kommt <b>vor</b> dem <strong>${l}</strong>?`,short:'Vorgänger',a:ABC[i-1],kind:'choice',opts:letterChoices(ABC[i-1],l)},
+      {q:`Welcher Buchstabe kommt <b>nach</b> dem <strong>${l}</strong>?`,short:'Nachfolger',a:ABC[i+1],kind:'choice',opts:letterChoices(ABC[i+1],l)},
+      {q:`In welcher <b>Zeile</b> steht das <strong>${l}</strong>?`,short:'Zeile',a:String(rowOf(l)),kind:'row',opts:['1','2','3','4']}]};
+  }
   if(m==='rechnen'){
     let a,b,res;
     do{ a=rnd(0,S.range); b=rnd(1,Math.min(10,S.range))*(Math.random()<.55?1:-1); res=a+b; }while(res<0||res>S.range||res===S.last);
@@ -529,6 +587,7 @@ function makeTask(){
 function nextTask(){
   clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; S.input=''; $('answer').textContent=''; labelsOn(false);
   S.T=makeTask(); S.n=S.T.n; S.si=0; S.results=[]; updateStatus();
+  if(S.mode==='abc'){ abcReset(); S.phase='answer'; S.t0=performance.now(); $('prompt').innerHTML=S.T.steps[0].q; abcStep(); return; }
   if(S.mode==='legen'){
     S.placed=0; fill(0); cover(false); S.phase='answer'; S.t0=performance.now();
     $('prompt').innerHTML=S.T.steps[0].q; return;
@@ -547,7 +606,7 @@ function nextTask(){
   },450);
 }
 function typeKey(k){
-  if(S.phase!=='answer'||S.mode==='legen')return;
+  if(S.phase!=='answer'||S.mode==='legen'||S.mode==='abc')return;
   if(k==='del'){S.input=S.input.slice(0,-1);}
   else if(k==='ok'){ if(S.input!=='') submit(+S.input); return; }
   else if(S.input.length<3){ S.input=(S.input+k).replace(/^0+(?=\d)/,''); }
@@ -556,6 +615,10 @@ function typeKey(k){
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)typeKey(b.dataset.k||b.textContent);});
 document.addEventListener('keydown',e=>{
   if($('game').hidden)return;
+  if(S.mode==='abc'){ if(S.phase==='answer'&&e.key.length===1){ const st=S.T.steps[S.si], K=e.key.toUpperCase();
+      if(st.kind==='tap'&&ABC.includes(K))abcTap(K); else if(st.opts&&st.opts.includes(K))chooseOpt(K); }
+    else if(e.key==='Enter'&&S.phase==='feedback'){ const nb=$('nextBtn'); if(nb)nb.click(); }
+    return; }
   if(/^[0-9]$/.test(e.key))typeKey(e.key);
   else if(e.key==='Backspace'){e.preventDefault();typeKey('del');}
   else if(e.key==='Enter'){ e.preventDefault();
@@ -577,18 +640,18 @@ function submit(val){
   S.results.push({val,ok});
   const li=document.createElement('li'); li.className=ok?'ok':'no';
   const a=document.createElement('span'); a.textContent=st.short;
-  const b=document.createElement('b'); b.textContent=ok?`${val} ✓`:`${val} ✗  richtig: ${st.a}`;
+  const b=document.createElement('b'); const fv=v=>st.kind==='row'?'Zeile '+v:v; b.textContent=ok?`${fv(val)} ✓`:`${fv(val)} ✗  richtig: ${fv(st.a)}`;
   li.append(a,b); $('steps').appendChild(li);
   S.input=''; $('answer').textContent='';
   if(S.si===0 && usesBlitz(S.mode)){ fill(S.n); cover(false); labelsOn(true); }
   if(S.si===0 && S.mode==='legen'){ fill(S.n); labelsOn(true); }
   const more=S.si<S.T.steps.length-1;
   if(!more){ finishTask(); return; }
-  S.phase='between'; $('keys').setAttribute('aria-disabled','true');
+  S.phase='between'; $('keys').setAttribute('aria-disabled','true'); $('choices').setAttribute('aria-disabled','true');
   ok?beep(880,.12,'triangle',.1):sfx.bad();
   S.si++;
   if(isStrahl(S.mode)) strahlView();
-  later(()=>{ S.phase='answer'; $('prompt').innerHTML=S.T.steps[S.si].q; $('keys').setAttribute('aria-disabled','false'); },ok?650:1500);
+  later(()=>{ S.phase='answer'; $('prompt').innerHTML=S.T.steps[S.si].q; $('keys').setAttribute('aria-disabled','false'); if(S.mode==='abc')abcStep(); },ok?650:1500);
 }
 function finishTask(){
   S.phase='feedback'; $('keys').setAttribute('aria-disabled','true'); $('prompt').textContent='Auflösung';
@@ -603,7 +666,11 @@ function finishTask(){
   allOk?sfx.good():sfx.bad();
   const n=S.n, sign=T.b>0?'+':'−';
   let explain='';
-  if(S.mode==='rechnen'){
+  if(S.mode==='abc'){
+    const r=rowOf(n), i=ABC.indexOf(n);
+    abcReveal();
+    explain=`<span class="split">${n} steht in Zeile ${r}: ${ABC_ROWS[r-1].split('').join(' ')}</span><span class="split nbrow abcn"><i>${ABC[i-1]}</i><i class="mid">${n}</i><i>${ABC[i+1]}</i></span>`;
+  }else if(S.mode==='rechnen'){
     explain=`<span class="split">${T.a} ${sign} ${Math.abs(T.b)} = ${T.res}</span>`;
     if(T.via!=null) explain+=`<span class="split">In zwei Sprüngen: ${T.a} ${sign} ${Math.abs(T.via-T.a)} = ${T.via}, dann ${sign} ${Math.abs(T.res-T.via)} = ${T.res}</span>`;
   }else if(S.mode==='strahl'){
@@ -613,15 +680,15 @@ function finishTask(){
     if(S.mode==='rest') explain+=`<span class="split">Leer: 100 − ${n} = ${100-n}</span>`;
     if(S.mode==='legen'&&!mainOk) explain=`<span class="split">Du hast ${S.results[0].val} gelegt. Gesucht war ${n} = ${split(n)}.</span>`;
   }
-  if(T.steps.length>1) explain+=`<span class="split nbrow"><i>${n-1}</i><i class="mid">${n}</i><i>${n+1}</i></span><span class="split muted" style="font-weight:700">Vorgänger ist 1 weniger, Nachfolger ist 1 mehr.</span>`;
+  if(T.steps.length>1&&S.mode!=='abc') explain+=`<span class="split nbrow"><i>${n-1}</i><i class="mid">${n}</i><i>${n+1}</i></span><span class="split muted" style="font-weight:700">Vorgänger ist 1 weniger, Nachfolger ist 1 mehr.</span>`;
   const tip={blitz:'Schau dir das Feld nochmal an: Wo sind die vollen Zehnerreihen?',rest:'Tipp: Zähle die leeren Reihen und die leeren Punkte in der angefangenen Reihe.',legen:'Tipp: Erst die vollen Zehnerreihen, dann die Einer.',
-    strahl:'Tipp: Such den nächsten Zehner und zähl die Striche von dort.',rechnen:'Tipp: Spring erst bis zum Zehner, dann weiter.'}[S.mode];
+    strahl:'Tipp: Such den nächsten Zehner und zähl die Striche von dort.',abc:'Tipp: Sing das ABC-Lied in Gruppen: ABCDEFG – HIJKLMNOP – QRSTUVW – XYZ.',rechnen:'Tipp: Spring erst bis zum Zehner, dann weiter.'}[S.mode];
   const praise=['Super!','Klasse!','Stark!','Richtig!','Wow!','Prima!'][Math.floor(Math.random()*6)];
   const fb=$('fb'); fb.hidden=false;
   fb.className='feedback '+(allOk?'good':'bad');
   fb.innerHTML= allOk
     ? `<span class="head">${praise} +${gained}</span>${explain}`
-    : `<span class="head">${mainOk?'Fast! Schau dir die Nachbarn nochmal an.':'Fast! Richtig ist '+T.steps[0].a+'.'}${gained?` +${gained}`:''}</span>${explain}<span class="muted" style="font-weight:700">${tip}</span>`;
+    : `<span class="head">${mainOk?'Fast! Schau dir die Auflösung nochmal an.':(S.mode==='abc'?'Fast! Gesucht war das '+T.steps[0].a+'.':'Fast! Richtig ist '+T.steps[0].a+'.')}${gained?` +${gained}`:''}</span>${explain}<span class="muted" style="font-weight:700">${tip}</span>`;
   const nb=document.createElement('button'); nb.className='big'; nb.id='nextBtn'; nb.textContent=S.task+1>=TOTAL?'Ergebnis ansehen':'Weiter';
   nb.addEventListener('click',advance); fb.appendChild(nb);
   $('scoreLbl').classList.remove('pop');void $('scoreLbl').offsetWidth;$('scoreLbl').classList.add('pop');
@@ -629,6 +696,58 @@ function finishTask(){
   if(allOk) later(advance,2400);
 }
 function advance(){ if(S.phase!=='feedback')return; S.phase='idle'; S.task++; updateStatus(); if(S.task>=TOTAL) endGame(); else nextTask(); }
+
+/* ---------- ABC ---------- */
+const ABC_ROWS=['ABCDEFG','HIJKLMNOP','QRSTUVW','XYZ'], ABC=ABC_ROWS.join('');
+const rowOf=l=>ABC_ROWS.findIndex(r=>r.includes(l))+1;
+const ltrBtns={};
+ABC_ROWS.forEach((r,i)=>{ const row=document.createElement('div'); row.className='abcrow'; row.dataset.row=i+1;
+  const rn=document.createElement('span'); rn.className='rn'; rn.textContent=i+1; rn.title='Zeile '+(i+1); row.appendChild(rn);
+  [...r].forEach(l=>{ const b=document.createElement('button'); b.className='ltr'; b.textContent=l; b.setAttribute('aria-label','Buchstabe '+l);
+    b.addEventListener('click',()=>abcTap(l)); row.appendChild(b); ltrBtns[l]=b; });
+  $('abcRows').appendChild(row); });
+S.abcCover=true;
+function lbRange(){ return S.mode==='abc'?(S.abcCover?2:1):S.range; }
+function abcReset(){ Object.values(ltrBtns).forEach(b=>b.className='ltr'); document.querySelectorAll('.abcrow').forEach(r=>r.classList.remove('hl')); $('abcCover').classList.remove('down'); }
+function abcTap(l){
+  if(S.mode!=='abc'||S.phase!=='answer')return; const st=S.T.steps[S.si]; if(st.kind!=='tap')return;
+  ltrBtns[l].classList.add(l===st.a?'good':'bad'); beep(600,.05,'triangle',.06); submit(l);
+}
+function chooseOpt(o){ if(S.mode!=='abc'||S.phase!=='answer')return; const st=S.T.steps[S.si]; if(!st.opts||!st.opts.includes(o))return; submit(o); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function letterChoices(correct,target){
+  const i=ABC.indexOf(target), pool=new Set([correct]);
+  shuffle([ABC[i-1],ABC[i+1],ABC[i-2],ABC[i+2],target].filter(x=>x&&x!==correct)).forEach(c=>{ if(pool.size<4)pool.add(c); });
+  while(pool.size<4)pool.add(ABC[rnd(0,25)]);
+  return shuffle([...pool]);
+}
+function abcStep(){
+  const st=S.T.steps[S.si], box=$('choices');
+  if(st.kind!=='tap' && S.abcCover) $('abcCover').classList.add('down');
+  box.innerHTML=''; box.hidden=st.kind==='tap'; box.classList.toggle('rows',st.kind==='row'); box.setAttribute('aria-disabled','false');
+  (st.opts||[]).forEach(o=>{ const b=document.createElement('button'); b.textContent=st.kind==='row'?'Zeile '+o:o; b.addEventListener('click',()=>chooseOpt(o)); box.appendChild(b); });
+}
+function abcReveal(){
+  $('abcCover').classList.remove('down'); $('choices').hidden=true;
+  const l=S.n, i=ABC.indexOf(l);
+  Object.values(ltrBtns).forEach(b=>b.className='ltr');
+  ltrBtns[l].classList.add('good'); ltrBtns[ABC[i-1]].classList.add('nb'); ltrBtns[ABC[i+1]].classList.add('nb');
+  document.querySelector(`.abcrow[data-row="${rowOf(l)}"]`).classList.add('hl');
+}
+/* Fächer im Menü */
+function setSubject(sub){
+  S.subj=sub; store.set('subj',sub);
+  $('subjects').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subj===sub));
+  const cards=[...document.querySelectorAll('#modes .mode')];
+  cards.forEach(c=>c.hidden=(c.dataset.subj||'mathe')!==sub);
+  const cur=cards.find(c=>c.dataset.mode===S.mode&&!c.hidden)||cards.find(c=>!c.hidden);
+  S.mode=pick($('modes'),'mode',cur);
+  $('introMathe').hidden=sub!=='mathe'; $('introDeutsch').hidden=sub!=='deutsch';
+  $('rangeSet').hidden=sub!=='mathe'; $('speedSet').hidden=sub!=='mathe'; $('abcSet').hidden=sub!=='deutsch';
+  renderLB('lbMenu');
+}
+$('subjects').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSubject(b.dataset.subj);});
+$('abcHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.abcCover=pick($('abcHelp'),'help',b)==='2';renderLB('lbMenu');}});
 
 const STAR=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.5l1.3-6.6L2.5 9.3l6.6-.8z" fill="${f?'var(--sun)':'var(--grid)'}" stroke="${f?'#C98A00':'var(--line)'}" stroke-width="1.2"/></svg>`;
 function endGame(){
@@ -639,15 +758,15 @@ function endGame(){
   store.set('stars',store.get('stars',0)+stars);
   $('stars').innerHTML=STAR(stars>=1)+STAR(stars>=2)+STAR(stars>=3);
   $('endScore').textContent=S.score+' Punkte';
-  $('endTitle').textContent=stars===3?(isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
+  $('endTitle').textContent=stars===3?(S.mode==='abc'?'ABC-Profi!':isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
   $('endText').innerHTML=`${S.correct} von ${TOTAL} richtig.`+(rec?' <b>Neuer Rekord!</b>':'')+(usesBlitz(S.mode)?` Dein schnellster Blitz: ${fmt(S.ms)}.`:'');
   refreshMenu(); show('end');
-  saveScore({name:S.player,score:S.score,correct:S.correct,mode:S.mode,range:S.range,ts:Date.now()});
+  saveScore({name:S.player,score:S.score,correct:S.correct,mode:S.mode,range:lbRange(),ts:Date.now()});
   if(stars>=2){sfx.win();confetti();}
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',abc:'ABC-Spiel'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
@@ -686,12 +805,12 @@ function rowsFor(mode,range){
     .sort((a,b)=>b.score-a.score||b.correct-a.correct||a.ts-b.ts);
 }
 function renderLB(id){
-  const el=$(id); const mode=S.mode, range=S.range;
+  const el=$(id); const mode=S.mode, range=lbRange();
   const rows=rowsFor(mode,range); const top=rows.slice(0,10);
   const meIdx=lastEntry&&id==='lbEnd'?rows.findIndex(r=>r.ts===lastEntry.ts&&r.name===lastEntry.name):-1;
   el.innerHTML='';
   const head=document.createElement('div');head.className='lbhead';
-  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]} · bis ${range}`;
+  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]} · ${mode==='abc'?(range===2?'abgedeckt':'sichtbar'):'bis '+range}`;
   const s=document.createElement('span');s.className='src';s.textContent=online?'Online, für alle':'Auf diesem Gerät';
   head.append(h,s);el.appendChild(head);
   if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='Noch keine Einträge. Spiel eine Runde und hol dir Platz 1!';el.appendChild(p);return;}
@@ -737,7 +856,7 @@ $('menuBtn').addEventListener('click',()=>{refreshMenu();show('menu');});
 $('quitBtn').addEventListener('click',()=>{clearTimers();S.phase='idle';refreshMenu();show('menu');});
 
 /* Startzustand: Beispielfeld mit 37 zeigen */
-refreshMenu(); fill(37); $('playerLbl').textContent=S.player||'–'; renderLB('lbMenu'); openWho('menu');
+refreshMenu(); fill(37); $('playerLbl').textContent=S.player||'–'; setSubject(store.get('subj','mathe')); openWho('menu');
 })();
 </script>
 </body>
