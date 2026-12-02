@@ -29,9 +29,9 @@ const SCHEMES = {
   wirtschaft: { name: 'Wirtschaft: UB 3 : LV 1 : Praktikumsmappe 4', absent: 'unterrichtsbeteiligung', cats: () => [
     K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv), K('Praktikumsmappe', 4, ['mappe', 'praktikum'])] },
   wp: { name: 'WP Wirtschaft: UB 3 : LV 1', absent: 'unterrichtsbeteiligung', cats: () => [K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv)] },
-  technik: { name: 'Technik: prakt. Arbeit 5 : LV 3 : schriftl. 1 : mdl. 1 : päd. Ermessen 1', absent: 'lernverhalten', cats: () => [
-    K('praktische Arbeit', 5, ['praxis', 'praktisch', 'werkstueck', 'schaltung']), K('Lernverhalten', 3, KW.lv), K('schriftlich', 1, ['schriftlich', 'test', 'arbeit']),
-    K('mündliche Mitarbeit', 1, ['mitarbeit', 'muendlich', 'mdl', 'ub', 'beteiligung']), K('pädagogisches Ermessen', 1, ['ermessen', 'paedagogisch'])] },
+  technik: { name: 'Technik: prakt. Arbeit 40 % · schriftl. 20 % · mdl. 15 % · LV 15 % · päd. Ermessen 10 %', absent: 'lernverhalten', cats: () => [
+    K('praktische Arbeit', 40, ['praxis', 'praktisch', 'werkstueck', 'schaltung']), K('schriftlich', 20, ['schriftlich', 'test', 'arbeit']),
+    K('mündliche Mitarbeit', 15, ['mitarbeit', 'muendlich', 'mdl', 'ub', 'beteiligung']), K('Lernverhalten', 15, KW.lv), K('pädagogisches Ermessen', 10, ['ermessen', 'paedagogisch'])] },
   kunst: { name: 'Kunst: LV 2 : praktische Note 3', absent: 'lernverhalten', cats: () => [K('Lernverhalten', 2, KW.lv), K('praktische Note', 3, ['praxis', 'praktisch', 'bild', 'werk'])] },
   erdkunde: { name: 'Erdkunde: Test 1 : UB 1 : LV 1 : Präsentation 3', absent: 'lernverhalten', cats: () => [
     K('Test', 1, KW.test), K('Unterrichtsbeteiligung', 1, KW.ub), K('Lernverhalten', 1, KW.lv), K('Präsentation', 3, ['praesentation', 'vortrag', 'referat'])] },
@@ -84,6 +84,13 @@ function migrate(d) {
     d.version = 3;
   }
   if (!Array.isArray(d.timetable)) d.timetable = [];
+  // Technik: alte Vorlage (5:3:1:1:1) → 40 % / 20 % / 15 % / 15 % / 10 %; Noten bleiben, Kategorien behalten ihre IDs
+  d.classes.forEach(c => c.subjects.forEach(s => {
+    if (s.scheme === 'technik' && (s.cats.find(k => k.id === 'praktischearbeit') || {}).weight === 5) {
+      const w = { praktischearbeit: 40, schriftlich: 20, muendlichemitarbeit: 15, lernverhalten: 15, paedagogischesermessen: 10 };
+      s.cats.forEach(k => { if (w[k.id] != null) k.weight = w[k.id]; }); s.cats.sort((a, b) => (w[b.id] || 0) - (w[a.id] || 0));
+    }
+  }));
   return d;
 }
 let db;
@@ -256,7 +263,7 @@ function renderGradeTable(c, s, rows) {
   const hue = i => [210, 50, 280, 120, 20, 330, 170, 90][i % 8];
   const catHue = {}; s.cats.forEach((k, i) => { catHue[k.id] = hue(i); });
   const head = `<tr><th class="sticky">Name</th><th class="avgc end">Endnote</th><th class="avgc">${half}. Hj</th>${cols.map(x => x.type === 'cat'
-    ? `<th class="avgc cath" style="--h:${catHue[x.cat.id]}" data-cath="${x.cat.id}" title="Gewicht ${x.cat.weight}">${'↳'.repeat(x.depth)}${esc(x.cat.name)}<small>⚖ ${x.cat.weight}${x.cat.id === s.absentCat ? ' · ✗=6' : ''}</small></th>`
+    ? `<th class="avgc cath" style="--h:${catHue[x.cat.id]}" data-cath="${x.cat.id}" title="Gewicht ${x.cat.weight}">${'↳'.repeat(x.depth)}${esc(x.cat.name)}<small>⚖ ${x.cat.weight}</small></th>`
     : `<th class="colh" style="--h:${catHue[x.k.id]}" data-col="${x.k.id}|${x.col.date}|${esc(x.col.kind)}">${fmtDate(x.col.date).slice(0, 5)}${x.col.kind ? `<small>${esc(x.col.kind)}</small>` : ''}</th>`).join('')}</tr>`;
   const body = rows.map(({ st, a }) => {
     const gs = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && halfOf(g.date) === half);
@@ -445,13 +452,12 @@ function renderStudents() {
     </div>
     ${s ? `<div class="card"><h2>Bewertung ${esc(label(c, s))}</h2>
       <div class="row" style="margin-bottom:8px"><span class="muted">Vorlage:</span><select id="schemeSel" class="grow"><option value="">— Vorlage anwenden … —</option>${Object.entries(SCHEMES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('')}</select></div>
-      <div style="overflow-x:auto"><table class="grid"><tr><th>Kategorie</th><th>Gewicht</th><th>gehört zu</th><th title="Unentschuldigtes Fehlen wird hier als 6 eingetragen">✗=6</th><th>Sprach-Stichwörter</th><th></th></tr>
+      <div style="overflow-x:auto"><table class="grid"><tr><th>Kategorie</th><th>Gewicht</th><th>gehört zu</th><th>Sprach-Stichwörter</th><th></th></tr>
       ${s.cats.map((k, i) => `<tr><td><input type="text" data-cn="${i}" value="${esc(k.name)}" style="width:130px"></td><td><input type="number" min="0" step="1" data-cw="${i}" value="${k.weight}" style="width:58px"></td>
         <td><select data-cp="${i}"><option value="">—</option>${s.cats.filter(x => x !== k && !x.parent).map(x => `<option value="${x.id}" ${k.parent === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>
-        <td style="text-align:center">${kidsOf(s, k.id).length ? '' : `<input type="radio" name="absc" data-ca="${i}" ${s.absentCat === k.id ? 'checked' : ''}>`}</td>
         <td><input type="text" data-ck="${i}" value="${esc((k.keywords || []).join(', '))}" style="min-width:140px;width:100%"></td><td>${s.cats.length > 1 ? `<button class="btn small danger" data-cr="${i}">✕</button>` : ''}</td></tr>`).join('')}</table></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="ca">＋ Kategorie</button><button class="btn primary" id="csave">Speichern</button><button class="btn" id="ccopy">Auf ${esc(s.name)} in allen Klassen übertragen</button></div>
-      <p class="muted">Gewichte sind Verhältnisse (z. B. 3 : 1 : 4). „gehört zu“ bildet Gruppen wie „Sonstige Mitarbeit“. ✗=6: dort landet die 6 bei unentschuldigtem Fehlen. Die Stichwörter erkennt das Diktat („Max Test 2“).</p>
+      <p class="muted">Gewichte sind Verhältnisse (z. B. 3 : 1 : 4). „gehört zu“ bildet Gruppen wie „Sonstige Mitarbeit“. Gewichte in % gehen genauso (40 : 20 : 15 : 15 : 10). Die Stichwörter erkennt das Diktat („Max Test 2“).</p>
     </div>` : ''}
     <div class="card"><h2>Klasse</h2>
       <div class="row"><input type="text" id="cn" value="${esc(c.name)}" class="grow" style="min-width:140px"><button class="btn" id="cren">Umbenennen</button><button class="btn danger" id="cdel">Klasse löschen</button></div>
@@ -512,7 +518,6 @@ function renderStudents() {
       k.name = $(`[data-cn="${i}"]`).value.trim() || k.name; k.weight = Math.max(0, +$(`[data-cw="${i}"]`).value || 0);
       k.keywords = $(`[data-ck="${i}"]`).value.split(',').map(x => P.fold(x)).filter(Boolean);
       const p = $(`[data-cp="${i}"]`).value; if (p) k.parent = p; else delete k.parent;
-      const r = $(`[data-ca="${i}"]`); if (r && r.checked) s.absentCat = k.id;
     });
     $('#schemeSel').onchange = e => {
       const key = e.target.value; if (!key) return;
@@ -802,7 +807,7 @@ function parseText(t) {
   for (const a of r.actions) {
     if (a.type !== 'att') { out.push(a); continue; }
     // „fehlt“ = 6 in der Fehlen-Kategorie des Fachs, „fehlt entschuldigt“ = „/“ (zählt nicht)
-    if (a.status === 'absent') out.push(Object.assign({}, a, { type: 'grade', cat: s && s.absentCat || a.cat, absent: true, excused: !!a.excused, value: a.excused ? null : 6, label: a.excused ? '/' : '6' }));
+    if (a.status === 'absent') out.push(Object.assign({}, a, { type: 'grade', cat: a.cat || (s && leafCats(s)[0].id), absent: true, excused: !!a.excused, value: a.excused ? null : 6, label: a.excused ? '/' : '6' }));
     else if (a.status === 'late') out.push(Object.assign({}, a, { type: 'note', text: 'zu spät' + (a.minutes ? ` (${a.minutes} min)` : '') }));
   }
   r.actions = out;
@@ -861,7 +866,7 @@ function renderVoice() {
         <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc(graded(otherClass || c)[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
         <li><code>Technik: Max Test 3-</code> – ein Fach, das es nur in einer Klasse gibt, reicht als Angabe</li>
         <li><code>Sophie Test 3-</code> · <code>Emre Referat zwei bis drei</code></li>
-        <li><code>Ben fehlt</code> → 6 · <code>Ben fehlt entschuldigt</code> → / · später <code>Ben entschuldigt</code> → die 6 zählt nicht mehr</li>
+        <li><code>Ben fehlt</code> / <code>Ben fehlt Lernverhalten</code> → 6 (in der genannten oder zuletzt benutzten Kategorie, in der Vorschau änderbar) · <code>Ben fehlt entschuldigt</code> → / · später <code>Ben entschuldigt</code> → die 6 zählt nicht mehr</li>
         <li><code>Mia Hausaufgaben vergessen</code> · <code>Tim Notiz hat toll präsentiert</code></li>
       </ul>
       <p class="muted">Nennst du nur die Klasse, nimmt die App das gleiche Fach wie zuletzt (falls es das dort gibt). Ohne Kategorie-Stichwort wird die zuletzt genutzte Kategorie des Fachs verwendet. Vor dem Speichern siehst/hörst du immer eine Zusammenfassung. Die Fehlzeit selbst trägst du wie gewohnt in EduPage ein.</p>
@@ -894,15 +899,16 @@ function renderPreview() {
     ${pending.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join('')}
     ${pending.actions.map((a, i) => { const d = describe(a); return `<div class="action ${a.studentId ? '' : 'need'}"><div class="what">
       ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : studentsOf(pending.classId).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
-      <div>${esc(d.what)}</div></div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
+      <div>${esc(d.what)}</div>${a.type === 'grade' && s ? `<select data-pc="${i}" style="margin-top:4px">${leafCats(s).map(k => `<option value="${k.id}" ${k.id === a.cat ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}</div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
     ${pending.actions.length ? `<div class="row"><button class="btn primary grow" id="ok">Alle speichern</button><button class="btn" id="no">Verwerfen</button></div>` : ''}</div>`;
   const ps = $('#psub', box); if (ps) ps.onchange = () => {
     const ns = subjById(c, ps.value), os = subjById(c, pending.subjectId);
     // Kategorien über den Namen zuordnen
-    pending.actions.forEach(a => { if (a.type === 'grade') { const nm = catName(os, a.cat); a.cat = (ns.cats.find(k => k.name === nm) || ns.cats[0]).id; } });
+    pending.actions.forEach(a => { if (a.type === 'grade') { const nm = catName(os, a.cat); a.cat = (leafCats(ns).find(k => k.name === nm) || leafCats(ns)[0]).id; } });
     pending.subjectId = ns.id; renderPreview();
   };
   $$('[data-pick]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pick].studentId = x.value || null; renderPreview(); });
+  $$('[data-pc]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pc].cat = x.value; renderPreview(); });
   $$('[data-drop]', box).forEach(b => b.onclick = () => { pending.actions.splice(+b.dataset.drop, 1); renderPreview(); });
   const ok = $('#ok', box); if (ok) ok.onclick = () => {
     if (pending.actions.some(a => !a.studentId) && !confirm('Einträge ohne Schüler werden übersprungen. Fortfahren?')) return;

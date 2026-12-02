@@ -305,7 +305,7 @@
         }
       }
       if (status) {
-        actions.push(Object.assign({ type: 'att', status, excused: status === 'absent' ? (excused === true) : excused === true, minutes, spoken }, base));
+        actions.push(Object.assign({ type: 'att', status, excused: status === 'absent' ? (excused === true) : excused === true, minutes, cat: cat || globalCat || defCat, spoken }, base));
         any = true;
       } else if (excused === true) {
         // "Ben entschuldigt" -> vorhandene Fehlzeit als entschuldigt markieren

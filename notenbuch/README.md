@@ -7,12 +7,12 @@ Noten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im A
 - Beliebig viele **Klassen**, jede mit beliebig vielen **Fächern** (z. B. 7b · Mathe, 7b · Physik, 9a · Deutsch).
   Die Schülerliste pflegst du einmal pro Klasse, sie gilt für alle Fächer.
 - Noten 1–6 mit +/−, „2-3“, „2,5“ (Tendenz ±0,33, also 3− = 3,33 – wie bei TeacherTool)
-- **Bewertungsschema pro Fach** mit Gewichten als Verhältnis (z. B. Unterrichtsbeteiligung 3 : Lernverhalten 1 : Praktikumsmappe 4)
+- **Bewertungsschema pro Fach** mit Gewichten als Verhältnis (z. B. Technik: praktische Arbeit 40 : schriftlich 20 : mündlich 15 : Lernverhalten 15 : päd. Ermessen 10)
   und Gruppen („Sonstige Mitarbeit“ = Lernverhalten 1 + Unterrichtsbeteiligung 2); Vorlagen für Mathe, Technik, Wirtschaft, Kunst, Erdkunde, Physik …
 - **Notentabelle** wie in TeacherTool: Spalten je Kategorie und Datum, Endnote, Halbjahresschnitt, Kategorie-Ø;
   Spaltenkopf antippen = „Notenreihe“ (Note tippen, springt automatisch zum nächsten Schüler)
 - Endnote = Mittel aus 1. und 2. Halbjahr, Zeichen aus dem Schnitt (3,2 → 3, 3,4 → 3−)
-- **Unentschuldigt gefehlt = 6** (in der je Fach festgelegten Kategorie), **entschuldigt = „/“** (zählt nicht);
+- **Unentschuldigt gefehlt = 6** in jedem Fach (Kategorie wählst du selbst), **entschuldigt = „/“** (zählt nicht);
   nachträglich „entschuldigt“ macht aus der 6 ein „/“
 - **Teilnehmer pro Kurs** (z. B. Technik nur mit einem Teil der Klasse)
 - **Stundenplan** mit Klingelzeiten: Diktat und Auto-Modus wählen automatisch den Kurs, der gerade läuft oder zuletzt war –
@@ -40,7 +40,7 @@ mit Offline-Erkennung nutzen.
 
 ## Fehlzeiten
 Die Fehlzeit selbst (Stunden, Entschuldigung der Eltern) bleibt in EduPage. Im Notenbuch zählt nur die Bewertung:
-„Ben fehlt“ trägt eine 6 ein, „Ben fehlt entschuldigt“ ein „/“. Entschuldigen die Eltern später, reicht „Ben entschuldigt“
+„Ben fehlt“ trägt in jedem Fach eine 6 ein (in der Kategorie, die du nennst oder zuletzt benutzt hast – in der Vorschau änderbar), „Ben fehlt entschuldigt“ ein „/“. Entschuldigen die Eltern später, reicht „Ben entschuldigt“
 im Diktat oder ein Tipp in der Liste „offene Fehl-6“ – dann zählt die 6 nicht mehr.
 
 ## Nutzung
