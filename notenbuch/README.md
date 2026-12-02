@@ -4,16 +4,18 @@ Eine schlanke Notenverwaltung für Lehrkräfte im Stil klassischer Lehrer-Apps, 
 Noten, Fehlzeiten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im Auto.
 
 ## Funktionen
-- Klassen, Schüler, Noten (1–6 mit +/−, „2-3“, „2,5“), gewichtete Kategorien (Standard: schriftlich 50 % / mündlich 50 %)
-- Schnitt pro Kategorie und gesamt, Klassenschnitt, Sortierung nach Schnitt
-- Anwesenheit (fehlt / verspätet / entschuldigt) mit Tagesansicht
+- Beliebig viele **Klassen**, jede mit beliebig vielen **Fächern** (z. B. 7b · Mathe, 7b · Physik, 9a · Deutsch).
+  Die Schülerliste pflegst du einmal pro Klasse, sie gilt für alle Fächer.
+- Noten 1–6 mit +/−, „2-3“, „2,5“; Gewichtung pro Fach (Standard: schriftlich 50 % / mündlich 50 %),
+  auf Wunsch auf dasselbe Fach in allen Klassen übertragbar
+- Schnitt pro Kategorie und gesamt, Kursschnitt, Sortierung nach Schnitt, im Schülerblatt auch die Schnitte der anderen Fächer
 - Bemerkungen (z. B. „Hausaufgaben vergessen“)
-- **Diktat**: `Mündlich: Max zwei plus, Lisa Schmidt eins minus, Ben fehlt entschuldigt`
+- **Diktat**: `9a Deutsch mündlich: Max zwei plus, Lisa Schmidt eins minus` – Klasse und Fach am Satzanfang schalten automatisch um
   - erkennt Namen auch bei abweichender Schreibweise (Meier/Mayer/Maier, Schmidt/Schmitt)
   - bei doppelten Vornamen wird nachgefragt
   - Vorschau vor dem Speichern, nichts landet ungeprüft im Notenbuch
 - **🚗 Auto-Modus**: ein großer Knopf, die App liest die Zusammenfassung vor, Bestätigung per „Ja“ / „Nein“
-- Import von Schülerlisten (Copy & Paste oder CSV), Export als CSV (Excel) und JSON-Backup
+- Import von Schülerlisten (Copy & Paste oder CSV), Export als CSV (pro Fach oder alle Fächer einer Klasse) und JSON-Backup
 - Installierbar als App (Startbildschirm), funktioniert offline
 
 ## Datenschutz
@@ -25,14 +27,9 @@ Hinweis zur Spracherkennung: Chrome (Android) und Safari (iOS) schicken das Audi
 Wer das vermeiden möchte, sollte Schüler im Diktat nur mit Vornamen nennen oder die Tastatur-Diktierfunktion
 mit Offline-Erkennung nutzen.
 
-## EduPage
-EduPage hat **keine offizielle, offene Schnittstelle**, die eine Browser-App direkt ansprechen darf. Ein Abgleich ist nur über
-einen kleinen Zusatzdienst möglich, der sich mit **deinen eigenen EduPage-Zugangsdaten** anmeldet
-(z. B. mit der inoffiziellen Bibliothek `edupage-api`) und die Fehlzeiten/Entschuldigungen abholt bzw. einträgt.
-Das ist inoffiziell, kann bei EduPage-Änderungen brechen und sollte mit der Schulleitung abgestimmt sein.
-
-Bis dahin: Schülerlisten aus EduPage per Copy & Paste übernehmen; in *Anwesenheit → EduPage-Abgleich* werden alle
-noch nicht übertragenen Fehlzeiten gelistet.
+## Fehlzeiten
+Fehlzeiten führt das Notenbuch bewusst **nicht** – sie werden nur in EduPage eingetragen, wo auch die Eltern entschuldigen.
+So gibt es nichts doppelt zu pflegen. Sagt man im Diktat „Ben fehlt“, weist die App darauf hin, statt etwas zu speichern.
 
 ## Nutzung
 Ordner per GitHub Pages veröffentlichen und `…/notenbuch/` öffnen, oder `index.html` lokal im Browser öffnen

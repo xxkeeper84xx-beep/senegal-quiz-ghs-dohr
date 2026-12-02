@@ -1,4 +1,6 @@
 /* Notenbuch – Lehrer-Notenverwaltung mit Spracheingabe.
+ * Aufbau: Klasse (mit Schülerliste) → beliebig viele Fächer (je eigene Gewichtung) → Noten.
+ * Fehlzeiten werden bewusst NICHT geführt – die laufen über EduPage.
  * Alle Daten bleiben lokal auf dem Gerät (localStorage). Kein Server, kein Konto.
  */
 'use strict';
@@ -11,42 +13,62 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function todayISO() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 const fmtDate = iso => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y.slice(2)}`; };
 const fmtNum = v => v == null || isNaN(v) ? '–' : v.toFixed(2).replace('.', ',');
+function shift(iso, d) { const x = new Date(iso + 'T12:00:00'); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); }
 
 const DEFAULT_CATS = () => [
   { id: 'schriftlich', name: 'Schriftlich', weight: 50, keywords: ['klassenarbeit', 'ka', 'arbeit', 'test', 'lzk', 'lernzielkontrolle', 'klausur'] },
   { id: 'muendlich', name: 'Mündlich', weight: 50, keywords: ['mitarbeit', 'referat', 'abfrage', 'vortrag', 'praesentation', 'mdl'] },
 ];
+const newSubject = name => ({ id: uid(), name: name.trim(), aliases: [], cats: DEFAULT_CATS() });
 
 // ---------- Datenhaltung ----------
 function blank() {
-  return { version: 1, classes: [], students: [], grades: [], attendance: [], notes: [],
-    settings: { currentClass: null, tendency: 0.25, speak: true, handsfree: true, edupage: '' } };
+  return { version: 2, classes: [], students: [], grades: [], notes: [],
+    settings: { currentClass: null, currentSubject: null, tendency: 0.25, speak: true, handsfree: true } };
+}
+function migrate(d) {
+  d = Object.assign(blank(), d); d.settings = Object.assign(blank().settings, d.settings);
+  if ((d.version || 1) < 2) {
+    for (const c of d.classes) {
+      if (!c.subjects) {
+        const s = { id: uid(), name: c.subject || 'Fach', aliases: [], cats: c.cats || DEFAULT_CATS() };
+        c.subjects = [s];
+        d.grades.forEach(g => { if (g.classId === c.id && !g.subjectId) g.subjectId = s.id; });
+        if (d.settings.currentClass === c.id) d.settings.currentSubject = s.id;
+      }
+      delete c.cats; delete c.subject;
+    }
+    delete d.attendance; delete d.settings.edupage;
+    if (typeof d.settings.lastCat !== 'object') d.settings.lastCat = {};
+    d.version = 2;
+  }
+  return d;
 }
 let db;
-try { db = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { db = blank(); }
-db = Object.assign(blank(), db); db.settings = Object.assign(blank().settings, db.settings);
+try { db = migrate(JSON.parse(localStorage.getItem(KEY)) || blank()); } catch (e) { db = blank(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Speichern fehlgeschlagen: ' + e.message); } }
 
-const cls = () => db.classes.find(c => c.id === db.settings.currentClass) || null;
+const clsById = id => db.classes.find(c => c.id === id) || null;
+const cls = () => clsById(db.settings.currentClass);
+const subj = () => { const c = cls(); return c ? (c.subjects.find(s => s.id === db.settings.currentSubject) || c.subjects[0] || null) : null; };
+const subjById = (c, id) => c && c.subjects.find(s => s.id === id);
 const studentsOf = cid => db.students.filter(s => s.classId === cid).sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first, 'de'));
 const stuById = id => db.students.find(s => s.id === id);
 const fullName = s => s ? `${s.first} ${s.last}`.trim() : '?';
 const gradeClass = v => 'c' + Math.min(6, Math.max(1, Math.round(v)));
+const catName = (s, id) => ((s && s.cats.find(k => k.id === id)) || { name: id }).name;
+const label = (c, s) => `${c.name}${s ? ' · ' + s.name : ''}`;
+function select(cid, sid) { db.settings.currentClass = cid; db.settings.currentSubject = sid; save(); }
 
-function averages(sid, c) {
-  const gs = db.grades.filter(g => g.studentId === sid && g.classId === c.id);
+function averages(sid, s) {
+  const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id);
   const per = {}; let sw = 0, sum = 0;
-  for (const cat of c.cats) {
+  for (const cat of s.cats) {
     const vals = gs.filter(g => g.cat === cat.id).map(g => g.value);
     per[cat.id] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     if (per[cat.id] != null && cat.weight > 0) { sw += cat.weight; sum += per[cat.id] * cat.weight; }
   }
   return { per, total: sw ? sum / sw : null, count: gs.length };
-}
-
-function absences(sid, cid) {
-  const a = db.attendance.filter(x => x.studentId === sid && x.classId === cid);
-  return { absent: a.filter(x => x.status === 'absent').length, unexcused: a.filter(x => x.status === 'absent' && !x.excused).length, late: a.filter(x => x.status === 'late').length };
 }
 
 // ---------- UI-Grundgerüst ----------
@@ -56,23 +78,38 @@ function toast(msg, ms = 2600) {
   setTimeout(() => t.remove(), ms);
 }
 function renderClassSel() {
-  const sel = $('#classSel');
-  sel.innerHTML = db.classes.map(c => `<option value="${c.id}" ${c.id === db.settings.currentClass ? 'selected' : ''}>${esc(c.name)}${c.subject ? ' · ' + esc(c.subject) : ''}</option>`).join('') +
-    '<option value="__new">＋ Neue Klasse …</option>';
+  const sel = $('#classSel'); const cur = cls(), cs = subj();
+  sel.innerHTML = db.classes.slice().sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })).map(c =>
+    `<optgroup label="Klasse ${esc(c.name)}">${c.subjects.map(s => `<option value="${c.id}|${s.id}" ${cur && cs && c.id === cur.id && s.id === cs.id ? 'selected' : ''}>${esc(c.name)} · ${esc(s.name)}</option>`).join('') ||
+      `<option value="${c.id}|" ${cur && c.id === cur.id ? 'selected' : ''}>${esc(c.name)} (kein Fach)</option>`}</optgroup>`).join('') +
+    `<optgroup label="Neu">${cur ? `<option value="__subj">＋ Fach zur ${esc(cur.name)} …</option>` : ''}<option value="__new">＋ Neue Klasse …</option></optgroup>`;
   if (!db.classes.length) sel.value = '__new';
 }
 $('#classSel').addEventListener('change', e => {
-  if (e.target.value === '__new') { newClass(); return; }
-  db.settings.currentClass = e.target.value; save(); render();
+  const v = e.target.value;
+  if (v === '__new') { newClass(); return; }
+  if (v === '__subj') { addSubject(cls()); return; }
+  const [cid, sid] = v.split('|'); select(cid, sid || null); render();
 });
 $$('#nav button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; render(); }));
 
 function newClass() {
   const name = prompt('Name der Klasse (z. B. 7b):');
-  if (!name) { renderClassSel(); return; }
-  const subject = prompt('Fach (optional, z. B. Mathe):') || '';
-  const c = { id: uid(), name: name.trim(), subject: subject.trim(), cats: DEFAULT_CATS() };
-  db.classes.push(c); db.settings.currentClass = c.id; save(); view = 'students'; render();
+  if (!name || !name.trim()) { renderClassSel(); return; }
+  const subs = prompt('Welche Fächer unterrichtest du in der ' + name.trim() + '?\n(mehrere mit Komma trennen, z. B. Mathe, Physik)') || '';
+  const c = { id: uid(), name: name.trim(), subjects: subs.split(',').map(x => x.trim()).filter(Boolean).map(newSubject) };
+  if (!c.subjects.length) c.subjects.push(newSubject('Fach'));
+  db.classes.push(c); select(c.id, c.subjects[0].id); view = 'students'; render();
+}
+function addSubject(c) {
+  if (!c) return;
+  const name = prompt(`Neues Fach für ${c.name}:`);
+  if (!name || !name.trim()) { renderClassSel(); return; }
+  if (c.subjects.some(s => P.fold(s.name) === P.fold(name))) { toast('Das Fach gibt es in der ' + c.name + ' schon.'); renderClassSel(); return; }
+  // Gewichtung vom gleichnamigen Fach einer anderen Klasse übernehmen, falls vorhanden
+  const twin = db.classes.flatMap(x => x.subjects).find(s => P.fold(s.name) === P.fold(name));
+  const s = newSubject(name); if (twin) { s.cats = JSON.parse(JSON.stringify(twin.cats)); s.aliases = (twin.aliases || []).slice(); }
+  c.subjects.push(s); select(c.id, s.id); save(); render(); toast(`${s.name} zur ${c.name} hinzugefügt`);
 }
 
 function render() {
@@ -81,62 +118,64 @@ function render() {
   const v = $('#view');
   if (!cls() && view !== 'more') {
     v.innerHTML = `<div class="card empty"><p style="font-size:40px;margin:0">📒</p><h2>Willkommen im Notenbuch</h2>
-      <p>Lege deine erste Klasse an – oder lade Beispieldaten zum Ausprobieren.</p>
+      <p>Lege deine erste Klasse mit ihren Fächern an – oder lade Beispieldaten zum Ausprobieren.</p>
       <div class="row" style="justify-content:center"><button class="btn primary" id="nc">＋ Klasse anlegen</button><button class="btn" id="demo">Beispieldaten laden</button></div>
       <p class="muted" style="margin-top:16px">Alle Daten bleiben ausschließlich auf diesem Gerät.</p></div>`;
     $('#nc').onclick = newClass; $('#demo').onclick = loadDemo; return;
   }
-  ({ grades: renderGrades, attendance: renderAttendance, voice: renderVoice, students: renderStudents, more: renderMore })[view]();
+  if (!subj() && view !== 'more' && view !== 'students') view = 'students';
+  ({ grades: renderGrades, voice: renderVoice, students: renderStudents, more: renderMore })[view]();
 }
 
 // ---------- Noten ----------
 let gradeSort = 'name';
 function renderGrades() {
-  const c = cls(); const list = studentsOf(c.id);
-  if (!list.length) { $('#view').innerHTML = `<div class="card empty">Noch keine Schüler in ${esc(c.name)}.<br><br><button class="btn primary" onclick="view='students';render()">Schüler hinzufügen</button></div>`; return; }
-  const rows = list.map(s => ({ s, a: averages(s.id, c), ab: absences(s.id, c.id) }));
+  const c = cls(), s = subj(); const list = studentsOf(c.id);
+  if (!list.length) { $('#view').innerHTML = `<div class="card empty">Noch keine Schüler in der ${esc(c.name)}.<br><br><button class="btn primary" id="gostu">Schüler hinzufügen</button></div>`; $('#gostu').onclick = () => { view = 'students'; render(); }; return; }
+  const rows = list.map(st => ({ st, a: averages(st.id, s) }));
   if (gradeSort === 'avg') rows.sort((x, y) => (x.a.total ?? 9) - (y.a.total ?? 9));
-  const classAvg = rows.filter(r => r.a.total != null);
-  const cavg = classAvg.length ? classAvg.reduce((a, r) => a + r.a.total, 0) / classAvg.length : null;
+  const withAvg = rows.filter(r => r.a.total != null);
+  const cavg = withAvg.length ? withAvg.reduce((a, r) => a + r.a.total, 0) / withAvg.length : null;
   $('#view').innerHTML = `
-    <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(c.name)}${c.subject ? ' · ' + esc(c.subject) : ''}</h2>
-      <span class="muted">${list.length} Schüler · Klassenschnitt ${fmtNum(cavg)} · ${c.cats.map(k => esc(k.name) + ' ' + k.weight + ' %').join(' / ')}</span></div>
+    ${c.subjects.length > 1 ? `<div class="tabs">${c.subjects.map(x => `<button data-sub="${x.id}" class="${x.id === s.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(label(c, s))}</h2>
+      <span class="muted">${list.length} Schüler · Schnitt ${fmtNum(cavg)} · ${s.cats.map(k => esc(k.name) + ' ' + k.weight + ' %').join(' / ')}</span></div>
       <div class="tabs" style="margin:0"><button data-s="name" class="${gradeSort === 'name' ? 'on' : ''}">A–Z</button><button data-s="avg" class="${gradeSort === 'avg' ? 'on' : ''}">Ø</button></div></div></div>
-    <div class="card" style="padding:4px 12px"><ul class="list">${rows.map(({ s, a, ab }) => {
-      const gs = db.grades.filter(g => g.studentId === s.id && g.classId === c.id).sort((x, y) => x.date.localeCompare(y.date)).slice(-10);
-      return `<li class="stu" data-id="${s.id}"><div class="grow"><div class="name">${esc(s.last)}, ${esc(s.first)}</div>
-        <div class="chips">${gs.map(g => `<span class="g ${gradeClass(g.value)} ${g.cat === c.cats[0]?.id ? 'cat-s' : ''}" title="${esc(catName(c, g.cat))} ${fmtDate(g.date)}">${esc(g.label)}</span>`).join('') || '<span class="muted">keine Noten</span>'}
-        ${ab.absent ? `<span class="tag ${ab.unexcused ? 'bad' : ''}">${ab.absent}× gefehlt${ab.unexcused ? ' (' + ab.unexcused + ' unent.)' : ''}</span>` : ''}</div></div>
-        <div class="avg"><b>${fmtNum(a.total)}</b><div class="muted">${c.cats.map(k => k.name[0] + ' ' + fmtNum(a.per[k.id])).join(' · ')}</div></div></li>`;
+    <div class="card" style="padding:4px 12px"><ul class="list">${rows.map(({ st, a }) => {
+      const gs = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id).sort((x, y) => x.date.localeCompare(y.date)).slice(-10);
+      return `<li class="stu" data-id="${st.id}"><div class="grow"><div class="name">${esc(st.last)}, ${esc(st.first)}</div>
+        <div class="chips">${gs.map(g => `<span class="g ${gradeClass(g.value)} ${g.cat === s.cats[0]?.id ? 'cat-s' : ''}" title="${esc(catName(s, g.cat))} ${fmtDate(g.date)}">${esc(g.label)}</span>`).join('') || '<span class="muted">keine Noten</span>'}</div></div>
+        <div class="avg"><b>${fmtNum(a.total)}</b><div class="muted">${s.cats.map(k => esc(k.name[0]) + ' ' + fmtNum(a.per[k.id])).join(' · ')}</div></div></li>`;
     }).join('')}</ul></div>
-    <p class="muted">Tippe auf einen Namen, um Noten einzutragen. Umrandete Noten = ${esc(c.cats[0]?.name || '')}.</p>`;
+    <p class="muted">Tippe auf einen Namen, um Noten einzutragen. Umrandete Noten = ${esc(s.cats[0]?.name || '')}.</p>`;
+  $$('[data-sub]').forEach(b => b.onclick = () => { select(c.id, b.dataset.sub); render(); });
   $$('.tabs button[data-s]').forEach(b => b.onclick = () => { gradeSort = b.dataset.s; render(); });
   $$('.stu').forEach(li => li.onclick = () => openStudent(li.dataset.id));
 }
-const catName = (c, id) => (c.cats.find(k => k.id === id) || { name: id }).name;
 
 function openStudent(sid) {
-  const c = cls(); const s = stuById(sid);
-  let num = null, mod = '', cat = db.settings.lastCat && c.cats.some(k => k.id === db.settings.lastCat) ? db.settings.lastCat : c.cats[0]?.id;
+  const c = cls(), s = subj(), st = stuById(sid);
+  const lastCat = (db.settings.lastCat || {})[s.id];
+  let num = null, mod = '', cat = s.cats.some(k => k.id === lastCat) ? lastCat : s.cats[0]?.id;
   const sh = document.createElement('div'); sh.className = 'sheet';
   const draw = () => {
-    const a = averages(sid, c);
-    const gs = db.grades.filter(g => g.studentId === sid && g.classId === c.id).sort((x, y) => y.date.localeCompare(x.date));
-    const notes = db.notes.filter(n => n.studentId === sid && n.classId === c.id).sort((x, y) => y.date.localeCompare(x.date));
-    const att = db.attendance.filter(x => x.studentId === sid && x.classId === c.id && x.status !== 'present').sort((x, y) => y.date.localeCompare(x.date));
+    const a = averages(sid, s);
+    const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id).sort((x, y) => y.date.localeCompare(x.date));
+    const notes = db.notes.filter(n => n.studentId === sid).sort((x, y) => y.date.localeCompare(x.date));
+    const others = c.subjects.filter(x => x.id !== s.id).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
     sh.innerHTML = `<div class="inner">
-      <div class="row"><h2 class="grow" style="margin:0">${esc(fullName(s))}</h2><button class="btn small" data-x>Schließen</button></div>
-      <p class="muted">Ø gesamt <b>${fmtNum(a.total)}</b> · ${c.cats.map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}</p>
-      <div class="tabs">${c.cats.map(k => `<button data-cat="${k.id}" class="${k.id === cat ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))} <span class="muted" style="font-weight:400">· ${esc(s.name)}</span></h2><button class="btn small" data-x>Schließen</button></div>
+      <p class="muted">Ø ${esc(s.name)} <b>${fmtNum(a.total)}</b> · ${s.cats.map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}
+      ${others.length ? '<br>Andere Fächer: ' + others.map(o => esc(o.x.name) + ' ' + fmtNum(o.t)).join(' · ') : ''}</p>
+      <div class="tabs">${s.cats.map(k => `<button data-cat="${k.id}" class="${k.id === cat ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
       <div class="pad">${[1, 2, 3, 4, 5, 6].map(n => `<button data-n="${n}" class="${num === n ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="mods"><button data-m="+" class="${mod === '+' ? 'on' : ''}">+</button><button data-m="" class="${mod === '' ? 'on' : ''}">glatt</button><button data-m="-" class="${mod === '-' ? 'on' : ''}">−</button></div>
       <div class="row" style="margin-top:10px"><input type="text" id="gk" class="grow" placeholder="Bezeichnung (optional, z. B. Test Bruchrechnung)"><input type="date" id="gd" value="${todayISO()}"></div>
       <div class="row" style="margin-top:10px"><button class="btn primary grow" id="gs" ${num ? '' : 'disabled'}>Note ${num ? num + mod : ''} speichern</button></div>
-      <h3 style="font-size:15px;margin:18px 0 6px">Noten</h3>
-      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g.value)}">${esc(g.label)}</span></td><td>${esc(catName(c, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}</td><td class="muted">${fmtDate(g.date)}</td><td style="text-align:right"><button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
-      ${att.length ? `<h3 style="font-size:15px;margin:18px 0 6px">Fehlzeiten</h3><table class="grid">${att.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${x.status === 'absent' ? 'gefehlt' : 'verspätet' + (x.minutes ? ' ' + x.minutes + ' min' : '')}</td><td>${x.excused ? '<span class="tag ok">entschuldigt</span>' : '<span class="tag bad">offen</span>'}</td></tr>`).join('')}</table>` : ''}
+      <h3 style="font-size:15px;margin:18px 0 6px">Noten in ${esc(s.name)}</h3>
+      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g.value)}">${esc(g.label)}</span></td><td>${esc(catName(s, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}</td><td class="muted">${fmtDate(g.date)}</td><td style="text-align:right"><button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
       <h3 style="font-size:15px;margin:18px 0 6px">Bemerkungen</h3>
-      ${notes.map(n => `<div class="row" style="margin-bottom:4px"><span class="muted">${fmtDate(n.date)}</span><span class="grow">${esc(n.text)}</span><button class="btn small danger" data-deln="${n.id}">✕</button></div>`).join('')}
+      ${notes.map(n => { const ns = subjById(c, n.subjectId); return `<div class="row" style="margin-bottom:4px"><span class="muted">${fmtDate(n.date)}${ns ? ' · ' + esc(ns.name) : ''}</span><span class="grow">${esc(n.text)}</span><button class="btn small danger" data-deln="${n.id}">✕</button></div>`; }).join('')}
       <div class="row"><input type="text" id="nt" class="grow" placeholder="Neue Bemerkung"><button class="btn" id="ns">＋</button></div>
     </div>`;
     $('[data-x]', sh).onclick = () => { sh.remove(); render(); };
@@ -144,93 +183,78 @@ function openStudent(sid) {
     $$('[data-n]', sh).forEach(b => b.onclick = () => { num = +b.dataset.n; draw(); });
     $$('[data-m]', sh).forEach(b => b.onclick = () => { mod = b.dataset.m; draw(); });
     $('#gs', sh).onclick = () => {
-      db.grades.push({ id: uid(), studentId: sid, classId: c.id, cat, value: P.gradeValue(num, mod, db.settings.tendency), label: num + mod, kind: $('#gk', sh).value.trim(), date: $('#gd', sh).value || todayISO(), src: 'manual' });
-      db.settings.lastCat = cat; save(); toast(`${num}${mod} für ${s.first} gespeichert`); num = null; mod = ''; draw();
+      db.grades.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat, value: P.gradeValue(num, mod, db.settings.tendency), label: num + mod, kind: $('#gk', sh).value.trim(), date: $('#gd', sh).value || todayISO(), src: 'manual' });
+      db.settings.lastCat = Object.assign({}, db.settings.lastCat, { [s.id]: cat });
+      save(); toast(`${num}${mod} für ${st.first} gespeichert`); num = null; mod = ''; draw();
     };
     $$('[data-del]', sh).forEach(b => b.onclick = () => { if (confirm('Note löschen?')) { db.grades = db.grades.filter(g => g.id !== b.dataset.del); save(); draw(); } });
     $$('[data-deln]', sh).forEach(b => b.onclick = () => { db.notes = db.notes.filter(n => n.id !== b.dataset.deln); save(); draw(); });
-    $('#ns', sh).onclick = () => { const t = $('#nt', sh).value.trim(); if (!t) return; db.notes.push({ id: uid(), studentId: sid, classId: c.id, date: todayISO(), text: t }); save(); draw(); };
+    $('#ns', sh).onclick = () => { const t = $('#nt', sh).value.trim(); if (!t) return; db.notes.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, date: todayISO(), text: t }); save(); draw(); };
   };
   sh.addEventListener('click', e => { if (e.target === sh) { sh.remove(); render(); } });
   document.body.appendChild(sh); draw();
 }
 
-// ---------- Anwesenheit ----------
-let attDate = todayISO();
-function attOf(sid, cid, date) { return db.attendance.find(x => x.studentId === sid && x.classId === cid && x.date === date); }
-function setAtt(sid, cid, date, patch) {
-  let a = attOf(sid, cid, date);
-  if (!a) { a = { id: uid(), studentId: sid, classId: cid, date, status: 'present', excused: false, minutes: null, edupage: false }; db.attendance.push(a); }
-  Object.assign(a, patch);
-  if (a.status === 'present') db.attendance = db.attendance.filter(x => x !== a); // "anwesend" ist der Normalfall – nicht speichern
-  save();
-}
-function renderAttendance() {
-  const c = cls(); const list = studentsOf(c.id);
-  const missing = db.attendance.filter(x => x.classId === c.id && x.status !== 'present' && !x.edupage);
-  $('#view').innerHTML = `
-    <div class="card"><div class="row"><h2 class="grow" style="margin:0">Anwesenheit ${esc(c.name)}</h2>
-      <button class="btn small" id="dp">◀</button><input type="date" id="ad" value="${attDate}"><button class="btn small" id="dn">▶</button></div>
-      <p class="muted" style="margin:8px 0 0">Standard ist „anwesend“. ✗ = fehlt, ⏱ = verspätet. „E“ = entschuldigt.</p></div>
-    <div class="card" style="padding:4px 12px"><ul class="list">${list.map(s => {
-      const a = attOf(s.id, c.id, attDate); const st = a ? a.status : 'present';
-      return `<li><div class="grow"><div class="name">${esc(s.last)}, ${esc(s.first)}</div>${a && a.minutes ? `<span class="muted">${a.minutes} min</span>` : ''}</div>
-        <div class="att" data-id="${s.id}"><button class="p ${st === 'present' ? 'on' : ''}" data-st="present" title="anwesend">✓</button><button class="a ${st === 'absent' ? 'on' : ''}" data-st="absent" title="fehlt">✗</button><button class="l ${st === 'late' ? 'on' : ''}" data-st="late" title="verspätet">⏱</button>
-        <button data-ex ${st === 'present' ? 'disabled style="opacity:.3"' : ''} class="${a && a.excused ? 'on p' : ''}" title="entschuldigt">E</button></div></li>`;
-    }).join('')}</ul></div>
-    <div class="card"><h2>EduPage-Abgleich</h2>
-      ${missing.length ? `<p class="muted">Diese Fehlzeiten sind noch nicht als „in EduPage“ markiert:</p><ul class="list">${missing.sort((x, y) => y.date.localeCompare(x.date)).map(x => `<li><span class="grow">${fmtDate(x.date)} · ${esc(fullName(stuById(x.studentId)))} · ${x.status === 'absent' ? 'fehlt' : 'verspätet'}${x.excused ? ' (ent.)' : ''}</span><button class="btn small" data-ep="${x.id}">in EduPage ✓</button></li>`).join('')}</ul>` : '<p class="muted">Alles abgeglichen.</p>'}
-      ${db.settings.edupage ? `<a class="btn" href="https://${esc(db.settings.edupage)}.edupage.org" target="_blank" rel="noopener">EduPage öffnen ↗</a>` : '<p class="muted">Tipp: Unter „Mehr“ deine EduPage-Schuladresse hinterlegen.</p>'}
-    </div>`;
-  $('#ad').onchange = e => { attDate = e.target.value || todayISO(); render(); };
-  $('#dp').onclick = () => { attDate = shift(attDate, -1); render(); };
-  $('#dn').onclick = () => { attDate = shift(attDate, 1); render(); };
-  $$('.att').forEach(box => {
-    const sid = box.dataset.id;
-    $$('[data-st]', box).forEach(b => b.onclick = () => {
-      const patch = { status: b.dataset.st };
-      if (b.dataset.st === 'late') { const m = prompt('Wie viele Minuten zu spät? (leer lassen = unbekannt)'); patch.minutes = m ? parseInt(m, 10) || null : null; }
-      setAtt(sid, c.id, attDate, patch); render();
-    });
-    $('[data-ex]', box).onclick = () => { const a = attOf(sid, c.id, attDate); if (a) { setAtt(sid, c.id, attDate, { excused: !a.excused }); render(); } };
-  });
-  $$('[data-ep]').forEach(b => b.onclick = () => { const a = db.attendance.find(x => x.id === b.dataset.ep); if (a) { a.edupage = true; save(); render(); } });
-}
-function shift(iso, d) { const x = new Date(iso + 'T12:00:00'); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); }
-
-// ---------- Klasse / Schüler ----------
+// ---------- Klasse: Schüler, Fächer, Gewichtung ----------
 function renderStudents() {
-  const c = cls(); const list = studentsOf(c.id);
+  const c = cls(), s = subj(); const list = studentsOf(c.id);
   $('#view').innerHTML = `
-    <div class="card"><h2>Schüler in ${esc(c.name)} (${list.length})</h2>
-      <ul class="list">${list.map(s => `<li><span class="grow"><span class="name">${esc(s.last)}, ${esc(s.first)}</span>${s.nick ? ` <span class="muted">„${esc(s.nick)}“</span>` : ''}</span>
-        <button class="btn small" data-ed="${s.id}">✎</button><button class="btn small danger" data-rm="${s.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
+    <div class="card"><h2>Fächer in der ${esc(c.name)}</h2>
+      <ul class="list">${c.subjects.map(x => `<li><span class="grow"><span class="name">${esc(x.name)}</span>${x.aliases && x.aliases.length ? ` <span class="muted">(${esc(x.aliases.join(', '))})</span>` : ''}
+        <span class="muted">· ${db.grades.filter(g => g.subjectId === x.id).length} Noten</span></span>
+        ${x.id === s?.id ? '<span class="tag ok">gewählt</span>' : `<button class="btn small" data-pick="${x.id}">wählen</button>`}
+        <button class="btn small" data-sed="${x.id}">✎</button><button class="btn small danger" data-srm="${x.id}">✕</button></li>`).join('') || '<li class="muted">Noch kein Fach.</li>'}</ul>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sadd">＋ Fach hinzufügen</button></div>
+    </div>
+    <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
+      <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse.</p>
+      <ul class="list">${list.map(st => `<li><span class="grow"><span class="name">${esc(st.last)}, ${esc(st.first)}</span>${st.nick ? ` <span class="muted">„${esc(st.nick)}“</span>` : ''}</span>
+        <button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
       <div class="row" style="margin-top:10px"><input type="text" id="sf" class="grow" placeholder="Vorname"><input type="text" id="sl" class="grow" placeholder="Nachname"><button class="btn primary" id="sa">＋</button></div>
     </div>
     <div class="card"><h2>Liste einfügen / importieren</h2>
-      <p class="muted">Eine Zeile pro Schüler: <code>Nachname, Vorname</code> oder <code>Nachname;Vorname</code> (z. B. aus einer Excel-/CSV-Liste, aus EduPage oder einem TeacherTool-Export kopiert).</p>
+      <p class="muted">Eine Zeile pro Schüler: <code>Nachname, Vorname</code> oder <code>Nachname;Vorname</code> (z. B. aus EduPage, Excel oder einem TeacherTool-Export kopiert).</p>
       <textarea id="bulk" placeholder="Müller, Max&#10;Schmidt, Lisa"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bi">Importieren</button><label class="btn">CSV-Datei …<input type="file" id="bf" accept=".csv,.txt" hidden></label></div>
     </div>
-    <div class="card"><h2>Klasse & Gewichtung</h2>
-      <div class="row"><input type="text" id="cn" value="${esc(c.name)}" placeholder="Klasse"><input type="text" id="cs" value="${esc(c.subject || '')}" placeholder="Fach"></div>
-      <table class="grid" style="margin-top:10px"><tr><th>Kategorie</th><th>Gewicht %</th><th>Sprach-Stichwörter</th><th></th></tr>
-      ${c.cats.map((k, i) => `<tr><td><input type="text" data-cn="${i}" value="${esc(k.name)}" style="width:110px"></td><td><input type="number" data-cw="${i}" value="${k.weight}" style="width:70px"></td><td><input type="text" data-ck="${i}" value="${esc((k.keywords || []).join(', '))}" style="width:100%"></td><td>${c.cats.length > 1 ? `<button class="btn small danger" data-cr="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
-      <div class="row" style="margin-top:10px"><button class="btn" id="ca">＋ Kategorie</button><button class="btn primary" id="csave">Speichern</button><span class="grow"></span><button class="btn danger" id="cdel">Klasse löschen</button></div>
+    ${s ? `<div class="card"><h2>Gewichtung ${esc(label(c, s))}</h2>
+      <table class="grid"><tr><th>Kategorie</th><th>Gewicht %</th><th>Sprach-Stichwörter</th><th></th></tr>
+      ${s.cats.map((k, i) => `<tr><td><input type="text" data-cn="${i}" value="${esc(k.name)}" style="width:110px"></td><td><input type="number" data-cw="${i}" value="${k.weight}" style="width:70px"></td><td><input type="text" data-ck="${i}" value="${esc((k.keywords || []).join(', '))}" style="width:100%"></td><td>${s.cats.length > 1 ? `<button class="btn small danger" data-cr="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:10px"><button class="btn" id="ca">＋ Kategorie</button><button class="btn primary" id="csave">Speichern</button><button class="btn" id="ccopy">Auf ${esc(s.name)} in allen Klassen übertragen</button></div>
       <p class="muted">Die Stichwörter erkennt das Diktat, z. B. „Max Test 2“ → Kategorie mit Stichwort „test“.</p>
+    </div>` : ''}
+    <div class="card"><h2>Klasse</h2>
+      <div class="row"><input type="text" id="cn" value="${esc(c.name)}" class="grow" style="min-width:140px"><button class="btn" id="cren">Umbenennen</button><button class="btn danger" id="cdel">Klasse löschen</button></div>
     </div>`;
+
+  // Fächer
+  $('#sadd').onclick = () => addSubject(c);
+  $$('[data-pick]').forEach(b => b.onclick = () => { select(c.id, b.dataset.pick); render(); });
+  $$('[data-sed]').forEach(b => b.onclick = () => {
+    const x = subjById(c, b.dataset.sed);
+    const n = prompt('Name des Fachs', x.name); if (n == null) return;
+    const al = prompt('Andere Namen/Kürzel fürs Diktat (optional, mit Komma), z. B. „Mathematik, M“', (x.aliases || []).join(', ')); if (al == null) return;
+    x.name = n.trim() || x.name; x.aliases = al.split(',').map(v => v.trim()).filter(Boolean); save(); render();
+  });
+  $$('[data-srm]').forEach(b => b.onclick = () => {
+    const x = subjById(c, b.dataset.srm); const n = db.grades.filter(g => g.subjectId === x.id).length;
+    if (!confirm(`${x.name} aus der ${c.name} entfernen?${n ? `\n${n} Noten werden mitgelöscht!` : ''}`)) return;
+    c.subjects = c.subjects.filter(y => y.id !== x.id); db.grades = db.grades.filter(g => g.subjectId !== x.id);
+    if (db.settings.currentSubject === x.id) db.settings.currentSubject = c.subjects[0]?.id || null; save(); render();
+  });
+
+  // Schüler
   $('#sa').onclick = () => { const f = $('#sf').value.trim(), l = $('#sl').value.trim(); if (!f && !l) return; db.students.push({ id: uid(), classId: c.id, first: f, last: l }); save(); render(); $('#sf').focus(); };
   $('#sl').onkeydown = e => { if (e.key === 'Enter') $('#sa').click(); };
   $$('[data-rm]').forEach(b => b.onclick = () => {
-    const s = stuById(b.dataset.rm); if (!confirm(`${fullName(s)} mit allen Noten löschen?`)) return;
-    db.students = db.students.filter(x => x.id !== s.id); db.grades = db.grades.filter(g => g.studentId !== s.id);
-    db.attendance = db.attendance.filter(g => g.studentId !== s.id); db.notes = db.notes.filter(g => g.studentId !== s.id); save(); render();
+    const st = stuById(b.dataset.rm); if (!confirm(`${fullName(st)} mit allen Noten (alle Fächer) löschen?`)) return;
+    db.students = db.students.filter(x => x.id !== st.id); db.grades = db.grades.filter(g => g.studentId !== st.id); db.notes = db.notes.filter(g => g.studentId !== st.id); save(); render();
   });
   $$('[data-ed]').forEach(b => b.onclick = () => {
-    const s = stuById(b.dataset.ed);
-    const f = prompt('Vorname', s.first); if (f == null) return; const l = prompt('Nachname', s.last); if (l == null) return;
-    const n = prompt('Rufname / so spricht man ihn aus (optional, hilft der Spracherkennung)', s.nick || '');
-    Object.assign(s, { first: f.trim(), last: l.trim(), nick: (n || '').trim() }); save(); render();
+    const st = stuById(b.dataset.ed);
+    const f = prompt('Vorname', st.first); if (f == null) return; const l = prompt('Nachname', st.last); if (l == null) return;
+    const n = prompt('Rufname / so spricht man ihn aus (optional, hilft der Spracherkennung)', st.nick || '');
+    Object.assign(st, { first: f.trim(), last: l.trim(), nick: (n || '').trim() }); save(); render();
   });
   const importText = txt => {
     let n = 0;
@@ -239,26 +263,40 @@ function renderStudents() {
       if (parts.length === 1) { const w = parts[0].split(/\s+/); parts = w.length > 1 ? [w.slice(-1)[0], w.slice(0, -1).join(' ')] : [w[0], '']; }
       const [last, first] = parts;
       if (/^(nachname|name|schüler)$/i.test(last)) return; // Kopfzeile
-      if (db.students.some(s => s.classId === c.id && s.last === last && s.first === first)) return;
+      if (db.students.some(x => x.classId === c.id && x.last === last && x.first === first)) return;
       db.students.push({ id: uid(), classId: c.id, first: first || '', last: last || '' }); n++;
     });
     save(); toast(n + ' Schüler importiert'); render();
   };
   $('#bi').onclick = () => importText($('#bulk').value);
   $('#bf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f, 'utf-8'); };
-  $('#ca').onclick = () => { c.cats.push({ id: uid(), name: 'Neu', weight: 0, keywords: [] }); save(); render(); };
-  $$('[data-cr]').forEach(b => b.onclick = () => { const k = c.cats[+b.dataset.cr]; if (db.grades.some(g => g.classId === c.id && g.cat === k.id) && !confirm('Es gibt Noten in dieser Kategorie. Trotzdem löschen?')) return; c.cats.splice(+b.dataset.cr, 1); save(); render(); });
-  $('#csave').onclick = () => {
-    c.name = $('#cn').value.trim() || c.name; c.subject = $('#cs').value.trim();
-    c.cats.forEach((k, i) => { k.name = $(`[data-cn="${i}"]`).value.trim() || k.name; k.weight = +$(`[data-cw="${i}"]`).value || 0; k.keywords = $(`[data-ck="${i}"]`).value.split(',').map(x => P.fold(x)).filter(Boolean); });
-    save(); toast('Gespeichert'); render();
-  };
+
+  // Gewichtung
+  if (s) {
+    const readCats = () => s.cats.forEach((k, i) => { k.name = $(`[data-cn="${i}"]`).value.trim() || k.name; k.weight = +$(`[data-cw="${i}"]`).value || 0; k.keywords = $(`[data-ck="${i}"]`).value.split(',').map(x => P.fold(x)).filter(Boolean); });
+    $('#ca').onclick = () => { readCats(); s.cats.push({ id: uid(), name: 'Neu', weight: 0, keywords: [] }); save(); render(); };
+    $$('[data-cr]').forEach(b => b.onclick = () => { const k = s.cats[+b.dataset.cr]; if (db.grades.some(g => g.subjectId === s.id && g.cat === k.id) && !confirm('Es gibt Noten in dieser Kategorie. Trotzdem löschen?')) return; s.cats.splice(+b.dataset.cr, 1); save(); render(); });
+    $('#csave').onclick = () => { readCats(); save(); toast('Gewichtung gespeichert'); render(); };
+    $('#ccopy').onclick = () => {
+      readCats();
+      const twins = db.classes.flatMap(x => x.subjects).filter(y => y !== s && P.fold(y.name) === P.fold(s.name));
+      if (!twins.length) { save(); toast(`Kein anderes Fach „${s.name}“ gefunden.`); return; }
+      if (!confirm(`Gewichtung auf ${twins.length} weitere ${s.name}-Kurse übertragen? (Bestehende Noten bleiben, Kategorien werden über die Namen zugeordnet.)`)) return;
+      twins.forEach(t => {
+        t.cats = s.cats.map(k => { const old = t.cats.find(o => P.fold(o.name) === P.fold(k.name)); return Object.assign({}, k, { id: old ? old.id : k.id, keywords: k.keywords.slice() }); });
+      });
+      save(); toast('Übertragen');
+    };
+  }
+
+  // Klasse
+  $('#cren').onclick = () => { const n = $('#cn').value.trim(); if (n) { c.name = n; save(); render(); toast('Umbenannt'); } };
   $('#cdel').onclick = () => {
-    if (!confirm(`Klasse ${c.name} mit allen Schülern und Noten löschen?`)) return;
-    const ids = new Set(db.students.filter(s => s.classId === c.id).map(s => s.id));
-    db.classes = db.classes.filter(x => x.id !== c.id); db.students = db.students.filter(s => s.classId !== c.id);
-    db.grades = db.grades.filter(g => !ids.has(g.studentId)); db.attendance = db.attendance.filter(g => !ids.has(g.studentId)); db.notes = db.notes.filter(g => !ids.has(g.studentId));
-    db.settings.currentClass = db.classes[0]?.id || null; save(); view = 'grades'; render();
+    if (!confirm(`Klasse ${c.name} mit allen Fächern, Schülern und Noten löschen?`)) return;
+    const ids = new Set(db.students.filter(x => x.classId === c.id).map(x => x.id));
+    db.classes = db.classes.filter(x => x.id !== c.id); db.students = db.students.filter(x => x.classId !== c.id);
+    db.grades = db.grades.filter(g => !ids.has(g.studentId)); db.notes = db.notes.filter(g => !ids.has(g.studentId));
+    const n = db.classes[0]; select(n?.id || null, n?.subjects[0]?.id || null); view = 'grades'; render();
   };
 }
 
@@ -284,7 +322,7 @@ function listenOnce({ onInterim, continuous = true } = {}) {
     rec.onresult = e => {
       let fin = '', intr = '';
       for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + ' '; else intr += t; }
-      text = fin; onInterim && onInterim(fin + intr);
+      text = fin || intr; onInterim && onInterim(fin + intr);
     };
     rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') reject(new Error(e.error)); };
     rec.onend = () => { rec = null; resolve(text.trim()); };
@@ -294,44 +332,48 @@ function listenOnce({ onInterim, continuous = true } = {}) {
 function stopListening() { if (rec) try { rec.stop(); } catch (e) {} }
 
 function ctx() {
-  return { classes: db.classes, students: db.students, currentClassId: db.settings.currentClass, defaultCat: db.settings.lastCat, tendency: db.settings.tendency, today: todayISO() };
+  return { classes: db.classes, students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
+    defaultCats: db.settings.lastCat || {}, tendency: db.settings.tendency, today: todayISO() };
+}
+function parseText(t) {
+  const r = P.parse(t, ctx());
+  // Fehlzeiten laufen über EduPage
+  const att = r.actions.filter(a => a.type === 'att' || a.type === 'excuse');
+  if (att.length) r.warnings.push('Fehlzeiten bitte in EduPage eintragen (' + att.map(a => stuById(a.studentId)?.first || '?').join(', ') + ').');
+  r.actions = r.actions.filter(a => a.type !== 'att' && a.type !== 'excuse');
+  return r;
 }
 function describe(a) {
-  const s = stuById(a.studentId); const c = db.classes.find(x => x.id === pending.classId);
-  const who = s ? fullName(s) : (a.candidates.length > 1 ? 'Wer? ' + a.candidates.map(id => stuById(id).first + ' ' + stuById(id).last).join(' oder ') : '?');
+  const st = stuById(a.studentId); const s = subjById(clsById(pending.classId), pending.subjectId);
+  const who = st ? fullName(st) : (a.candidates.length > 1 ? 'Wer? ' + a.candidates.map(id => fullName(stuById(id))).join(' oder ') : '?');
   let what = '';
-  if (a.type === 'grade') what = `${catName(c, a.cat)}: ${a.label}`;
-  if (a.type === 'att') what = (a.status === 'absent' ? 'fehlt' : a.status === 'late' ? 'verspätet' + (a.minutes ? ' ' + a.minutes + ' Minuten' : '') : 'anwesend') + (a.status !== 'present' ? (a.excused ? ', entschuldigt' : ', unentschuldigt') : '');
-  if (a.type === 'excuse') what = 'Fehlzeit entschuldigen';
+  if (a.type === 'grade') what = `${catName(s, a.cat)}: ${a.label}`;
   if (a.type === 'note') what = 'Bemerkung: ' + a.text;
   return { who, what };
 }
 function spokenSummary() {
-  const n = pending.actions.length;
-  if (!n) return 'Ich habe nichts erkannt.';
-  const parts = pending.actions.map(a => { const d = describe(a); return `${d.who}, ${d.what.replace(/(\d)\+/g, '$1 plus').replace(/(\d)-(?!\d)/g, '$1 minus').replace(/(\d)-(\d)/g, '$1 bis $2')}`; });
-  return parts.join('. ') + '.';
+  if (!pending.actions.length) return 'Ich habe nichts erkannt.';
+  const c = clsById(pending.classId), s = subjById(c, pending.subjectId);
+  return `${c.name}, ${s.name}. ` + pending.actions.map(a => { const d = describe(a); return `${d.who}, ${d.what.replace(/(\d)\+/g, '$1 plus').replace(/(\d)-(?!\d)/g, '$1 minus').replace(/(\d)-(\d)/g, '$1 bis $2')}`; }).join('. ') + '.';
 }
 function commit() {
   let n = 0;
   for (const a of pending.actions) {
     if (!a.studentId) continue;
-    const cid = pending.classId;
-    if (a.type === 'grade') db.grades.push({ id: uid(), studentId: a.studentId, classId: cid, cat: a.cat, value: a.value, label: a.label, kind: '', date: a.date, src: 'voice' });
-    if (a.type === 'att') setAtt(a.studentId, cid, a.date, { status: a.status, excused: a.excused, minutes: a.minutes });
-    if (a.type === 'excuse') { const x = db.attendance.filter(y => y.studentId === a.studentId && y.classId === cid && y.status !== 'present').sort((p, q) => q.date.localeCompare(p.date))[0]; if (x) x.excused = true; }
-    if (a.type === 'note') db.notes.push({ id: uid(), studentId: a.studentId, classId: cid, date: a.date, text: a.text });
+    if (a.type === 'grade') db.grades.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, cat: a.cat, value: a.value, label: a.label, kind: '', date: a.date, src: 'voice' });
+    if (a.type === 'note') db.notes.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, date: a.date, text: a.text });
     n++;
   }
-  if (pending.classId) db.settings.currentClass = pending.classId;
+  if (pending.classId) select(pending.classId, pending.subjectId);
   save(); pending = null; return n;
 }
 
 function renderVoice() {
-  const c = cls();
+  const c = cls(), s = subj();
+  const otherClass = db.classes.find(x => x.id !== c.id);
   $('#view').innerHTML = `
     <div class="card"><div class="micwrap">
-      <div class="status" id="vs">${SR ? 'Tippen und sprechen' : 'Spracherkennung wird von diesem Browser nicht unterstützt – nutze die Tastatur-Diktierfunktion unten.'}</div>
+      <div class="status" id="vs">${SR ? 'Tippen und sprechen' : 'Spracherkennung wird von diesem Browser nicht unterstützt – nutze das Mikrofon der Tastatur im Feld unten.'}</div>
       <button class="bigmic ${recording ? 'rec' : ''}" id="mic" ${SR ? '' : 'disabled'} aria-label="Aufnahme starten">🎙️</button>
       <div class="transcript" id="tr">${esc(finalText)}</div>
       <div class="row" style="width:100%"><input type="text" id="ti" class="grow" placeholder="…oder hier tippen / diktieren"><button class="btn" id="tp">Auswerten</button></div>
@@ -339,15 +381,13 @@ function renderVoice() {
     </div></div>
     <div id="pv"></div>
     <div class="card help"><h2>So sprichst du</h2>
-      <p>Aktuelle Klasse: <b>${esc(c.name)}</b> – du kannst sie am Satzanfang wechseln („<code>7b …</code>“).</p>
+      <p>Gerade gewählt: <b>${esc(label(c, s))}</b>. Klasse und Fach kannst du am Satzanfang nennen – dann wird automatisch umgeschaltet.</p>
       <ul>
-        <li><code>Mündlich: Max zwei plus, Lisa Schmidt eins minus</code></li>
+        <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc((otherClass || c).subjects[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
         <li><code>Sophie Test 3-</code> · <code>Emre Referat zwei bis drei</code></li>
-        <li><code>Ben fehlt entschuldigt</code> · <code>Gestern Kaya krank</code></li>
-        <li><code>Jonas zu spät 10 Minuten</code> · <code>Ben entschuldigt</code></li>
         <li><code>Mia Hausaufgaben vergessen</code> · <code>Tim Notiz hat toll präsentiert</code></li>
       </ul>
-      <p class="muted">Kategorie-Stichwörter änderst du unter „Klasse“. Ohne Stichwort wird die zuletzt genutzte Kategorie verwendet. Vor dem Speichern siehst/hörst du immer eine Zusammenfassung.</p>
+      <p class="muted">Nennst du nur die Klasse, nimmt die App das gleiche Fach wie zuletzt (falls es das dort gibt). Ohne Kategorie-Stichwort wird die zuletzt genutzte Kategorie des Fachs verwendet. Vor dem Speichern siehst/hörst du immer eine Zusammenfassung. Fehlzeiten trägst du wie gewohnt in EduPage ein.</p>
     </div>`;
   $('#mic').onclick = toggleRec;
   $('#tp').onclick = () => { finalText = $('#ti').value; handleText(finalText); };
@@ -364,24 +404,28 @@ async function toggleRec() {
   } catch (e) { recording = false; renderVoice(); toast(micError(e)); }
 }
 function micError(e) {
-  if (e.message === 'not-allowed') return 'Mikrofon-Zugriff verweigert. Bitte in den Browser-Einstellungen erlauben.';
+  if (e.message === 'not-allowed' || e.message === 'service-not-allowed') return 'Mikrofon/Spracherkennung nicht erlaubt. iPhone: Einstellungen → Safari → Mikrofon, und Siri & Diktieren aktivieren.';
   if (e.message === 'network') return 'Spracherkennung braucht eine Internetverbindung.';
   return 'Spracherkennung: ' + e.message;
 }
-function handleText(t) {
-  pending = P.parse(t, ctx());
-  if (view === 'voice') { renderVoice(); }
-}
+function handleText(t) { pending = parseText(t); if (view === 'voice') renderVoice(); }
 function renderPreview() {
   const box = $('#pv'); if (!box || !pending) return;
-  const c = db.classes.find(x => x.id === pending.classId);
-  box.innerHTML = `<div class="card"><h2>Vorschau${c ? ' · ' + esc(c.name) : ''}${pending.date !== todayISO() ? ' · ' + fmtDate(pending.date) : ''}</h2>
+  const c = clsById(pending.classId), s = c && subjById(c, pending.subjectId);
+  box.innerHTML = `<div class="card"><h2>Vorschau${c ? ' · ' + esc(label(c, s)) : ''}${pending.date !== todayISO() ? ' · ' + fmtDate(pending.date) : ''}</h2>
+    ${c && c.subjects.length > 1 ? `<div class="row" style="margin-bottom:8px"><span class="muted">Fach:</span><select id="psub">${c.subjects.map(x => `<option value="${x.id}" ${x.id === pending.subjectId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
     ${pending.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join('')}
     ${pending.actions.map((a, i) => { const d = describe(a); return `<div class="action ${a.studentId ? '' : 'need'}"><div class="what">
-      ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : studentsOf(pending.classId).map(s => s.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
+      ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : studentsOf(pending.classId).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
       <div>${esc(d.what)}</div></div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
     ${pending.actions.length ? `<div class="row"><button class="btn primary grow" id="ok">Alle speichern</button><button class="btn" id="no">Verwerfen</button></div>` : ''}</div>`;
-  $$('[data-pick]', box).forEach(s => s.onchange = () => { pending.actions[+s.dataset.pick].studentId = s.value || null; renderPreview(); });
+  const ps = $('#psub', box); if (ps) ps.onchange = () => {
+    const ns = subjById(c, ps.value), os = subjById(c, pending.subjectId);
+    // Kategorien über den Namen zuordnen
+    pending.actions.forEach(a => { if (a.type === 'grade') { const nm = catName(os, a.cat); a.cat = (ns.cats.find(k => k.name === nm) || ns.cats[0]).id; } });
+    pending.subjectId = ns.id; renderPreview();
+  };
+  $$('[data-pick]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pick].studentId = x.value || null; renderPreview(); });
   $$('[data-drop]', box).forEach(b => b.onclick = () => { pending.actions.splice(+b.dataset.drop, 1); renderPreview(); });
   const ok = $('#ok', box); if (ok) ok.onclick = () => {
     if (pending.actions.some(a => !a.studentId) && !confirm('Einträge ohne Schüler werden übersprungen. Fortfahren?')) return;
@@ -399,11 +443,11 @@ function startDrive() {
   try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   const d = document.createElement('div'); d.className = 'drive'; d.id = 'drv';
   d.innerHTML = `<div class="status" id="ds">Tippe auf den Knopf und sprich</div>
-    <button class="bigmic" id="dm">🎙️</button><div class="say" id="dt">Klasse: ${esc(cls()?.name || '')}</div>
+    <button class="bigmic" id="dm">🎙️</button><div class="say" id="dt">Gewählt: ${esc(label(cls(), subj()))}<br><small>Andere Klasse/Fach einfach am Anfang sagen</small></div>
     <button class="btn" id="dx" style="background:#222;color:#fff;border-color:#444">Auto-Modus beenden</button>`;
   document.body.appendChild(d);
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { d._lock = l; }).catch(() => {}); } catch (e) {}
-  $('#dx').onclick = () => { driving = false; stopListening(); speechSynthesis && speechSynthesis.cancel(); if (d._lock) d._lock.release(); d.remove(); render(); };
+  $('#dx').onclick = () => { driving = false; stopListening(); window.speechSynthesis && speechSynthesis.cancel(); if (d._lock) d._lock.release(); d.remove(); render(); };
   $('#dm').onclick = () => { if (rec) { stopListening(); return; } driveCycle(); };
 }
 async function driveCycle() {
@@ -414,7 +458,7 @@ async function driveCycle() {
     const t = await listenOnce({ onInterim: x => { if (driving) tx.textContent = x; } });
     if (!driving) return;
     if (!t) { set('Nichts gehört. Nochmal tippen.', '', false); return; }
-    pending = P.parse(t, ctx());
+    pending = parseText(t);
     const valid = pending.actions.filter(a => a.studentId);
     const unclear = pending.actions.length - valid.length;
     if (!valid.length) { set('Nicht verstanden', t, false); await speak((pending.warnings[0] || 'Ich habe keinen Eintrag erkannt.') + ' Bitte nochmal.'); return; }
@@ -447,72 +491,82 @@ function showDriveConfirm() {
 
 // ---------- Mehr / Einstellungen ----------
 function renderMore() {
-  const s = db.settings;
+  const s = db.settings, c = cls();
   $('#view').innerHTML = `
     <div class="card"><h2>Einstellungen</h2>
       <div class="row"><span class="grow">Tendenz (+/−) zählt</span><select id="ten">${[0.25, 0.3, 0.33].map(v => `<option value="${v}" ${s.tendency == v ? 'selected' : ''}>± ${String(v).replace('.', ',')} (2+ = ${String(2 - v).replace('.', ',')})</option>`).join('')}</select></div>
       <label class="row" style="margin-top:10px"><input type="checkbox" id="spk" ${s.speak ? 'checked' : ''}> <span class="grow">Zusammenfassung vorlesen</span></label>
       <label class="row" style="margin-top:6px"><input type="checkbox" id="hf" ${s.handsfree ? 'checked' : ''}> <span class="grow">Auto-Modus: per „Ja“/„Nein“ bestätigen (sonst per Tippen)</span></label>
-      <div class="row" style="margin-top:10px"><span class="grow">EduPage-Adresse</span><input type="text" id="ep" value="${esc(s.edupage)}" placeholder="meineschule" style="width:140px"><span class="muted">.edupage.org</span></div>
+    </div>
+    <div class="card"><h2>Übersicht</h2>
+      <p class="muted">${db.classes.length} Klassen · ${db.classes.reduce((a, x) => a + x.subjects.length, 0)} Kurse · ${db.students.length} Schüler · ${db.grades.length} Noten</p>
+      ${c ? `<div class="row"><button class="btn" id="csv">Notenliste ${esc(label(c, subj()))} (CSV)</button><button class="btn" id="csvall">Alle Fächer der ${esc(c.name)} (CSV)</button></div>` : ''}
     </div>
     <div class="card"><h2>Datensicherung</h2>
-      <p class="muted">Die Daten liegen nur in diesem Browser auf diesem Gerät. Bitte regelmäßig ein Backup exportieren (z. B. auf den Schul-Cloud-Speicher). Browserdaten löschen = Noten weg!</p>
-      <div class="row"><button class="btn" id="bx">Backup exportieren</button><label class="btn">Backup einspielen …<input type="file" id="bm" accept=".json" hidden></label><button class="btn" id="csv">Notenliste als CSV</button></div>
-    </div>
-    <div class="card"><h2>EduPage & TeacherTool</h2>
-      <p class="muted">Schülerlisten lassen sich unter „Klasse“ per Copy & Paste aus EduPage oder einer TeacherTool-/Excel-Liste übernehmen. Ein automatischer Abgleich der Fehlzeiten mit EduPage braucht einen kleinen Zusatzdienst (EduPage hat keine offene Schnittstelle für Browser-Apps) – siehe README.</p>
+      <p class="muted">Die Daten liegen nur in diesem Browser auf diesem Gerät. Bitte regelmäßig ein Backup exportieren (z. B. in die Dateien-App/iCloud). Safari-Verlauf & Websitedaten löschen = Noten weg!</p>
+      <div class="row"><button class="btn" id="bx">Backup exportieren</button><label class="btn">Backup einspielen …<input type="file" id="bm" accept=".json,application/json" hidden></label></div>
     </div>
     <div class="card"><h2>Sonstiges</h2>
       <div class="row"><button class="btn" id="demo">Beispieldaten laden</button><button class="btn danger" id="wipe">Alle Daten löschen</button></div>
-      <p class="muted" style="margin-top:10px">Tipp: Über das Browser-Menü „Zum Startbildschirm hinzufügen“ wird das Notenbuch zur App und funktioniert offline (die Spracherkennung selbst braucht je nach Gerät Internet).</p>
+      <p class="muted" style="margin-top:10px">iPhone: In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen, dann startet das Notenbuch wie eine App.</p>
     </div>`;
   $('#ten').onchange = e => { s.tendency = +e.target.value; save(); };
   $('#spk').onchange = e => { s.speak = e.target.checked; save(); };
   $('#hf').onchange = e => { s.handsfree = e.target.checked; save(); };
-  $('#ep').onchange = e => { s.edupage = e.target.value.trim().replace(/^https?:\/\//, '').replace(/\.edupage\.org.*$/, ''); save(); };
   $('#bx').onclick = () => download(`notenbuch-backup-${todayISO()}.json`, JSON.stringify(db, null, 1), 'application/json');
   $('#bm').onchange = e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.classes || !d.students) throw new Error('Kein Notenbuch-Backup'); if (!confirm('Aktuelle Daten durch das Backup ersetzen?')) return; db = Object.assign(blank(), d); save(); toast('Backup eingespielt'); render(); } catch (err) { toast('Fehler: ' + err.message); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.classes || !d.students) throw new Error('Kein Notenbuch-Backup'); if (!confirm('Aktuelle Daten durch das Backup ersetzen?')) return; db = migrate(d); save(); toast('Backup eingespielt'); render(); } catch (err) { toast('Fehler: ' + err.message); } };
     r.readAsText(f);
   };
-  $('#csv').onclick = exportCSV;
+  if (c) { $('#csv').onclick = () => exportCSV(c, subj()); $('#csvall').onclick = () => exportClassCSV(c); }
   $('#demo').onclick = loadDemo;
   $('#wipe').onclick = () => { if (confirm('Wirklich ALLE Klassen, Schüler und Noten löschen?') && confirm('Sicher? Das kann nicht rückgängig gemacht werden.')) { db = blank(); save(); render(); } };
 }
 function download(name, content, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function exportCSV() {
-  const c = cls(); if (!c) return;
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const head = ['Nachname', 'Vorname', ...c.cats.map(k => 'Noten ' + k.name), ...c.cats.map(k => 'Ø ' + k.name), 'Ø gesamt', 'Fehltage', 'davon unentschuldigt', 'Verspätungen'];
-  const rows = studentsOf(c.id).map(s => {
-    const a = averages(s.id, c), ab = absences(s.id, c.id);
-    return [s.last, s.first, ...c.cats.map(k => db.grades.filter(g => g.studentId === s.id && g.classId === c.id && g.cat === k.id).sort((x, y) => x.date.localeCompare(y.date)).map(g => g.label).join(' ')),
-      ...c.cats.map(k => fmtNum(a.per[k.id])), fmtNum(a.total), ab.absent, ab.unexcused, ab.late];
+const csvJoin = rows => '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+function exportCSV(c, s) {
+  if (!s) return;
+  const head = ['Nachname', 'Vorname', ...s.cats.map(k => 'Noten ' + k.name), ...s.cats.map(k => 'Ø ' + k.name), 'Ø gesamt'];
+  const rows = studentsOf(c.id).map(st => {
+    const a = averages(st.id, s);
+    return [st.last, st.first, ...s.cats.map(k => db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && g.cat === k.id).sort((x, y) => x.date.localeCompare(y.date)).map(g => g.label).join(' ')),
+      ...s.cats.map(k => fmtNum(a.per[k.id])), fmtNum(a.total)];
   });
-  download(`noten-${c.name}-${todayISO()}.csv`, '﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n'), 'text/csv');
+  download(`noten-${c.name}-${s.name}-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
+}
+function exportClassCSV(c) {
+  const head = ['Nachname', 'Vorname', ...c.subjects.map(s => 'Ø ' + s.name)];
+  const rows = studentsOf(c.id).map(st => [st.last, st.first, ...c.subjects.map(s => fmtNum(averages(st.id, s).total))]);
+  download(`noten-${c.name}-alle-faecher-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
 }
 function loadDemo() {
-  if (db.classes.length && !confirm('Beispielklasse zusätzlich anlegen?')) return;
-  const c = { id: uid(), name: '7b', subject: 'Mathe', cats: DEFAULT_CATS() };
-  db.classes.push(c); db.settings.currentClass = c.id;
-  const names = [['Max', 'Müller'], ['Lisa', 'Schmidt'], ['Ben', 'Yılmaz'], ['Sophie', 'Wagner'], ['Emre', 'Kaya'], ['Mia', 'Becker'], ['Jonas', 'Hoffmann'], ['Lea', 'Schneider'], ['Noah', 'Fischer'], ['Emma', 'Weber']];
+  if (db.classes.length && !confirm('Beispielklassen zusätzlich anlegen?')) return;
   const t = todayISO();
-  names.forEach(([f, l], i) => {
-    const s = { id: uid(), classId: c.id, first: f, last: l }; db.students.push(s);
-    const base = 1.5 + (i % 5) * 0.7;
-    [['schriftlich', -20], ['muendlich', -14], ['muendlich', -6], ['schriftlich', -3]].forEach(([cat, d], j) => {
-      const n = Math.min(6, Math.max(1, Math.round(base + ((i + j) % 3 - 1) * 0.6))); const mod = ['', '+', '-'][(i + j) % 3];
-      db.grades.push({ id: uid(), studentId: s.id, classId: c.id, cat, value: P.gradeValue(n, mod, db.settings.tendency), label: n + mod, kind: '', date: shift(t, d), src: 'manual' });
+  const mk = (name, subjects, names) => {
+    const c = { id: uid(), name, subjects: subjects.map(newSubject) }; db.classes.push(c);
+    names.forEach(([f, l], i) => {
+      const st = { id: uid(), classId: c.id, first: f, last: l }; db.students.push(st);
+      c.subjects.forEach((s, si) => {
+        const base = 1.5 + ((i + si * 2) % 5) * 0.7;
+        [['schriftlich', -20], ['muendlich', -14], ['muendlich', -6], ['schriftlich', -3]].forEach(([cat, d], j) => {
+          const n = Math.min(6, Math.max(1, Math.round(base + ((i + j) % 3 - 1) * 0.6))); const mod = ['', '+', '-'][(i + j) % 3];
+          db.grades.push({ id: uid(), studentId: st.id, classId: c.id, subjectId: s.id, cat, value: P.gradeValue(n, mod, db.settings.tendency), label: n + mod, kind: '', date: shift(t, d - si), src: 'manual' });
+        });
+      });
     });
-  });
-  save(); view = 'grades'; render();
+    return c;
+  };
+  const c = mk('7b', ['Mathe', 'Physik'], [['Max', 'Müller'], ['Lisa', 'Schmidt'], ['Ben', 'Yılmaz'], ['Sophie', 'Wagner'], ['Emre', 'Kaya'], ['Mia', 'Becker'], ['Jonas', 'Hoffmann'], ['Lea', 'Schneider'], ['Noah', 'Fischer'], ['Emma', 'Weber']]);
+  mk('9a', ['Mathe', 'Deutsch', 'Englisch'], [['Leon', 'Schulz'], ['Hannah', 'Koch'], ['Paul', 'Richter'], ['Lina', 'Klein'], ['Finn', 'Wolf'], ['Ella', 'Neumann'], ['Elias', 'Schwarz'], ['Clara', 'Zimmermann']]);
+  select(c.id, c.subjects[0].id); view = 'grades'; render();
 }
 
 // ---------- Start ----------
-if (!db.settings.currentClass && db.classes[0]) db.settings.currentClass = db.classes[0].id;
+if (!cls() && db.classes[0]) select(db.classes[0].id, db.classes[0].subjects[0]?.id || null);
+save(); // speichert ggf. umgewandelte Daten aus älteren Versionen
 render();
 if (window.speechSynthesis) speechSynthesis.getVoices();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

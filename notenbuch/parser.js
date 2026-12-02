@@ -125,9 +125,10 @@
   // ---------- Hauptfunktion ----------
   /**
    * @param {string} text  Diktat
-   * @param {object} ctx   { classes, students, currentClassId, defaultCat, tendency, today }
-   *   classes: [{id,name,cats:[{id,name,keywords:[]}]}], students: [{id,classId,first,last}]
-   * @returns {{classId, date, actions:[...], warnings:[...]}}
+   * @param {object} ctx   { classes, students, currentClassId, currentSubjectId, defaultCats, tendency, today }
+   *   classes: [{id,name,subjects:[{id,name,aliases:[],cats:[{id,name,keywords:[]}]}]}]
+   *   students: [{id,classId,first,last,nick?}], defaultCats: {subjectId: catId}
+   * @returns {{classId, subjectId, date, actions:[...], warnings:[...]}}
    */
   function parse(text, ctx) {
     const tendency = ctx.tendency || 0.25;
@@ -151,8 +152,32 @@
     }
 
     const cls = (ctx.classes || []).find(c => c.id === classId);
-    if (!cls) return { classId: null, date: ctx.today, actions: [], warnings: ['Keine Klasse ausgewählt.'] };
-    const cats = cls.cats || [];
+    if (!cls) return { classId: null, subjectId: null, date: ctx.today, actions: [], warnings: ['Keine Klasse ausgewählt.'] };
+
+    // Fach erkennen ("Mathe", "Deutsch", Kürzel wie "SU")
+    const subjects = cls.subjects || [];
+    const subjMatch = (f, s) => {
+      const keys = [s.name].concat(s.aliases || []).map(fold).filter(Boolean);
+      return keys.some(k => k === f || (f.length >= 4 && k.length >= 4 && (k.startsWith(f) || f.startsWith(k))));
+    };
+    let subjectId = null;
+    for (let i = 0; i < tokens.length && !subjectId; i++) {
+      const hit = subjects.find(s => subjMatch(tokens[i].f, s));
+      if (hit) { subjectId = hit.id; tokens.splice(i, 1); }
+    }
+    if (!subjectId) {
+      const cur = subjects.find(s => s.id === ctx.currentSubjectId);
+      const prev = (ctx.classes || []).flatMap(c => c.subjects || []).find(s => s.id === ctx.currentSubjectId);
+      const same = prev && subjects.find(s => fold(s.name) === fold(prev.name));
+      const pick = cur || same || (subjects.length === 1 ? subjects[0] : null);
+      if (pick) subjectId = pick.id;
+      else if (subjects.length) { subjectId = subjects[0].id; warnings.push('Kein Fach genannt – trage in ' + subjects[0].name + ' ein.'); }
+    }
+    const subject = subjects.find(s => s.id === subjectId);
+    if (!subject) return { classId, subjectId: null, date: ctx.today, actions: [], warnings: ['Die Klasse hat noch kein Fach.'] };
+    const cats = subject.cats || [];
+    const wanted = (ctx.defaultCats || {})[subjectId];
+    const defCat = cats.some(c => c.id === wanted) ? wanted : (cats[0] && cats[0].id);
     const catOf = f => {
       for (const c of cats) {
         const keys = [c.name, c.id].concat(c.keywords || []).map(fold).filter(Boolean);
@@ -212,7 +237,7 @@
       if (head.some(t => /^[1-6]/.test(t.f) || ABSENT.has(t.f)))
         warnings.push('Kein Schülername erkannt in: „' + text.trim() + '“');
       else if (text.trim()) warnings.push('Nichts erkannt in: „' + text.trim() + '“');
-      return { classId, date, actions: [], warnings };
+      return { classId, subjectId, date, actions: [], warnings };
     }
 
     const actions = [];
@@ -260,7 +285,7 @@
         } else if (n === 'bis' && seg[k + 2] && /^[1-6]$/.test(seg[k + 2].f)) { txt = f + '-' + seg[k + 2].f; k += 2; }
         const g = parseGradeText(txt, tendency);
         if (g) {
-          actions.push(Object.assign({ type: 'grade', value: g.value, label: g.label, cat: cat || globalCat || ctx.defaultCat || (cats[0] && cats[0].id), spoken }, base));
+          actions.push(Object.assign({ type: 'grade', value: g.value, label: g.label, cat: cat || globalCat || defCat, spoken }, base));
           any = true;
         }
       }
@@ -275,7 +300,7 @@
       if (!any) warnings.push('Zu „' + spoken + '“ wurde keine Note/Fehlzeit erkannt.');
     });
 
-    return { classId, date, actions, warnings };
+    return { classId, subjectId, date, actions, warnings };
   }
 
   function shiftDate(iso, days) {
