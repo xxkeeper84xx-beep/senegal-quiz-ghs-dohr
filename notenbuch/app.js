@@ -60,7 +60,9 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 
 const clsById = id => db.classes.find(c => c.id === id) || null;
 const cls = () => clsById(db.settings.currentClass);
-const subj = () => { const c = cls(); return c ? (c.subjects.find(s => s.id === db.settings.currentSubject) || c.subjects[0] || null) : null; };
+// Fächer mit Noten (Fächer mit „nur Stundenplan“, z. B. Klassenlehrerstunde, tauchen nur im Plan auf)
+const graded = c => c ? c.subjects.filter(s => !s.plain) : [];
+const subj = () => { const c = cls(); const g = graded(c); return g.find(s => s.id === db.settings.currentSubject) || g[0] || null; };
 const subjById = (c, id) => c && c.subjects.find(s => s.id === id);
 const studentsOf = cid => db.students.filter(s => s.classId === cid).sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first, 'de'));
 const stuById = id => db.students.find(s => s.id === id);
@@ -90,7 +92,7 @@ function toast(msg, ms = 2600) {
 function renderClassSel() {
   const sel = $('#classSel'); const cur = cls(), cs = subj();
   sel.innerHTML = db.classes.slice().sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })).map(c =>
-    `<optgroup label="${esc(c.name)}${c.own ? ' – meine Klasse' : ''}">${c.subjects.map(s => `<option value="${c.id}|${s.id}" ${cur && cs && c.id === cur.id && s.id === cs.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('') ||
+    `<optgroup label="${esc(c.name)}${c.own ? ' – meine Klasse' : ''}">${graded(c).map(s => `<option value="${c.id}|${s.id}" ${cur && cs && c.id === cur.id && s.id === cs.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('') ||
       `<option value="${c.id}|" ${cur && c.id === cur.id ? 'selected' : ''}>${esc(c.name)} (kein Fach)</option>`}</optgroup>`).join('') +
     `<optgroup label="Neu">${cur ? `<option value="__subj">＋ Fach zur ${esc(cur.name)} …</option>` : ''}<option value="__new">＋ Neue Klasse …</option></optgroup>`;
   if (!db.classes.length) sel.value = '__new';
@@ -147,7 +149,7 @@ function renderGrades() {
   const withAvg = rows.filter(r => r.a.total != null);
   const cavg = withAvg.length ? withAvg.reduce((a, r) => a + r.a.total, 0) / withAvg.length : null;
   $('#view').innerHTML = `
-    ${c.subjects.length > 1 ? `<div class="tabs">${c.subjects.map(x => `<button data-sub="${x.id}" class="${x.id === s.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    ${graded(c).length > 1 ? `<div class="tabs">${graded(c).map(x => `<button data-sub="${x.id}" class="${x.id === s.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(label(c, s))}</h2>
       <span class="muted">${list.length} Schüler · Schnitt ${fmtNum(cavg)} · ${s.cats.map(k => esc(k.name) + ' ' + k.weight + ' %').join(' / ')}</span></div>
       <div class="tabs" style="margin:0"><button data-s="name" class="${gradeSort === 'name' ? 'on' : ''}">A–Z</button><button data-s="avg" class="${gradeSort === 'avg' ? 'on' : ''}">Ø</button></div></div></div>
@@ -172,7 +174,7 @@ function openStudent(sid) {
     const a = averages(sid, s);
     const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id).sort((x, y) => y.date.localeCompare(x.date));
     const notes = db.notes.filter(n => n.studentId === sid).sort((x, y) => y.date.localeCompare(x.date));
-    const others = c.subjects.filter(x => x.id !== s.id).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
+    const others = graded(c).filter(x => x.id !== s.id).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
     sh.innerHTML = `<div class="inner">
       <div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))} <span class="muted" style="font-weight:400">· ${esc(s.name)}</span></h2><button class="btn small" data-x>Schließen</button></div>
       <p class="muted">Ø ${esc(s.name)} <b>${fmtNum(a.total)}</b> · ${s.cats.map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}
@@ -211,10 +213,12 @@ function renderStudents() {
   $('#view').innerHTML = `
     <div class="card"><h2>Fächer in der ${esc(c.name)}</h2>
       <ul class="list">${c.subjects.map(x => `<li><span class="grow"><span class="name">${esc(x.name)}</span>${x.aliases && x.aliases.length ? ` <span class="muted">(${esc(x.aliases.join(', '))})</span>` : ''}
-        <span class="muted">· ${db.grades.filter(g => g.subjectId === x.id).length} Noten</span></span>
-        ${x.id === s?.id ? '<span class="tag ok">gewählt</span>' : `<button class="btn small" data-pick="${x.id}">wählen</button>`}
+        <span class="muted">· ${x.plain ? 'nur Stundenplan' : db.grades.filter(g => g.subjectId === x.id).length + ' Noten'}</span></span>
+        ${x.plain ? '' : x.id === s?.id ? '<span class="tag ok">gewählt</span>' : `<button class="btn small" data-pick="${x.id}">wählen</button>`}
+        <button class="btn small" data-plain="${x.id}" title="Mit Noten / nur im Stundenplan">${x.plain ? '📅' : '📊'}</button>
         <button class="btn small" data-sed="${x.id}">✎</button><button class="btn small danger" data-srm="${x.id}">✕</button></li>`).join('') || '<li class="muted">Noch kein Fach.</li>'}</ul>
       <div class="row" style="margin-top:10px"><button class="btn" id="sadd">＋ Fach hinzufügen</button></div>
+      <p class="muted">📊 = mit Noten · 📅 = nur im Stundenplan (z. B. Klassenlehrerstunde) – antippen zum Umschalten.</p>
     </div>
     <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
       <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse.</p>
@@ -235,12 +239,14 @@ function renderStudents() {
     </div>` : ''}
     <div class="card"><h2>Klasse</h2>
       <div class="row"><input type="text" id="cn" value="${esc(c.name)}" class="grow" style="min-width:140px"><button class="btn" id="cren">Umbenennen</button><button class="btn danger" id="cdel">Klasse löschen</button></div>
+      <div class="row" style="margin-top:10px"><span class="grow">Kürzel für die Wochenübersicht</span><input type="text" id="cshort" value="${esc(c.short || '')}" placeholder="${esc(c.name)}" style="width:110px"></div>
       <label class="row" style="margin-top:10px"><input type="checkbox" id="cown" ${c.own ? 'checked' : ''}> <span class="grow">★ Meine Klasse (Klassenleitung)</span></label>
     </div>`;
 
   // Fächer
   $('#sadd').onclick = () => addSubject(c);
   $$('[data-pick]').forEach(b => b.onclick = () => { select(c.id, b.dataset.pick); render(); });
+  $$('[data-plain]').forEach(b => b.onclick = () => { const x = subjById(c, b.dataset.plain); x.plain = !x.plain; if (x.plain && db.settings.currentSubject === x.id) db.settings.currentSubject = graded(c)[0]?.id || null; save(); render(); });
   $$('[data-sed]').forEach(b => b.onclick = () => {
     const x = subjById(c, b.dataset.sed);
     const n = prompt('Name des Fachs', x.name); if (n == null) return;
@@ -251,7 +257,8 @@ function renderStudents() {
     const x = subjById(c, b.dataset.srm); const n = db.grades.filter(g => g.subjectId === x.id).length;
     if (!confirm(`${x.name} aus der ${c.name} entfernen?${n ? `\n${n} Noten werden mitgelöscht!` : ''}`)) return;
     c.subjects = c.subjects.filter(y => y.id !== x.id); db.grades = db.grades.filter(g => g.subjectId !== x.id);
-    if (db.settings.currentSubject === x.id) db.settings.currentSubject = c.subjects[0]?.id || null; save(); render();
+    db.timetable = db.timetable.filter(e => e.subjectId !== x.id);
+    if (db.settings.currentSubject === x.id) db.settings.currentSubject = graded(c)[0]?.id || null; save(); render();
   });
 
   // Schüler
@@ -301,6 +308,7 @@ function renderStudents() {
   }
 
   // Klasse
+  $('#cshort').onchange = e => { c.short = e.target.value.trim(); save(); };
   $('#cown').onchange = e => { c.own = e.target.checked; save(); renderClassSel(); };
   $('#cren').onclick = () => { const n = $('#cn').value.trim(); if (n) { c.name = n; save(); render(); toast('Umbenannt'); } };
   $('#cdel').onclick = () => {
@@ -308,14 +316,19 @@ function renderStudents() {
     const ids = new Set(db.students.filter(x => x.classId === c.id).map(x => x.id));
     db.classes = db.classes.filter(x => x.id !== c.id); db.students = db.students.filter(x => x.classId !== c.id);
     db.grades = db.grades.filter(g => !ids.has(g.studentId)); db.notes = db.notes.filter(g => !ids.has(g.studentId));
-    const n = db.classes[0]; select(n?.id || null, n?.subjects[0]?.id || null); view = 'grades'; render();
+    db.timetable = db.timetable.filter(e => e.classId !== c.id);
+    const n = db.classes[0]; select(n?.id || null, graded(n)[0]?.id || null); view = 'grades'; render();
   };
 }
 
 // ---------- Stundenplan ----------
 const DAYNAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const SHORT = { mathe: 'M', mathematik: 'M', technik: 'Tc', erdkunde: 'Ek', wirtschaft: 'Wi', physik: 'Ph', kunst: 'Ku', foerderunterricht: 'Fö',
+  klassenlehrerstunde: 'KL', deutsch: 'D', englisch: 'E', chemie: 'Ch', biologie: 'Bio', geschichte: 'Ge', politik: 'Pk', sport: 'Sp', musik: 'Mu', religion: 'Rel' };
+const shortName = s => s.short || SHORT[P.fold(s.name)] || s.name.slice(0, 3);
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
-let manualPick = 0, planDay = Math.min(5, Math.max(1, new Date().getDay()));
+const hue = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+let manualPick = 0, planDay = Math.min(5, Math.max(1, new Date().getDay())), planEdit = false;
 const periodTxt = b => b.from === b.to ? `${b.from}. Std.` : `${b.from}.–${b.to}. Std.`;
 
 // Stunden eines Wochentags, Doppelstunden zusammengefasst
@@ -324,19 +337,21 @@ function lessonsOn(day) {
   db.timetable.filter(e => e.day === day && subjById(clsById(e.classId), e.subjectId)).sort((a, b) => a.period - b.period).forEach(e => {
     const p = per.find(x => x.n === e.period); if (!p) return;
     const last = blocks[blocks.length - 1];
-    if (last && last.classId === e.classId && last.subjectId === e.subjectId && last.to === e.period - 1) { last.to = e.period; last.end = p.end; }
-    else blocks.push({ classId: e.classId, subjectId: e.subjectId, from: e.period, to: e.period, start: p.start, end: p.end });
+    if (last && last.classId === e.classId && last.subjectId === e.subjectId && (last.room || '') === (e.room || '') && last.to === e.period - 1) { last.to = e.period; last.end = p.end; }
+    else blocks.push({ classId: e.classId, subjectId: e.subjectId, room: e.room || '', from: e.period, to: e.period, start: p.start, end: p.end });
   });
   return blocks;
 }
-// Was läuft gerade / was war zuletzt? (+ Reihenfolge der Klassen für das Diktat)
+const isPlain = b => { const s = subjById(clsById(b.classId), b.subjectId); return !s || s.plain; };
+// Was läuft gerade / was war zuletzt? (+ Reihenfolge der Klassen für das Diktat). Stunden ohne Noten zählen nicht als Vorschlag.
 function timetableNow(now = new Date()) {
-  const m = now.getHours() * 60 + now.getMinutes(), bl = lessonsOn(now.getDay());
-  const current = bl.find(b => toMin(b.start) - 5 <= m && m <= toMin(b.end)) || null;
-  const past = bl.filter(b => toMin(b.end) < m), last = past[past.length - 1] || null;
+  const m = now.getHours() * 60 + now.getMinutes(), bl = lessonsOn(now.getDay()), gb = bl.filter(b => !isPlain(b));
+  const running = b => toMin(b.start) - 5 <= m && m <= toMin(b.end);
+  const current = gb.find(running) || null;
+  const past = gb.filter(b => toMin(b.end) < m), last = past[past.length - 1] || null;
   const order = [], push = id => { if (!order.includes(id)) order.push(id); };
-  if (current) push(current.classId); past.slice().reverse().forEach(b => push(b.classId)); bl.forEach(b => push(b.classId));
-  return { current, last, suggestion: current || last, blocks: bl, order };
+  if (current) push(current.classId); past.slice().reverse().forEach(b => push(b.classId)); gb.forEach(b => push(b.classId));
+  return { current, last, suggestion: current || last, blocks: bl, nowBlock: bl.find(running) || null, order };
 }
 // Beim Öffnen von Diktat/Auto-Modus den Kurs aus dem Stundenplan wählen (außer man hat gerade selbst umgestellt)
 function autoPick() {
@@ -363,36 +378,75 @@ function ensureCourse(cname, sname, opts = {}) {
   if (!c) { c = { id: uid(), name: cname.trim(), subjects: [] }; db.classes.push(c); }
   if (opts.own != null) c.own = !!opts.own;
   if (opts.classAliases) c.aliases = opts.classAliases;
+  if (opts.short) c.short = opts.short;
   let s = c.subjects.find(x => P.fold(x.name) === P.fold(sname));
   if (!s) {
     const twin = db.classes.flatMap(x => x.subjects).find(x => P.fold(x.name) === P.fold(sname));
     s = newSubject(sname, opts.aliases); if (twin) s.cats = JSON.parse(JSON.stringify(twin.cats));
     c.subjects.push(s);
   } else if (opts.aliases) s.aliases = opts.aliases;
+  if (opts.plain != null) s.plain = !!opts.plain;
   return { c, s };
 }
+// Nächster Tag mit Unterricht (heute, falls noch etwas kommt)
+function nextSchoolDay() {
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  for (let k = 0; k < 8; k++) {
+    const d = (now.getDay() + k) % 7, bl = lessonsOn(d);
+    if (bl.length && (k > 0 || bl.some(b => toMin(b.end) >= m))) return { day: d, k, blocks: bl };
+  }
+  return null;
+}
+function lessonRow(b, tag) {
+  const c = clsById(b.classId), s = subjById(c, b.subjectId);
+  return `<li class="stu" data-go="${c.id}|${s.id}" style="border-left:5px solid hsl(${hue(c.id)} 55% 55%);padding-left:10px">
+    <span class="muted" style="width:92px;flex:none">${periodTxt(b)}<br>${b.start}–${b.end}</span>
+    <span class="grow"><span class="name">${esc(c.name)}${c.own ? ' ★' : ''} · ${esc(s.name)}</span>${b.room ? `<br><span class="muted">📍 ${esc(b.room)}</span>` : ''}</span>${tag || ''}</li>`;
+}
 function renderPlan() {
-  const t = timetableNow(), per = db.settings.periods;
+  const t = timetableNow(), per = db.settings.periods, today = new Date().getDay();
+  const nx = nextSchoolDay();
+  const showToday = nx && nx.k === 0;
+  const dayBlocks = showToday ? t.blocks : nx ? nx.blocks : [];
+  const used = db.timetable.length ? Math.max(...db.timetable.map(e => e.period)) : 0;
+  const rows = per.filter(p => p.n <= Math.max(used, 6));
+  const m = new Date().getHours() * 60 + new Date().getMinutes();
+  const cell = (d, p) => {
+    const e = db.timetable.find(x => x.day === d && x.period === p.n); if (!e) return '<td></td>';
+    const c = clsById(e.classId), s = subjById(c, e.subjectId); if (!s) return '<td></td>';
+    const now = d === today && toMin(p.start) - 5 <= m && m <= toMin(p.end);
+    return `<td><div class="wc ${now ? 'now' : ''} ${s.plain ? 'plain' : ''}" style="--h:${hue(c.id)}" data-go="${c.id}|${s.id}" title="${esc(c.name + ' · ' + s.name + (e.room ? ' · ' + e.room : ''))}"><b>${esc(c.short || c.name)}</b><span>${esc(shortName(s))}${e.room ? ' · ' + esc(e.room) : ''}</span></div></td>`;
+  };
   const courses = db.classes.flatMap(c => c.subjects.map(s => ({ c, s })));
-  const cur = e => db.timetable.find(x => x.day === planDay && x.period === e.n);
   $('#view').innerHTML = `
-    <div class="card"><h2>Heute · ${DAYNAMES[new Date().getDay()]}</h2>
-      ${t.blocks.length ? `<ul class="list">${t.blocks.map(b => { const c = clsById(b.classId), s = subjById(c, b.subjectId);
-        const tag = b === t.current ? '<span class="tag ok">läuft</span>' : b === t.last ? '<span class="tag">zuletzt</span>' : '';
-        return `<li class="stu" data-go="${c.id}|${s.id}"><span class="muted" style="width:86px">${periodTxt(b)}<br>${b.start}–${b.end}</span><span class="grow name">${esc(label(c, s))}</span>${tag}</li>`; }).join('')}</ul>`
-        : '<p class="muted">Heute keine Stunden eingetragen.</p>'}
+    <div class="card"><h2>${nx ? (showToday ? 'Heute' : nx.k === 1 ? 'Morgen' : 'Nächster Schultag') + ' · ' + DAYNAMES[nx ? nx.day : today] : 'Stundenplan'}</h2>
+      ${dayBlocks.length ? `<ul class="list">${dayBlocks.map(b => lessonRow(b,
+        showToday && b === t.nowBlock ? '<span class="tag ok">jetzt</span>' : showToday && toMin(b.end) < m ? '<span class="tag">vorbei</span>' : '')).join('')}</ul>`
+        : '<p class="muted">Noch kein Stundenplan eingetragen – unten auf „Bearbeiten“ tippen.</p>'}
     </div>
-    <div class="card"><h2>Stundenplan</h2>
+    <div class="card"><div class="row"><h2 class="grow" style="margin:0">Woche</h2><button class="btn small ${planEdit ? 'primary' : ''}" id="pedit">${planEdit ? 'Fertig' : '✎ Bearbeiten'}</button></div>
+      ${planEdit ? '' : `<div style="overflow-x:auto;margin-top:10px"><table class="week"><tr><th></th>${[1, 2, 3, 4, 5].map(d => `<th class="${d === today ? 'today' : ''}">${DAYNAMES[d].slice(0, 2)}</th>`).join('')}</tr>
+        ${rows.map(p => `<tr><th><b>${p.n}</b><span>${p.start}</span></th>${[1, 2, 3, 4, 5].map(d => cell(d, p)).join('')}</tr>`).join('')}</table></div>
+        <p class="muted">Antippen öffnet die Noten des Kurses. Grau = ohne Noten.</p>`}
+    </div>
+    ${planEdit ? `<div class="card"><h2>Stundenplan bearbeiten</h2>
       <div class="tabs">${[1, 2, 3, 4, 5].map(d => `<button data-day="${d}" class="${d === planDay ? 'on' : ''}">${DAYNAMES[d].slice(0, 2)}</button>`).join('')}</div>
-      <table class="grid">${per.map(p => { const e = cur(p); return `<tr><td style="white-space:nowrap"><b>${p.n}.</b> <span class="muted">${p.start}–${p.end}</span></td>
-        <td><select data-slot="${p.n}" style="width:100%"><option value="">— frei —</option>${courses.map(({ c, s }) => `<option value="${c.id}|${s.id}" ${e && e.classId === c.id && e.subjectId === s.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('')}<option value="__new">＋ Neue Klasse/Fach …</option></select></td></tr>`; }).join('')}</table>
-      <p class="muted">Doppelstunden einfach in beide Zeilen eintragen. Beim Öffnen von Diktat/Auto-Modus wird automatisch der Kurs gewählt, der gerade läuft oder zuletzt war.</p>
+      <table class="grid">${per.map(p => { const e = db.timetable.find(x => x.day === planDay && x.period === p.n); return `<tr><td style="white-space:nowrap"><b>${p.n}.</b> <span class="muted">${p.start}</span></td>
+        <td><select data-slot="${p.n}" style="width:100%"><option value="">— frei —</option>${courses.map(({ c, s }) => `<option value="${c.id}|${s.id}" ${e && e.classId === c.id && e.subjectId === s.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('')}<option value="__new">＋ Neue Klasse/Fach …</option></select>
+        ${e ? `<input type="text" data-room="${p.n}" value="${esc(e.room || '')}" placeholder="Raum/Ort" style="width:100%;margin-top:4px">` : ''}</td></tr>`; }).join('')}</table>
+      <p class="muted">Doppelstunden in beide Zeilen eintragen. Beim Öffnen von Diktat/Auto-Modus wird automatisch der Kurs gewählt, der gerade läuft oder zuletzt war (Stunden ohne Noten werden übersprungen).</p>
     </div>
     <div class="card"><h2>Klingelzeiten</h2>
       <table class="grid">${per.map((p, i) => `<tr><td><b>${p.n}.</b></td><td><input type="time" data-ps="${i}" value="${p.start}"></td><td><input type="time" data-pe="${i}" value="${p.end}"></td></tr>`).join('')}</table>
       <div class="row" style="margin-top:8px"><button class="btn" id="padd">＋ Stunde</button><button class="btn" id="prm" ${per.length > 1 ? '' : 'disabled'}>− letzte</button><button class="btn primary" id="psave">Speichern</button></div>
-    </div>`;
-  $$('[data-go]').forEach(li => li.onclick = () => { const [c, s] = li.dataset.go.split('|'); select(c, s); manualPick = Date.now(); view = 'grades'; render(); });
+    </div>` : ''}`;
+  $$('[data-go]').forEach(el => el.onclick = () => {
+    const [c, s] = el.dataset.go.split('|'); const x = subjById(clsById(c), s);
+    if (x.plain) { toast(`${clsById(c).name} · ${x.name}: nur im Stundenplan (ohne Noten)`); return; }
+    select(c, s); manualPick = Date.now(); view = 'grades'; render();
+  });
+  $('#pedit').onclick = () => { planEdit = !planEdit; render(); };
+  if (!planEdit) return;
   $$('[data-day]').forEach(b => b.onclick = () => { planDay = +b.dataset.day; render(); });
   $$('[data-slot]').forEach(sel => sel.onchange = () => {
     const n = +sel.dataset.slot; let v = sel.value;
@@ -402,31 +456,34 @@ function renderPlan() {
       const { c, s } = ensureCourse(cn, sn); v = c.id + '|' + s.id;
       if (!cls()) select(c.id, s.id);
     }
-    db.timetable = db.timetable.filter(x => !(x.day === planDay && x.period === n));
-    if (v) { const [classId, subjectId] = v.split('|'); db.timetable.push({ day: planDay, period: n, classId, subjectId }); }
+    const old = db.timetable.find(x => x.day === planDay && x.period === n);
+    db.timetable = db.timetable.filter(x => x !== old);
+    if (v) { const [classId, subjectId] = v.split('|'); db.timetable.push({ day: planDay, period: n, classId, subjectId, room: old ? old.room || '' : '' }); }
     save(); render();
   });
+  $$('[data-room]').forEach(inp => inp.onchange = () => { const e = db.timetable.find(x => x.day === planDay && x.period === +inp.dataset.room); if (e) { e.room = inp.value.trim(); save(); } });
   const readTimes = () => per.forEach((p, i) => { p.start = $(`[data-ps="${i}"]`).value || p.start; p.end = $(`[data-pe="${i}"]`).value || p.end; });
   $('#psave').onclick = () => { readTimes(); save(); toast('Klingelzeiten gespeichert'); render(); };
   $('#padd').onclick = () => { readTimes(); const l = per[per.length - 1]; const e = toMin(l.end); const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); per.push({ n: l.n + 1, start: l.end, end: f(e + 45) }); save(); render(); };
   $('#prm').onclick = () => { readTimes(); const l = per.pop(); db.timetable = db.timetable.filter(x => x.period !== l.n); save(); render(); };
 }
 // Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
+// Format: {classes:[{name,short?,own?,aliases?,subjects:[{name,aliases?,plain?}]}], periods?:[[start,end],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
 function checkSetupLink() {
   const m = location.hash.match(/^#setup=(.+)$/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
   let d; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { toast('Einrichtungslink ist beschädigt.'); return; }
   const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0);
-  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten bleiben erhalten.`)) return;
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return;
   const ids = {};
-  (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, classAliases: c.aliases, aliases: s.aliases }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
+  (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
   if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1] }));
   if (d.timetable) {
     const days = new Set(d.timetable.map(e => e[0]));
     db.timetable = db.timetable.filter(e => !days.has(e.day)); // nur die mitgeschickten Tage ersetzen
-    d.timetable.forEach(([day, period, cn, sn]) => { const r = ids[P.fold(cn) + '|' + P.fold(sn)] || ensureCourse(cn, sn); db.timetable.push({ day, period, classId: r.c.id, subjectId: r.s.id }); });
+    d.timetable.forEach(([day, period, cn, sn, room]) => { const r = ids[P.fold(cn) + '|' + P.fold(sn)] || ensureCourse(cn, sn); db.timetable.push({ day, period, classId: r.c.id, subjectId: r.s.id, room: room || '' }); });
   }
-  if (!cls() && db.classes[0]) select(db.classes[0].id, db.classes[0].subjects[0].id);
+  if (!subj() && db.classes.find(c => graded(c).length)) { const c = db.classes.find(c => graded(c).length); select(c.id, graded(c)[0].id); }
   save(); view = 'plan'; toast('Einrichtung übernommen');
 }
 
@@ -462,7 +519,7 @@ function listenOnce({ onInterim, continuous = true } = {}) {
 function stopListening() { if (rec) try { rec.stop(); } catch (e) {} }
 
 function ctx() {
-  return { classes: db.classes, students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
+  return { classes: db.classes.map(c => Object.assign({}, c, { subjects: graded(c) })), students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
     defaultCats: db.settings.lastCat || {}, preferClassIds: timetableNow().order, tendency: db.settings.tendency, today: todayISO() };
 }
 function parseText(t) {
@@ -514,7 +571,7 @@ function renderVoice() {
     <div class="card help"><h2>So sprichst du</h2>
       <p>Gerade gewählt: <b>${esc(label(c, s))}</b>${planHint()}. Klasse und/oder Fach kannst du am Satzanfang nennen – dann wird automatisch umgeschaltet.</p>
       <ul>
-        <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc((otherClass || c).subjects[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
+        <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc(graded(otherClass || c)[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
         <li><code>Technik: Max Test 3-</code> – ein Fach, das es nur in einer Klasse gibt, reicht als Angabe</li>
         <li><code>Sophie Test 3-</code> · <code>Emre Referat zwei bis drei</code></li>
         <li><code>Mia Hausaufgaben vergessen</code> · <code>Tim Notiz hat toll präsentiert</code></li>
@@ -545,7 +602,7 @@ function renderPreview() {
   const box = $('#pv'); if (!box || !pending) return;
   const c = clsById(pending.classId), s = c && subjById(c, pending.subjectId);
   box.innerHTML = `<div class="card"><h2>Vorschau${c ? ' · ' + esc(label(c, s)) : ''}${pending.date !== todayISO() ? ' · ' + fmtDate(pending.date) : ''}</h2>
-    ${c && c.subjects.length > 1 ? `<div class="row" style="margin-bottom:8px"><span class="muted">Fach:</span><select id="psub">${c.subjects.map(x => `<option value="${x.id}" ${x.id === pending.subjectId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
+    ${c && graded(c).length > 1 ? `<div class="row" style="margin-bottom:8px"><span class="muted">Fach:</span><select id="psub">${graded(c).map(x => `<option value="${x.id}" ${x.id === pending.subjectId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
     ${pending.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join('')}
     ${pending.actions.map((a, i) => { const d = describe(a); return `<div class="action ${a.studentId ? '' : 'need'}"><div class="what">
       ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : studentsOf(pending.classId).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
@@ -670,8 +727,8 @@ function exportCSV(c, s) {
   download(`noten-${c.name}-${s.name}-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
 }
 function exportClassCSV(c) {
-  const head = ['Nachname', 'Vorname', ...c.subjects.map(s => 'Ø ' + s.name)];
-  const rows = studentsOf(c.id).map(st => [st.last, st.first, ...c.subjects.map(s => fmtNum(averages(st.id, s).total))]);
+  const head = ['Nachname', 'Vorname', ...graded(c).map(s => 'Ø ' + s.name)];
+  const rows = studentsOf(c.id).map(st => [st.last, st.first, ...graded(c).map(s => fmtNum(averages(st.id, s).total))]);
   download(`noten-${c.name}-alle-faecher-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
 }
 function loadDemo() {
@@ -698,7 +755,8 @@ function loadDemo() {
 
 // ---------- Start ----------
 checkSetupLink();
-if (!cls() && db.classes[0]) select(db.classes[0].id, db.classes[0].subjects[0]?.id || null);
+if (!cls() && db.classes[0]) select(db.classes[0].id, graded(db.classes[0])[0]?.id || null);
+if (db.timetable.length) view = 'plan'; // mit Stundenplan startet die App im Plan
 save(); // speichert ggf. umgewandelte Daten aus älteren Versionen
 render();
 if (window.speechSynthesis) speechSynthesis.getVoices();
