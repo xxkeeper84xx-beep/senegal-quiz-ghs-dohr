@@ -27,8 +27,8 @@ const SUBJECT_ALIASES = {
 };
 const newSubject = (name, aliases) => ({ id: uid(), name: name.trim(), aliases: aliases || (SUBJECT_ALIASES[P.fold(name)] || []).slice(), cats: DEFAULT_CATS() });
 // Klingelzeiten (in „Plan“ änderbar)
-const DEFAULT_PERIODS = () => [['07:55', '08:40'], ['08:40', '09:25'], ['09:45', '10:30'], ['10:30', '11:15'], ['11:30', '12:15'], ['12:15', '13:00'],
-  ['13:00', '13:45'], ['13:45', '14:30'], ['14:30', '15:15'], ['15:15', '16:00']].map(([start, end], i) => ({ n: i + 1, start, end }));
+const DEFAULT_PERIODS = () => [['08:10', '08:55'], ['09:00', '09:45'], ['10:05', '10:50'], ['10:55', '11:40'], ['12:00', '12:45'], ['12:45', '13:30'],
+  ['13:30', '14:15', 'Mittag'], ['14:15', '15:00']].map(([start, end, label], i) => ({ n: i + 1, start, end, label: label || '' }));
 
 // ---------- Datenhaltung ----------
 function blank() {
@@ -426,18 +426,18 @@ function renderPlan() {
     </div>
     <div class="card"><div class="row"><h2 class="grow" style="margin:0">Woche</h2><button class="btn small ${planEdit ? 'primary' : ''}" id="pedit">${planEdit ? 'Fertig' : '✎ Bearbeiten'}</button></div>
       ${planEdit ? '' : `<div style="overflow-x:auto;margin-top:10px"><table class="week"><tr><th></th>${[1, 2, 3, 4, 5].map(d => `<th class="${d === today ? 'today' : ''}">${DAYNAMES[d].slice(0, 2)}</th>`).join('')}</tr>
-        ${rows.map(p => `<tr><th><b>${p.n}</b><span>${p.start}</span></th>${[1, 2, 3, 4, 5].map(d => cell(d, p)).join('')}</tr>`).join('')}</table></div>
+        ${rows.map(p => `<tr><th><b>${p.n}</b><span>${p.label ? esc(p.label) : p.start}</span></th>${[1, 2, 3, 4, 5].map(d => cell(d, p)).join('')}</tr>`).join('')}</table></div>
         <p class="muted">Antippen öffnet die Noten des Kurses. Grau = ohne Noten.</p>`}
     </div>
     ${planEdit ? `<div class="card"><h2>Stundenplan bearbeiten</h2>
       <div class="tabs">${[1, 2, 3, 4, 5].map(d => `<button data-day="${d}" class="${d === planDay ? 'on' : ''}">${DAYNAMES[d].slice(0, 2)}</button>`).join('')}</div>
-      <table class="grid">${per.map(p => { const e = db.timetable.find(x => x.day === planDay && x.period === p.n); return `<tr><td style="white-space:nowrap"><b>${p.n}.</b> <span class="muted">${p.start}</span></td>
+      <table class="grid">${per.map(p => { const e = db.timetable.find(x => x.day === planDay && x.period === p.n); return `<tr><td style="white-space:nowrap"><b>${p.n}.</b> <span class="muted">${p.start}${p.label ? '<br>' + esc(p.label) : ''}</span></td>
         <td><select data-slot="${p.n}" style="width:100%"><option value="">— frei —</option>${courses.map(({ c, s }) => `<option value="${c.id}|${s.id}" ${e && e.classId === c.id && e.subjectId === s.id ? 'selected' : ''}>${esc(label(c, s))}</option>`).join('')}<option value="__new">＋ Neue Klasse/Fach …</option></select>
         ${e ? `<input type="text" data-room="${p.n}" value="${esc(e.room || '')}" placeholder="Raum/Ort" style="width:100%;margin-top:4px">` : ''}</td></tr>`; }).join('')}</table>
       <p class="muted">Doppelstunden in beide Zeilen eintragen. Beim Öffnen von Diktat/Auto-Modus wird automatisch der Kurs gewählt, der gerade läuft oder zuletzt war (Stunden ohne Noten werden übersprungen).</p>
     </div>
     <div class="card"><h2>Klingelzeiten</h2>
-      <table class="grid">${per.map((p, i) => `<tr><td><b>${p.n}.</b></td><td><input type="time" data-ps="${i}" value="${p.start}"></td><td><input type="time" data-pe="${i}" value="${p.end}"></td></tr>`).join('')}</table>
+      <table class="grid">${per.map((p, i) => `<tr><td><b>${p.n}.</b></td><td><input type="time" data-ps="${i}" value="${p.start}"></td><td><input type="time" data-pe="${i}" value="${p.end}"></td><td><input type="text" data-pl="${i}" value="${esc(p.label || '')}" placeholder="z. B. Mittag" style="width:90px"></td></tr>`).join('')}</table>
       <div class="row" style="margin-top:8px"><button class="btn" id="padd">＋ Stunde</button><button class="btn" id="prm" ${per.length > 1 ? '' : 'disabled'}>− letzte</button><button class="btn primary" id="psave">Speichern</button></div>
     </div>` : ''}`;
   $$('[data-go]').forEach(el => el.onclick = () => {
@@ -462,13 +462,13 @@ function renderPlan() {
     save(); render();
   });
   $$('[data-room]').forEach(inp => inp.onchange = () => { const e = db.timetable.find(x => x.day === planDay && x.period === +inp.dataset.room); if (e) { e.room = inp.value.trim(); save(); } });
-  const readTimes = () => per.forEach((p, i) => { p.start = $(`[data-ps="${i}"]`).value || p.start; p.end = $(`[data-pe="${i}"]`).value || p.end; });
+  const readTimes = () => per.forEach((p, i) => { p.start = $(`[data-ps="${i}"]`).value || p.start; p.end = $(`[data-pe="${i}"]`).value || p.end; p.label = $(`[data-pl="${i}"]`).value.trim(); });
   $('#psave').onclick = () => { readTimes(); save(); toast('Klingelzeiten gespeichert'); render(); };
   $('#padd').onclick = () => { readTimes(); const l = per[per.length - 1]; const e = toMin(l.end); const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); per.push({ n: l.n + 1, start: l.end, end: f(e + 45) }); save(); render(); };
   $('#prm').onclick = () => { readTimes(); const l = per.pop(); db.timetable = db.timetable.filter(x => x.period !== l.n); save(); render(); };
 }
 // Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
-// Format: {classes:[{name,short?,own?,aliases?,subjects:[{name,aliases?,plain?}]}], periods?:[[start,end],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
+// Format: {classes:[{name,short?,own?,aliases?,subjects:[{name,aliases?,plain?}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
 function checkSetupLink() {
   const m = location.hash.match(/^#setup=(.+)$/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
@@ -477,7 +477,7 @@ function checkSetupLink() {
   if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return;
   const ids = {};
   (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
-  if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1] }));
+  if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1], label: p[2] || '' }));
   if (d.timetable) {
     const days = new Set(d.timetable.map(e => e[0]));
     db.timetable = db.timetable.filter(e => !days.has(e.day)); // nur die mitgeschickten Tage ersetzen
