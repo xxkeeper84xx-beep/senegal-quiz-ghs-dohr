@@ -6,9 +6,15 @@ Noten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im A
 ## Funktionen
 - Beliebig viele **Klassen**, jede mit beliebig vielen **Fächern** (z. B. 7b · Mathe, 7b · Physik, 9a · Deutsch).
   Die Schülerliste pflegst du einmal pro Klasse, sie gilt für alle Fächer.
-- Noten 1–6 mit +/−, „2-3“, „2,5“; Gewichtung pro Fach (Standard: schriftlich 50 % / mündlich 50 %),
-  auf Wunsch auf dasselbe Fach in allen Klassen übertragbar
-- Schnitt pro Kategorie und gesamt, Kursschnitt, Sortierung nach Schnitt, im Schülerblatt auch die Schnitte der anderen Fächer
+- Noten 1–6 mit +/−, „2-3“, „2,5“ (Tendenz ±0,33, also 3− = 3,33 – wie bei TeacherTool)
+- **Bewertungsschema pro Fach** mit Gewichten als Verhältnis (z. B. Unterrichtsbeteiligung 3 : Lernverhalten 1 : Praktikumsmappe 4)
+  und Gruppen („Sonstige Mitarbeit“ = Lernverhalten 1 + Unterrichtsbeteiligung 2); Vorlagen für Mathe, Technik, Wirtschaft, Kunst, Erdkunde, Physik …
+- **Notentabelle** wie in TeacherTool: Spalten je Kategorie und Datum, Endnote, Halbjahresschnitt, Kategorie-Ø;
+  Spaltenkopf antippen = „Notenreihe“ (Note tippen, springt automatisch zum nächsten Schüler)
+- Endnote = Mittel aus 1. und 2. Halbjahr, Zeichen aus dem Schnitt (3,2 → 3, 3,4 → 3−)
+- **Unentschuldigt gefehlt = 6** (in der je Fach festgelegten Kategorie), **entschuldigt = „/“** (zählt nicht);
+  nachträglich „entschuldigt“ macht aus der 6 ein „/“
+- **Teilnehmer pro Kurs** (z. B. Technik nur mit einem Teil der Klasse)
 - **Stundenplan** mit Klingelzeiten: Diktat und Auto-Modus wählen automatisch den Kurs, der gerade läuft oder zuletzt war –
   im Auto nach der Stunde reicht „Max zwei plus“. Wahlpflicht-/Kurse mit Schülern aus mehreren Klassen werden als eigene „Klasse“ (z. B. „WP 9“) angelegt.
 - **Wochenübersicht** (Mo–Fr, farbig je Klasse, aktuelle Stunde markiert) und „Heute/Morgen“-Liste mit Uhrzeiten und Raum/Ort;
@@ -33,8 +39,9 @@ Wer das vermeiden möchte, sollte Schüler im Diktat nur mit Vornamen nennen ode
 mit Offline-Erkennung nutzen.
 
 ## Fehlzeiten
-Fehlzeiten führt das Notenbuch bewusst **nicht** – sie werden nur in EduPage eingetragen, wo auch die Eltern entschuldigen.
-So gibt es nichts doppelt zu pflegen. Sagt man im Diktat „Ben fehlt“, weist die App darauf hin, statt etwas zu speichern.
+Die Fehlzeit selbst (Stunden, Entschuldigung der Eltern) bleibt in EduPage. Im Notenbuch zählt nur die Bewertung:
+„Ben fehlt“ trägt eine 6 ein, „Ben fehlt entschuldigt“ ein „/“. Entschuldigen die Eltern später, reicht „Ben entschuldigt“
+im Diktat oder ein Tipp in der Liste „offene Fehl-6“ – dann zählt die 6 nicht mehr.
 
 ## Nutzung
 Ordner per GitHub Pages veröffentlichen und `…/notenbuch/` öffnen, oder `index.html` lokal im Browser öffnen

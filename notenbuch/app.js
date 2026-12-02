@@ -1,6 +1,6 @@
 /* Notenbuch – Lehrer-Notenverwaltung mit Spracheingabe.
- * Aufbau: Klasse (mit Schülerliste) → beliebig viele Fächer (je eigene Gewichtung) → Noten.
- * Fehlzeiten werden bewusst NICHT geführt – die laufen über EduPage.
+ * Aufbau: Klasse (mit Schülerliste) → Fächer/Kurse (eigenes Bewertungsschema, ggf. nur ein Teil der Klasse) → Noten.
+ * Noten zählen je Halbjahr; Endnote = Mittel der Halbjahre. Unentschuldigtes Fehlen = 6, entschuldigt = „/“ (zählt nicht).
  * Alle Daten bleiben lokal auf dem Gerät (localStorage). Kein Server, kein Konto.
  */
 'use strict';
@@ -15,32 +15,55 @@ const fmtDate = iso => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y
 const fmtNum = v => v == null || isNaN(v) ? '–' : v.toFixed(2).replace('.', ',');
 function shift(iso, d) { const x = new Date(iso + 'T12:00:00'); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); }
 
-const DEFAULT_CATS = () => [
-  { id: 'schriftlich', name: 'Schriftlich', weight: 50, keywords: ['klassenarbeit', 'ka', 'arbeit', 'test', 'lzk', 'lernzielkontrolle', 'klausur'] },
-  { id: 'muendlich', name: 'Mündlich', weight: 50, keywords: ['mitarbeit', 'referat', 'abfrage', 'vortrag', 'praesentation', 'mdl'] },
-];
+// ---------- Bewertungsschemata ----------
+// parent = Gruppe (z. B. „Sonstige Mitarbeit“ fasst Lernverhalten und Unterrichtsbeteiligung zusammen)
+const K = (name, weight, keywords, extra) => Object.assign({ id: P.fold(name), name, weight, keywords: keywords || [] }, extra || {});
+const KW = {
+  ub: ['ub', 'beteiligung', 'mitarbeit', 'muendlich', 'unterricht'], lv: ['lv', 'verhalten'], test: ['test', 'lzk', 'lernzielkontrolle'],
+};
+const SCHEMES = {
+  standard: { name: 'Schriftlich/Mündlich 1:1', absent: 'muendlich', cats: () => [K('Schriftlich', 1, ['klassenarbeit', 'ka', 'arbeit', 'test', 'lzk']), K('Mündlich', 1, ['mitarbeit', 'referat', 'vortrag', 'mdl'])] },
+  mathe: { name: 'Mathe: KA 1 : Sonst. Mitarbeit 1 (LV 1 : UB 2)', absent: 'lernverhalten', cats: () => [
+    K('Klassenarbeiten', 1, ['ka', 'klassenarbeit', 'arbeit']), K('Sonstige Mitarbeit', 1, ['somi']),
+    K('Lernverhalten', 1, KW.lv, { parent: 'sonstigemitarbeit' }), K('Unterrichtsbeteiligung', 2, KW.ub, { parent: 'sonstigemitarbeit' })] },
+  wirtschaft: { name: 'Wirtschaft: UB 3 : LV 1 : Praktikumsmappe 4', absent: 'unterrichtsbeteiligung', cats: () => [
+    K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv), K('Praktikumsmappe', 4, ['mappe', 'praktikum'])] },
+  wp: { name: 'WP Wirtschaft: UB 3 : LV 1', absent: 'unterrichtsbeteiligung', cats: () => [K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv)] },
+  technik: { name: 'Technik: prakt. Arbeit 5 : LV 3 : schriftl. 1 : mdl. 1 : päd. Ermessen 1', absent: 'lernverhalten', cats: () => [
+    K('praktische Arbeit', 5, ['praxis', 'praktisch', 'werkstueck', 'schaltung']), K('Lernverhalten', 3, KW.lv), K('schriftlich', 1, ['schriftlich', 'test', 'arbeit']),
+    K('mündliche Mitarbeit', 1, ['mitarbeit', 'muendlich', 'mdl', 'ub', 'beteiligung']), K('pädagogisches Ermessen', 1, ['ermessen', 'paedagogisch'])] },
+  kunst: { name: 'Kunst: LV 2 : praktische Note 3', absent: 'lernverhalten', cats: () => [K('Lernverhalten', 2, KW.lv), K('praktische Note', 3, ['praxis', 'praktisch', 'bild', 'werk'])] },
+  erdkunde: { name: 'Erdkunde: Test 1 : UB 1 : LV 1 : Präsentation 3', absent: 'lernverhalten', cats: () => [
+    K('Test', 1, KW.test), K('Unterrichtsbeteiligung', 1, KW.ub), K('Lernverhalten', 1, KW.lv), K('Präsentation', 3, ['praesentation', 'vortrag', 'referat'])] },
+  physik: { name: 'Physik: Test 1 : UB 1 : LV 1', absent: 'lernverhalten', cats: () => [K('Test', 1, KW.test), K('Unterrichtsbeteiligung', 1, KW.ub), K('Lernverhalten', 1, KW.lv)] },
+};
+const SCHEME_BY_SUBJECT = { mathe: 'mathe', mathematik: 'mathe', wirtschaft: 'wirtschaft', technik: 'technik', kunst: 'kunst', erdkunde: 'erdkunde', physik: 'physik' };
+function applyScheme(s, key) { const sc = SCHEMES[key] || SCHEMES.standard; s.cats = sc.cats(); s.absentCat = sc.absent; s.scheme = key; }
 // Übliche Kürzel/Synonyme, damit das Diktat Fächer auch so erkennt (pro Fach änderbar)
 const SUBJECT_ALIASES = {
   mathe: ['mathematik'], erdkunde: ['ek', 'geographie', 'geografie'], wirtschaft: ['wahlpflicht', 'wp'], technik: ['tc'],
   physik: ['ph'], chemie: ['ch'], biologie: ['bio'], bio: ['biologie'], geschichte: ['ge'], politik: ['pk', 'sowi'],
   informatik: ['if', 'info'], religion: ['reli'], sport: ['sp'], kunst: ['ku'], musik: ['mu'], gesellschaftslehre: ['gl'],
 };
-const newSubject = (name, aliases) => ({ id: uid(), name: name.trim(), aliases: aliases || (SUBJECT_ALIASES[P.fold(name)] || []).slice(), cats: DEFAULT_CATS() });
+function newSubject(name, aliases, scheme) {
+  const s = { id: uid(), name: name.trim(), aliases: aliases || (SUBJECT_ALIASES[P.fold(name)] || []).slice(), members: null };
+  applyScheme(s, scheme || SCHEME_BY_SUBJECT[P.fold(name)] || 'standard'); return s;
+}
 // Klingelzeiten (in „Plan“ änderbar)
 const DEFAULT_PERIODS = () => [['08:10', '08:55'], ['09:00', '09:45'], ['10:05', '10:50'], ['10:55', '11:40'], ['12:00', '12:45'], ['12:45', '13:30'],
   ['13:30', '14:15', 'Mittag'], ['14:15', '15:00']].map(([start, end, label], i) => ({ n: i + 1, start, end, label: label || '' }));
 
 // ---------- Datenhaltung ----------
 function blank() {
-  return { version: 2, classes: [], students: [], grades: [], notes: [], timetable: [],
-    settings: { currentClass: null, currentSubject: null, tendency: 0.25, speak: true, handsfree: true, periods: DEFAULT_PERIODS(), lastCat: {} } };
+  return { version: 3, classes: [], students: [], grades: [], notes: [], timetable: [],
+    settings: { currentClass: null, currentSubject: null, tendency: 0.33, speak: true, handsfree: true, periods: DEFAULT_PERIODS(), lastCat: {}, gradeMode: 'table' } };
 }
 function migrate(d) {
   d = Object.assign(blank(), d); d.settings = Object.assign(blank().settings, d.settings);
   if ((d.version || 1) < 2) {
     for (const c of d.classes) {
       if (!c.subjects) {
-        const s = { id: uid(), name: c.subject || 'Fach', aliases: [], cats: c.cats || DEFAULT_CATS() };
+        const s = { id: uid(), name: c.subject || 'Fach', aliases: [], cats: c.cats || SCHEMES.standard.cats() };
         c.subjects = [s];
         d.grades.forEach(g => { if (g.classId === c.id && !g.subjectId) g.subjectId = s.id; });
         if (d.settings.currentClass === c.id) d.settings.currentSubject = s.id;
@@ -50,6 +73,15 @@ function migrate(d) {
     delete d.attendance; delete d.settings.edupage;
     if (typeof d.settings.lastCat !== 'object') d.settings.lastCat = {};
     d.version = 2;
+  }
+  if (d.version < 3) {
+    // v3: Gewichte als Verhältniszahlen, Fehlen-Kategorie, Teilnehmer, Tendenz ±0,33 (wie TeacherTool)
+    d.classes.forEach(c => c.subjects.forEach(s => {
+      if (!s.absentCat) s.absentCat = (s.cats.find(k => /muendlich|beteiligung|verhalten/.test(k.id)) || s.cats[s.cats.length - 1] || {}).id;
+      if (s.members === undefined) s.members = null;
+    }));
+    if (!d.grades.length) d.settings.tendency = 0.33;
+    d.version = 3;
   }
   if (!Array.isArray(d.timetable)) d.timetable = [];
   return d;
@@ -65,23 +97,47 @@ const graded = c => c ? c.subjects.filter(s => !s.plain) : [];
 const subj = () => { const c = cls(); const g = graded(c); return g.find(s => s.id === db.settings.currentSubject) || g[0] || null; };
 const subjById = (c, id) => c && c.subjects.find(s => s.id === id);
 const studentsOf = cid => db.students.filter(s => s.classId === cid).sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first, 'de'));
+// Teilnehmer eines Kurses (z. B. Technik 9c: nur 12 der 25)
+const courseStudents = (c, s) => studentsOf(c.id).filter(st => !s || !s.members || s.members.includes(st.id));
 const stuById = id => db.students.find(s => s.id === id);
 const fullName = s => s ? `${s.first} ${s.last}`.trim() : '?';
-const gradeClass = v => 'c' + Math.min(6, Math.max(1, Math.round(v)));
+const gradeClass = g => g.excused || g.value == null ? 'cx' : 'c' + Math.min(6, Math.max(1, Math.round(g.value)));
 const catName = (s, id) => ((s && s.cats.find(k => k.id === id)) || { name: id }).name;
+const leafCats = s => s.cats.filter(k => !s.cats.some(x => x.parent === k.id));
+const topCats = s => s.cats.filter(k => !k.parent || !s.cats.some(x => x.id === k.parent));
+const kidsOf = (s, id) => s.cats.filter(k => k.parent === id);
 const label = (c, s) => `${c.name}${c.own ? ' ★' : ''}${s ? ' · ' + s.name : ''}`;
 function select(cid, sid) { db.settings.currentClass = cid; db.settings.currentSubject = sid; save(); }
 
-function averages(sid, s) {
-  const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id);
-  const per = {}; let sw = 0, sum = 0;
-  for (const cat of s.cats) {
-    const vals = gs.filter(g => g.cat === cat.id).map(g => g.value);
-    per[cat.id] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-    if (per[cat.id] != null && cat.weight > 0) { sw += cat.weight; sum += per[cat.id] * cat.weight; }
-  }
-  return { per, total: sw ? sum / sw : null, count: gs.length };
+// Notenzeichen zu einem Schnitt (3,80 → 4+, 1,40 → 1-, 2,17 → 2), wie in TeacherTool
+function gradeSym(v) {
+  if (v == null || isNaN(v)) return '–';
+  const n = Math.min(6, Math.max(1, Math.round(v))), d = v - n;
+  if (n === 6) return '6';
+  return n + (d < -0.17 ? '+' : d > 0.17 ? '-' : '');
 }
+const avgHTML = v => v == null ? '<span class="muted">–</span>' : `<b>${gradeSym(v)}</b><small>${fmtNum(v)}</small>`;
+// Halbjahr: Feb–Jul = 2., sonst 1.
+const halfOf = iso => { const m = +iso.slice(5, 7); return m >= 2 && m <= 7 ? 2 : 1; };
+let viewHalf = halfOf(todayISO());
+function wmean(pairs) { let sw = 0, sum = 0; for (const [v, w] of pairs) if (v != null && w > 0) { sw += w; sum += v * w; } return sw ? sum / sw : null; }
+function catValue(s, catId, gs) {
+  const kids = kidsOf(s, catId);
+  if (kids.length) return wmean(kids.map(k => [catValue(s, k.id, gs), k.weight]));
+  const v = gs.filter(g => g.cat === catId && g.value != null && !g.excused).map(g => g.value);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+const halfValue = (s, gs) => wmean(topCats(s).map(k => [catValue(s, k.id, gs), k.weight]));
+function averages(sid, s, half = viewHalf) {
+  const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id);
+  const g1 = gs.filter(g => halfOf(g.date) === 1), g2 = gs.filter(g => halfOf(g.date) === 2);
+  const h1 = halfValue(s, g1), h2 = halfValue(s, g2), cur = half === 2 ? g2 : g1;
+  const per = {}; s.cats.forEach(k => { per[k.id] = catValue(s, k.id, cur); });
+  return { per, h1, h2, half: half === 2 ? h2 : h1, total: wmean([[h1, 1], [h2, 1]]), count: gs.length };
+}
+const openAbsences = (s, sid) => db.grades.filter(g => g.subjectId === s.id && g.absent && !g.excused && (!sid || g.studentId === sid));
+function excuseGrade(g) { g.excused = true; g.value = null; g.label = '/'; }
+function unexcuseGrade(g) { g.excused = false; g.value = 6; g.label = '6'; }
 
 // ---------- UI-Grundgerüst ----------
 let view = 'grades';
@@ -109,7 +165,7 @@ function newClass() {
   const name = prompt('Name der Klasse (z. B. 7b):');
   if (!name || !name.trim()) { renderClassSel(); return; }
   const subs = prompt('Welche Fächer unterrichtest du in der ' + name.trim() + '?\n(mehrere mit Komma trennen, z. B. Mathe, Physik)') || '';
-  const c = { id: uid(), name: name.trim(), subjects: subs.split(',').map(x => x.trim()).filter(Boolean).map(newSubject) };
+  const c = { id: uid(), name: name.trim(), subjects: subs.split(',').map(x => x.trim()).filter(Boolean).map(n => newSubject(n)) };
   if (!c.subjects.length) c.subjects.push(newSubject('Fach'));
   db.classes.push(c); select(c.id, c.subjects[0].id); view = 'students'; render();
 }
@@ -118,9 +174,9 @@ function addSubject(c) {
   const name = prompt(`Neues Fach für ${c.name}:`);
   if (!name || !name.trim()) { renderClassSel(); return; }
   if (c.subjects.some(s => P.fold(s.name) === P.fold(name))) { toast('Das Fach gibt es in der ' + c.name + ' schon.'); renderClassSel(); return; }
-  // Gewichtung vom gleichnamigen Fach einer anderen Klasse übernehmen, falls vorhanden
+  // Bewertungsschema vom gleichnamigen Fach einer anderen Klasse übernehmen, falls vorhanden
   const twin = db.classes.flatMap(x => x.subjects).find(s => P.fold(s.name) === P.fold(name));
-  const s = newSubject(name); if (twin) { s.cats = JSON.parse(JSON.stringify(twin.cats)); s.aliases = (twin.aliases || []).slice(); }
+  const s = newSubject(name); if (twin) { s.cats = JSON.parse(JSON.stringify(twin.cats)); s.absentCat = twin.absentCat; s.aliases = (twin.aliases || []).slice(); }
   c.subjects.push(s); select(c.id, s.id); save(); render(); toast(`${s.name} zur ${c.name} hinzugefügt`);
 }
 
@@ -141,64 +197,219 @@ function render() {
 
 // ---------- Noten ----------
 let gradeSort = 'name';
+// Spalten einer Kategorie: eine Spalte je Datum + Bezeichnung (wie die Spalten in TeacherTool), neueste zuerst
+function columnsOf(s, catId, half) {
+  const seen = new Map();
+  db.grades.filter(g => g.subjectId === s.id && g.cat === catId && halfOf(g.date) === half).forEach(g => {
+    const key = g.date + '|' + (g.kind || ''); if (!seen.has(key)) seen.set(key, { key, date: g.date, kind: g.kind || '', cat: catId });
+  });
+  return [...seen.values()].sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
+}
+const inCol = (g, col) => g.cat === col.cat && g.date === col.date && (g.kind || '') === col.kind;
+
 function renderGrades() {
-  const c = cls(), s = subj(); const list = studentsOf(c.id);
-  if (!list.length) { $('#view').innerHTML = `<div class="card empty">Noch keine Schüler in der ${esc(c.name)}.<br><br><button class="btn primary" id="gostu">Schüler hinzufügen</button></div>`; $('#gostu').onclick = () => { view = 'students'; render(); }; return; }
+  const c = cls(), s = subj(); const list = courseStudents(c, s);
+  const mode = db.settings.gradeMode || 'table';
+  if (!list.length) { $('#view').innerHTML = `<div class="card empty">Noch keine Schüler in ${esc(label(c, s))}.<br><br><button class="btn primary" id="gostu">Schüler hinzufügen</button></div>`; $('#gostu').onclick = () => { view = 'students'; render(); }; return; }
   const rows = list.map(st => ({ st, a: averages(st.id, s) }));
   if (gradeSort === 'avg') rows.sort((x, y) => (x.a.total ?? 9) - (y.a.total ?? 9));
   const withAvg = rows.filter(r => r.a.total != null);
   const cavg = withAvg.length ? withAvg.reduce((a, r) => a + r.a.total, 0) / withAvg.length : null;
+  const open = openAbsences(s).filter(g => list.some(st => st.id === g.studentId)).sort((a, b) => b.date.localeCompare(a.date));
+  const hasH2 = db.grades.some(g => g.subjectId === s.id && halfOf(g.date) === 2);
   $('#view').innerHTML = `
     ${graded(c).length > 1 ? `<div class="tabs">${graded(c).map(x => `<button data-sub="${x.id}" class="${x.id === s.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(label(c, s))}</h2>
-      <span class="muted">${list.length} Schüler · Schnitt ${fmtNum(cavg)} · ${s.cats.map(k => esc(k.name) + ' ' + k.weight + ' %').join(' / ')}</span></div>
-      <div class="tabs" style="margin:0"><button data-s="name" class="${gradeSort === 'name' ? 'on' : ''}">A–Z</button><button data-s="avg" class="${gradeSort === 'avg' ? 'on' : ''}">Ø</button></div></div></div>
-    <div class="card" style="padding:4px 12px"><ul class="list">${rows.map(({ st, a }) => {
-      const gs = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id).sort((x, y) => x.date.localeCompare(y.date)).slice(-10);
-      return `<li class="stu" data-id="${st.id}"><div class="grow"><div class="name">${esc(st.last)}, ${esc(st.first)}</div>
-        <div class="chips">${gs.map(g => `<span class="g ${gradeClass(g.value)} ${g.cat === s.cats[0]?.id ? 'cat-s' : ''}" title="${esc(catName(s, g.cat))} ${fmtDate(g.date)}">${esc(g.label)}</span>`).join('') || '<span class="muted">keine Noten</span>'}</div></div>
-        <div class="avg"><b>${fmtNum(a.total)}</b><div class="muted">${s.cats.map(k => esc(k.name[0]) + ' ' + fmtNum(a.per[k.id])).join(' · ')}</div></div></li>`;
-    }).join('')}</ul></div>
-    <p class="muted">Tippe auf einen Namen, um Noten einzutragen. Umrandete Noten = ${esc(s.cats[0]?.name || '')}.</p>`;
+      <span class="muted">${list.length} Schüler · Ø ${fmtNum(cavg)} · ${topCats(s).map(k => esc(k.name) + ' ' + k.weight).join(' : ')}</span></div>
+      <div class="tabs" style="margin:0"><button data-mode="table" class="${mode === 'table' ? 'on' : ''}">Tabelle</button><button data-mode="list" class="${mode === 'list' ? 'on' : ''}">Liste</button></div></div>
+      <div class="row" style="margin-top:8px"><div class="tabs" style="margin:0"><button data-half="1" class="${viewHalf === 1 ? 'on' : ''}">1. Hj</button><button data-half="2" class="${viewHalf === 2 ? 'on' : ''}">2. Hj${hasH2 ? '' : ' (leer)'}</button></div>
+        <span class="grow"></span><button class="btn small" id="sortb">${gradeSort === 'avg' ? 'nach Ø' : 'A–Z'}</button><button class="btn small primary" id="newcol">＋ Spalte</button></div></div>
+    ${open.length ? `<div class="card" style="border-color:var(--bad)"><h2>Unentschuldigt gefehlt (= 6) · ${open.length}</h2>
+      <p class="muted" style="margin-top:-6px">Wenn die Entschuldigung in EduPage da ist: antippen → zählt nicht mehr.</p>
+      <ul class="list">${open.slice(0, 8).map(g => `<li><span class="grow">${fmtDate(g.date)} · ${esc(fullName(stuById(g.studentId)))} <span class="muted">${esc(catName(s, g.cat))}</span></span><button class="btn small" data-exc="${g.id}">entschuldigt</button></li>`).join('')}</ul>
+      ${open.length > 8 ? `<p class="muted">… und ${open.length - 8} weitere</p>` : ''}</div>` : ''}
+    <div id="gbody"></div>`;
   $$('[data-sub]').forEach(b => b.onclick = () => { select(c.id, b.dataset.sub); render(); });
-  $$('.tabs button[data-s]').forEach(b => b.onclick = () => { gradeSort = b.dataset.s; render(); });
-  $$('.stu').forEach(li => li.onclick = () => openStudent(li.dataset.id));
+  $$('[data-mode]').forEach(b => b.onclick = () => { db.settings.gradeMode = b.dataset.mode; save(); render(); });
+  $$('[data-half]').forEach(b => b.onclick = () => { viewHalf = +b.dataset.half; render(); });
+  $('#sortb').onclick = () => { gradeSort = gradeSort === 'avg' ? 'name' : 'avg'; render(); };
+  $('#newcol').onclick = () => newColumn(c, s);
+  $$('[data-exc]').forEach(b => b.onclick = () => { const g = db.grades.find(x => x.id === b.dataset.exc); excuseGrade(g); save(); toast('Entschuldigt – zählt nicht mehr'); render(); });
+  if (mode === 'list') renderGradeList(c, s, rows); else renderGradeTable(c, s, rows);
+}
+
+function cellHTML(gs) {
+  if (!gs.length) return '';
+  return gs.map(g => `<span class="${g.absent ? (g.excused ? 'exc' : 'abs') : ''} gv ${gradeClass(g)}">${esc(g.label)}</span>`).join(' ');
+}
+function renderGradeTable(c, s, rows) {
+  const half = viewHalf;
+  // Spaltenaufbau: Endnote | Halbjahr | je Kategorie: Ø + Einzelspalten (Gruppen enthalten ihre Unterkategorien)
+  const cols = [];
+  const addCat = (k, depth) => {
+    cols.push({ type: 'cat', cat: k, depth });
+    const kids = kidsOf(s, k.id);
+    if (kids.length) kids.forEach(x => addCat(x, depth + 1));
+    else columnsOf(s, k.id, half).forEach(col => cols.push({ type: 'col', col, k }));
+  };
+  topCats(s).forEach(k => addCat(k, 0));
+  const hue = i => [210, 50, 280, 120, 20, 330, 170, 90][i % 8];
+  const catHue = {}; s.cats.forEach((k, i) => { catHue[k.id] = hue(i); });
+  const head = `<tr><th class="sticky">Name</th><th class="avgc end">Endnote</th><th class="avgc">${half}. Hj</th>${cols.map(x => x.type === 'cat'
+    ? `<th class="avgc cath" style="--h:${catHue[x.cat.id]}" data-cath="${x.cat.id}" title="Gewicht ${x.cat.weight}">${'↳'.repeat(x.depth)}${esc(x.cat.name)}<small>⚖ ${x.cat.weight}${x.cat.id === s.absentCat ? ' · ✗=6' : ''}</small></th>`
+    : `<th class="colh" style="--h:${catHue[x.k.id]}" data-col="${x.k.id}|${x.col.date}|${esc(x.col.kind)}">${fmtDate(x.col.date).slice(0, 5)}${x.col.kind ? `<small>${esc(x.col.kind)}</small>` : ''}</th>`).join('')}</tr>`;
+  const body = rows.map(({ st, a }) => {
+    const gs = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && halfOf(g.date) === half);
+    return `<tr><th class="sticky stu" data-id="${st.id}">${esc(st.last)}<small>${esc(st.first)}</small></th>
+      <td class="avgc end">${avgHTML(a.total)}</td><td class="avgc">${avgHTML(a.half)}</td>
+      ${cols.map(x => x.type === 'cat' ? `<td class="avgc cath" style="--h:${catHue[x.cat.id]}">${avgHTML(a.per[x.cat.id])}</td>`
+        : `<td class="gc" data-cell="${st.id}|${x.k.id}|${x.col.date}|${esc(x.col.kind)}">${cellHTML(gs.filter(g => inCol(g, x.col)))}</td>`).join('')}</tr>`;
+  }).join('');
+  $('#gbody').innerHTML = `<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap"><table class="gtab">${head}${body}</table></div></div>
+    <p class="muted">Zelle antippen = Note ändern · Spaltenkopf antippen = Notenreihe für alle · Kategorie antippen = neue Spalte. ✗ = unentschuldigt gefehlt (6), / = entschuldigt.</p>`;
+  $$('.gtab .stu').forEach(el => el.onclick = () => openStudent(el.dataset.id));
+  $$('.gtab [data-cell]').forEach(el => el.onclick = () => { const [sid, cat, date, kind] = el.dataset.cell.split('|'); openCell(c, s, sid, { cat, date, kind }); });
+  $$('.gtab [data-col]').forEach(el => el.onclick = () => { const [cat, date, kind] = el.dataset.col.split('|'); gradeRun(c, s, { cat, date, kind }); });
+  $$('.gtab [data-cath]').forEach(el => el.onclick = () => { if (kidsOf(s, el.dataset.cath).length) return; newColumn(c, s, el.dataset.cath); });
+}
+function renderGradeList(c, s, rows) {
+  $('#gbody').innerHTML = `<div class="card" style="padding:4px 12px"><ul class="list">${rows.map(({ st, a }) => {
+    const gs = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && halfOf(g.date) === viewHalf).sort((x, y) => x.date.localeCompare(y.date)).slice(-12);
+    return `<li class="stu" data-id="${st.id}"><div class="grow"><div class="name">${esc(st.last)}, ${esc(st.first)}</div>
+      <div class="chips">${gs.map(g => `<span class="g ${gradeClass(g)} ${g.absent && !g.excused ? 'abs' : ''}" title="${esc(catName(s, g.cat))} ${fmtDate(g.date)}">${esc(g.label)}</span>`).join('') || '<span class="muted">keine Noten</span>'}</div></div>
+      <div class="avg">${avgHTML(a.total)}<div class="muted">${topCats(s).map(k => esc(k.name.slice(0, 3)) + ' ' + gradeSym(a.per[k.id])).join(' · ')}</div></div></li>`;
+  }).join('')}</ul></div>
+  <p class="muted">Tippe auf einen Namen, um Noten einzutragen.</p>`;
+  $$('#gbody .stu').forEach(li => li.onclick = () => openStudent(li.dataset.id));
+}
+
+// Notenblock (Ziffern, +/−, gefehlt, entschuldigt) – gemeinsam für Zelle, Notenreihe und Schülerblatt
+function padHTML(sel) {
+  return `<div class="pad">${[1, 2, 3, 4, 5, 6].map(n => `<button data-n="${n}" class="${sel && sel.num === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="mods"><button data-m="+">${'+'}</button><button data-m="">glatt</button><button data-m="-">−</button></div>
+    <div class="mods" style="margin-top:6px"><button data-abs="1" class="absbtn">✗ gefehlt (6)</button><button data-exc="1">/ entschuldigt</button><button data-clear="1">leer</button></div>`;
+}
+// Liest Ziffer + Tendenz: Ziffer antippen speichert sofort „glatt“, +/− ändert die zuletzt getippte Ziffer
+function bindPad(root, onGrade) {
+  let last = null;
+  $$('[data-n]', root).forEach(b => b.onclick = () => { last = +b.dataset.n; onGrade({ num: last, mod: '' }); });
+  $$('[data-m]', root).forEach(b => b.onclick = () => { if (last != null) onGrade({ num: last, mod: b.dataset.m, adjust: true }); });
+  $('[data-abs]', root).onclick = () => onGrade({ absent: true });
+  $('[data-exc]', root).onclick = () => onGrade({ excused: true });
+  $('[data-clear]', root).onclick = () => onGrade({ clear: true });
+}
+function gradeFrom(p) {
+  if (p.absent) return { value: 6, label: '6', absent: true, excused: false };
+  if (p.excused) return { value: null, label: '/', absent: true, excused: true };
+  return { value: P.gradeValue(p.num, p.mod, db.settings.tendency), label: p.num + p.mod, absent: false, excused: false };
+}
+// Note für Schüler in einer Spalte setzen (ersetzt vorhandene Note dieser Spalte)
+function setCell(c, s, sid, col, p) {
+  db.grades = db.grades.filter(g => !(g.studentId === sid && g.subjectId === s.id && inCol(g, col)));
+  if (!p.clear) db.grades.push(Object.assign({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat: col.cat, kind: col.kind || '', date: col.date, src: 'manual' }, gradeFrom(p)));
+  save();
+}
+function sheet(html, onClose) {
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.innerHTML = `<div class="inner">${html}</div>`;
+  const close = () => { sh.remove(); onClose ? onClose() : render(); };
+  sh.addEventListener('click', e => { if (e.target === sh) close(); });
+  document.body.appendChild(sh); return { sh, close };
+}
+function openCell(c, s, sid, col) {
+  const st = stuById(sid);
+  const cur = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col));
+  const { sh, close } = sheet(`<div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))}</h2><button class="btn small" data-x>Fertig</button></div>
+    <p class="muted">${esc(catName(s, col.cat))} · ${fmtDate(col.date)}${col.kind ? ' · ' + esc(col.kind) : ''} · jetzt: <b id="curv">${cur.map(g => esc(g.label)).join(' ') || 'leer'}</b></p>${padHTML()}`);
+  $('[data-x]', sh).onclick = close;
+  bindPad(sh, p => { setCell(c, s, sid, col, p); const now = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col)); $('#curv', sh).textContent = now.map(g => g.label).join(' ') || 'leer'; if (!p.num || p.adjust) setTimeout(close, 250); });
+}
+// Neue Spalte: Kategorie, Datum, Bezeichnung → danach Notenreihe
+function newColumn(c, s, catId) {
+  const leaves = leafCats(s);
+  const def = catId || (db.settings.lastCat || {})[s.id] || leaves[0].id;
+  const { sh, close } = sheet(`<h2>Neue Spalte · ${esc(label(c, s))}</h2>
+    <div class="tabs">${leaves.map(k => `<button data-cat="${k.id}" class="${k.id === def ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
+    <div class="row"><input type="date" id="ncd" value="${todayISO()}"><input type="text" id="nck" class="grow" placeholder="Bezeichnung (optional, z. B. Potenzen und Wurzeln)"></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary grow" id="ncgo">Noten eintragen ▶</button><button class="btn" data-x>Abbrechen</button></div>`);
+  let cat = def;
+  $$('[data-cat]', sh).forEach(b => b.onclick = () => { cat = b.dataset.cat; $$('[data-cat]', sh).forEach(x => x.classList.toggle('on', x === b)); });
+  $('[data-x]', sh).onclick = close;
+  $('#ncgo', sh).onclick = () => { const col = { cat, date: $('#ncd', sh).value || todayISO(), kind: $('#nck', sh).value.trim() }; sh.remove(); gradeRun(c, s, col); };
+}
+// Notenreihe: alle Schüler nacheinander für eine Spalte
+function gradeRun(c, s, col) {
+  const list = courseStudents(c, s); let i = 0;
+  db.settings.lastCat = Object.assign({}, db.settings.lastCat, { [s.id]: col.cat }); save();
+  const { sh, close } = sheet('');
+  const draw = () => {
+    if (i >= list.length) { close(); toast('Notenreihe fertig'); return; }
+    const st = list[i], cur = db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && inCol(g, col));
+    $('.inner', sh).innerHTML = `<div class="row"><span class="muted grow">${esc(catName(s, col.cat))} · ${fmtDate(col.date)}${col.kind ? ' · ' + esc(col.kind) : ''}</span><span class="muted">${i + 1}/${list.length}</span><button class="btn small" data-x>Fertig</button></div>
+      <h2 style="font-size:24px;margin:10px 0 2px">${esc(st.first)} ${esc(st.last)}</h2>
+      <p class="muted" style="margin:0">bisher: <b id="runcur">${cur.map(g => esc(g.label)).join(' ') || '–'}</b></p>${padHTML()}
+      <div class="row" style="margin-top:10px"><button class="btn" id="rb" ${i ? '' : 'disabled'}>◀ zurück</button><span class="grow"></span><button class="btn" id="rn">weiter ▶</button></div>
+      <p class="muted">Ziffer tippen = speichern & weiter. Für 2+ / 2− danach + oder − tippen.</p>`;
+    $('[data-x]', sh).onclick = close;
+    $('#rb', sh).onclick = () => { i = Math.max(0, i - 1); draw(); };
+    $('#rn', sh).onclick = () => { i++; draw(); };
+    // Ziffer speichert sofort und springt nach kurzer Pause weiter – außer es folgt noch + oder −
+    let timer = null, num = null;
+    const next = () => { clearTimeout(timer); i++; draw(); };
+    $$('[data-n]', sh).forEach(b => b.onclick = () => {
+      num = +b.dataset.n; setCell(c, s, st.id, col, { num, mod: '' }); $('#runcur', sh).textContent = num;
+      clearTimeout(timer); timer = setTimeout(next, 900);
+    });
+    $$('[data-m]', sh).forEach(b => b.onclick = () => { if (num == null) return; setCell(c, s, st.id, col, { num, mod: b.dataset.m }); next(); });
+    $('[data-abs]', sh).onclick = () => { setCell(c, s, st.id, col, { absent: true }); next(); };
+    $('[data-exc]', sh).onclick = () => { setCell(c, s, st.id, col, { excused: true }); next(); };
+    $('[data-clear]', sh).onclick = () => { setCell(c, s, st.id, col, { clear: true }); next(); };
+  };
+  draw();
 }
 
 function openStudent(sid) {
   const c = cls(), s = subj(), st = stuById(sid);
   const lastCat = (db.settings.lastCat || {})[s.id];
-  let num = null, mod = '', cat = s.cats.some(k => k.id === lastCat) ? lastCat : s.cats[0]?.id;
+  const leaves = leafCats(s);
+  let cat = leaves.some(k => k.id === lastCat) ? lastCat : leaves[0]?.id, lastId = null;
   const sh = document.createElement('div'); sh.className = 'sheet';
   const draw = () => {
     const a = averages(sid, s);
     const gs = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id).sort((x, y) => y.date.localeCompare(x.date));
     const notes = db.notes.filter(n => n.studentId === sid).sort((x, y) => y.date.localeCompare(x.date));
-    const others = graded(c).filter(x => x.id !== s.id).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
+    const others = graded(c).filter(x => x.id !== s.id && (!x.members || x.members.includes(sid))).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
     sh.innerHTML = `<div class="inner">
       <div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))} <span class="muted" style="font-weight:400">· ${esc(s.name)}</span></h2><button class="btn small" data-x>Schließen</button></div>
-      <p class="muted">Ø ${esc(s.name)} <b>${fmtNum(a.total)}</b> · ${s.cats.map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}
-      ${others.length ? '<br>Andere Fächer: ' + others.map(o => esc(o.x.name) + ' ' + fmtNum(o.t)).join(' · ') : ''}</p>
-      <div class="tabs">${s.cats.map(k => `<button data-cat="${k.id}" class="${k.id === cat ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
-      <div class="pad">${[1, 2, 3, 4, 5, 6].map(n => `<button data-n="${n}" class="${num === n ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="mods"><button data-m="+" class="${mod === '+' ? 'on' : ''}">+</button><button data-m="" class="${mod === '' ? 'on' : ''}">glatt</button><button data-m="-" class="${mod === '-' ? 'on' : ''}">−</button></div>
-      <div class="row" style="margin-top:10px"><input type="text" id="gk" class="grow" placeholder="Bezeichnung (optional, z. B. Test Bruchrechnung)"><input type="date" id="gd" value="${todayISO()}"></div>
-      <div class="row" style="margin-top:10px"><button class="btn primary grow" id="gs" ${num ? '' : 'disabled'}>Note ${num ? num + mod : ''} speichern</button></div>
+      <p class="muted">Endnote <b>${gradeSym(a.total)}</b> (${fmtNum(a.total)}) · 1. Hj ${fmtNum(a.h1)} · 2. Hj ${fmtNum(a.h2)}<br>${topCats(s).map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}
+      ${others.length ? '<br>Andere Fächer: ' + others.map(o => esc(o.x.name) + ' ' + gradeSym(o.t)).join(' · ') : ''}</p>
+      <div class="tabs">${leaves.map(k => `<button data-cat="${k.id}" class="${k.id === cat ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row"><input type="text" id="gk" class="grow" placeholder="Bezeichnung (optional)"><input type="date" id="gd" value="${todayISO()}"></div>
+      ${padHTML()}
       <h3 style="font-size:15px;margin:18px 0 6px">Noten in ${esc(s.name)}</h3>
-      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g.value)}">${esc(g.label)}</span></td><td>${esc(catName(s, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}</td><td class="muted">${fmtDate(g.date)}</td><td style="text-align:right"><button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
+      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g)}">${esc(g.label)}</span></td><td>${esc(catName(s, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}${g.absent ? (g.excused ? ' · <span class="tag ok">entschuldigt</span>' : ' · <span class="tag bad">unentsch. gefehlt</span>') : ''}</td><td class="muted">${fmtDate(g.date)}</td>
+        <td style="text-align:right;white-space:nowrap">${g.absent ? `<button class="btn small" data-tog="${g.id}">${g.excused ? '→ 6' : '→ /'}</button>` : ''}<button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
       <h3 style="font-size:15px;margin:18px 0 6px">Bemerkungen</h3>
       ${notes.map(n => { const ns = subjById(c, n.subjectId); return `<div class="row" style="margin-bottom:4px"><span class="muted">${fmtDate(n.date)}${ns ? ' · ' + esc(ns.name) : ''}</span><span class="grow">${esc(n.text)}</span><button class="btn small danger" data-deln="${n.id}">✕</button></div>`; }).join('')}
       <div class="row"><input type="text" id="nt" class="grow" placeholder="Neue Bemerkung"><button class="btn" id="ns">＋</button></div>
     </div>`;
     $('[data-x]', sh).onclick = () => { sh.remove(); render(); };
     $$('[data-cat]', sh).forEach(b => b.onclick = () => { cat = b.dataset.cat; draw(); });
-    $$('[data-n]', sh).forEach(b => b.onclick = () => { num = +b.dataset.n; draw(); });
-    $$('[data-m]', sh).forEach(b => b.onclick = () => { mod = b.dataset.m; draw(); });
-    $('#gs', sh).onclick = () => {
-      db.grades.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat, value: P.gradeValue(num, mod, db.settings.tendency), label: num + mod, kind: $('#gk', sh).value.trim(), date: $('#gd', sh).value || todayISO(), src: 'manual' });
-      db.settings.lastCat = Object.assign({}, db.settings.lastCat, { [s.id]: cat });
-      save(); toast(`${num}${mod} für ${st.first} gespeichert`); num = null; mod = ''; draw();
+    // Ziffer = neue Note; + / − ändert die gerade eingetragene Note; „leer“ nimmt sie zurück
+    const add = p => {
+      const g = Object.assign({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat, kind: $('#gk', sh).value.trim(), date: $('#gd', sh).value || todayISO(), src: 'manual' }, gradeFrom(p));
+      db.grades.push(g); db.settings.lastCat = Object.assign({}, db.settings.lastCat, { [s.id]: cat });
+      save(); toast(`${g.label} für ${st.first} gespeichert`); return g;
     };
+    $$('[data-n]', sh).forEach(b => b.onclick = () => { lastId = add({ num: +b.dataset.n, mod: '' }).id; draw(); });
+    $$('[data-m]', sh).forEach(b => b.onclick = () => {
+      const g = db.grades.find(x => x.id === lastId); if (!g || g.absent) return;
+      Object.assign(g, gradeFrom({ num: parseInt(g.label, 10), mod: b.dataset.m })); save(); draw();
+    });
+    $('[data-abs]', sh).onclick = () => { add({ absent: true }); lastId = null; draw(); };
+    $('[data-exc]', sh).onclick = () => { add({ excused: true }); lastId = null; draw(); };
+    $('[data-clear]', sh).onclick = () => { if (lastId) { db.grades = db.grades.filter(g => g.id !== lastId); lastId = null; save(); draw(); } };
+    $$('[data-tog]', sh).forEach(b => b.onclick = () => { const g = db.grades.find(x => x.id === b.dataset.tog); g.excused ? unexcuseGrade(g) : excuseGrade(g); save(); draw(); });
     $$('[data-del]', sh).forEach(b => b.onclick = () => { if (confirm('Note löschen?')) { db.grades = db.grades.filter(g => g.id !== b.dataset.del); save(); draw(); } });
     $$('[data-deln]', sh).forEach(b => b.onclick = () => { db.notes = db.notes.filter(n => n.id !== b.dataset.deln); save(); draw(); });
     $('#ns', sh).onclick = () => { const t = $('#nt', sh).value.trim(); if (!t) return; db.notes.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, date: todayISO(), text: t }); save(); draw(); };
@@ -212,16 +423,17 @@ function renderStudents() {
   const c = cls(), s = subj(); const list = studentsOf(c.id);
   $('#view').innerHTML = `
     <div class="card"><h2>Fächer in der ${esc(c.name)}</h2>
-      <ul class="list">${c.subjects.map(x => `<li><span class="grow"><span class="name">${esc(x.name)}</span>${x.aliases && x.aliases.length ? ` <span class="muted">(${esc(x.aliases.join(', '))})</span>` : ''}
-        <span class="muted">· ${x.plain ? 'nur Stundenplan' : db.grades.filter(g => g.subjectId === x.id).length + ' Noten'}</span></span>
+      <ul class="list">${c.subjects.map(x => `<li style="flex-wrap:wrap"><span class="grow" style="min-width:100%"><span class="name">${esc(x.name)}</span>
+        <span class="muted">· ${x.plain ? 'nur Stundenplan' : db.grades.filter(g => g.subjectId === x.id).length + ' Noten'}${x.aliases && x.aliases.length ? ` · Diktat auch: ${esc(x.aliases.join(', '))}` : ''}</span></span>
         ${x.plain ? '' : x.id === s?.id ? '<span class="tag ok">gewählt</span>' : `<button class="btn small" data-pick="${x.id}">wählen</button>`}
+        ${x.plain ? '' : `<button class="btn small" data-mem="${x.id}" title="Teilnehmer">👥 ${x.members ? x.members.length : 'alle'}</button>`}
         <button class="btn small" data-plain="${x.id}" title="Mit Noten / nur im Stundenplan">${x.plain ? '📅' : '📊'}</button>
         <button class="btn small" data-sed="${x.id}">✎</button><button class="btn small danger" data-srm="${x.id}">✕</button></li>`).join('') || '<li class="muted">Noch kein Fach.</li>'}</ul>
       <div class="row" style="margin-top:10px"><button class="btn" id="sadd">＋ Fach hinzufügen</button></div>
-      <p class="muted">📊 = mit Noten · 📅 = nur im Stundenplan (z. B. Klassenlehrerstunde) – antippen zum Umschalten.</p>
+      <p class="muted">👥 = Teilnehmer (z. B. Technik nur mit einem Teil der Klasse) · 📊 = mit Noten · 📅 = nur im Stundenplan (z. B. Klassenlehrerstunde).</p>
     </div>
     <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
-      <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse.</p>
+      <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse – Kurse mit nur einem Teil der Klasse über 👥 einschränken.</p>
       <ul class="list">${list.map(st => `<li><span class="grow"><span class="name">${esc(st.last)}, ${esc(st.first)}</span>${st.nick ? ` <span class="muted">„${esc(st.nick)}“</span>` : ''}</span>
         <button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
       <div class="row" style="margin-top:10px"><input type="text" id="sf" class="grow" placeholder="Vorname"><input type="text" id="sl" class="grow" placeholder="Nachname"><button class="btn primary" id="sa">＋</button></div>
@@ -231,11 +443,15 @@ function renderStudents() {
       <textarea id="bulk" placeholder="Müller, Max&#10;Schmidt, Lisa"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bi">Importieren</button><label class="btn">CSV-Datei …<input type="file" id="bf" accept=".csv,.txt" hidden></label></div>
     </div>
-    ${s ? `<div class="card"><h2>Gewichtung ${esc(label(c, s))}</h2>
-      <table class="grid"><tr><th>Kategorie</th><th>Gewicht %</th><th>Sprach-Stichwörter</th><th></th></tr>
-      ${s.cats.map((k, i) => `<tr><td><input type="text" data-cn="${i}" value="${esc(k.name)}" style="width:110px"></td><td><input type="number" data-cw="${i}" value="${k.weight}" style="width:70px"></td><td><input type="text" data-ck="${i}" value="${esc((k.keywords || []).join(', '))}" style="width:100%"></td><td>${s.cats.length > 1 ? `<button class="btn small danger" data-cr="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
+    ${s ? `<div class="card"><h2>Bewertung ${esc(label(c, s))}</h2>
+      <div class="row" style="margin-bottom:8px"><span class="muted">Vorlage:</span><select id="schemeSel" class="grow"><option value="">— Vorlage anwenden … —</option>${Object.entries(SCHEMES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('')}</select></div>
+      <div style="overflow-x:auto"><table class="grid"><tr><th>Kategorie</th><th>Gewicht</th><th>gehört zu</th><th title="Unentschuldigtes Fehlen wird hier als 6 eingetragen">✗=6</th><th>Sprach-Stichwörter</th><th></th></tr>
+      ${s.cats.map((k, i) => `<tr><td><input type="text" data-cn="${i}" value="${esc(k.name)}" style="width:130px"></td><td><input type="number" min="0" step="1" data-cw="${i}" value="${k.weight}" style="width:58px"></td>
+        <td><select data-cp="${i}"><option value="">—</option>${s.cats.filter(x => x !== k && !x.parent).map(x => `<option value="${x.id}" ${k.parent === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>
+        <td style="text-align:center">${kidsOf(s, k.id).length ? '' : `<input type="radio" name="absc" data-ca="${i}" ${s.absentCat === k.id ? 'checked' : ''}>`}</td>
+        <td><input type="text" data-ck="${i}" value="${esc((k.keywords || []).join(', '))}" style="min-width:140px;width:100%"></td><td>${s.cats.length > 1 ? `<button class="btn small danger" data-cr="${i}">✕</button>` : ''}</td></tr>`).join('')}</table></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="ca">＋ Kategorie</button><button class="btn primary" id="csave">Speichern</button><button class="btn" id="ccopy">Auf ${esc(s.name)} in allen Klassen übertragen</button></div>
-      <p class="muted">Die Stichwörter erkennt das Diktat, z. B. „Max Test 2“ → Kategorie mit Stichwort „test“.</p>
+      <p class="muted">Gewichte sind Verhältnisse (z. B. 3 : 1 : 4). „gehört zu“ bildet Gruppen wie „Sonstige Mitarbeit“. ✗=6: dort landet die 6 bei unentschuldigtem Fehlen. Die Stichwörter erkennt das Diktat („Max Test 2“).</p>
     </div>` : ''}
     <div class="card"><h2>Klasse</h2>
       <div class="row"><input type="text" id="cn" value="${esc(c.name)}" class="grow" style="min-width:140px"><button class="btn" id="cren">Umbenennen</button><button class="btn danger" id="cdel">Klasse löschen</button></div>
@@ -246,6 +462,7 @@ function renderStudents() {
   // Fächer
   $('#sadd').onclick = () => addSubject(c);
   $$('[data-pick]').forEach(b => b.onclick = () => { select(c.id, b.dataset.pick); render(); });
+  $$('[data-mem]').forEach(b => b.onclick = () => editMembers(c, subjById(c, b.dataset.mem)));
   $$('[data-plain]').forEach(b => b.onclick = () => { const x = subjById(c, b.dataset.plain); x.plain = !x.plain; if (x.plain && db.settings.currentSubject === x.id) db.settings.currentSubject = graded(c)[0]?.id || null; save(); render(); });
   $$('[data-sed]').forEach(b => b.onclick = () => {
     const x = subjById(c, b.dataset.sed);
@@ -289,19 +506,37 @@ function renderStudents() {
   $('#bi').onclick = () => importText($('#bulk').value);
   $('#bf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f, 'utf-8'); };
 
-  // Gewichtung
+  // Bewertung
   if (s) {
-    const readCats = () => s.cats.forEach((k, i) => { k.name = $(`[data-cn="${i}"]`).value.trim() || k.name; k.weight = +$(`[data-cw="${i}"]`).value || 0; k.keywords = $(`[data-ck="${i}"]`).value.split(',').map(x => P.fold(x)).filter(Boolean); });
-    $('#ca').onclick = () => { readCats(); s.cats.push({ id: uid(), name: 'Neu', weight: 0, keywords: [] }); save(); render(); };
-    $$('[data-cr]').forEach(b => b.onclick = () => { const k = s.cats[+b.dataset.cr]; if (db.grades.some(g => g.subjectId === s.id && g.cat === k.id) && !confirm('Es gibt Noten in dieser Kategorie. Trotzdem löschen?')) return; s.cats.splice(+b.dataset.cr, 1); save(); render(); });
-    $('#csave').onclick = () => { readCats(); save(); toast('Gewichtung gespeichert'); render(); };
+    const readCats = () => s.cats.forEach((k, i) => {
+      k.name = $(`[data-cn="${i}"]`).value.trim() || k.name; k.weight = Math.max(0, +$(`[data-cw="${i}"]`).value || 0);
+      k.keywords = $(`[data-ck="${i}"]`).value.split(',').map(x => P.fold(x)).filter(Boolean);
+      const p = $(`[data-cp="${i}"]`).value; if (p) k.parent = p; else delete k.parent;
+      const r = $(`[data-ca="${i}"]`); if (r && r.checked) s.absentCat = k.id;
+    });
+    $('#schemeSel').onchange = e => {
+      const key = e.target.value; if (!key) return;
+      const n = db.grades.filter(g => g.subjectId === s.id).length;
+      if (n && !confirm(`Es gibt schon ${n} Noten. Vorlage trotzdem anwenden? Noten in Kategorien, die es in der Vorlage nicht gibt, werden der ersten Kategorie zugeordnet.`)) { e.target.value = ''; return; }
+      const old = s.cats; applyScheme(s, key);
+      db.grades.filter(g => g.subjectId === s.id).forEach(g => { const nm = (old.find(k => k.id === g.cat) || {}).name; const hit = leafCats(s).find(k => P.fold(k.name) === P.fold(nm || '')); g.cat = hit ? hit.id : leafCats(s)[0].id; });
+      save(); toast('Vorlage angewendet'); render();
+    };
+    $('#ca').onclick = () => { readCats(); s.cats.push({ id: uid(), name: 'Neu', weight: 1, keywords: [] }); save(); render(); };
+    $$('[data-cr]').forEach(b => b.onclick = () => {
+      const k = s.cats[+b.dataset.cr]; if (db.grades.some(g => g.subjectId === s.id && g.cat === k.id) && !confirm('Es gibt Noten in dieser Kategorie. Trotzdem löschen?')) return;
+      s.cats.splice(+b.dataset.cr, 1); s.cats.forEach(x => { if (x.parent === k.id) delete x.parent; }); if (s.absentCat === k.id) s.absentCat = leafCats(s)[0]?.id; save(); render();
+    });
+    $('#csave').onclick = () => { readCats(); save(); toast('Bewertung gespeichert'); render(); };
     $('#ccopy').onclick = () => {
       readCats();
       const twins = db.classes.flatMap(x => x.subjects).filter(y => y !== s && P.fold(y.name) === P.fold(s.name));
       if (!twins.length) { save(); toast(`Kein anderes Fach „${s.name}“ gefunden.`); return; }
-      if (!confirm(`Gewichtung auf ${twins.length} weitere ${s.name}-Kurse übertragen? (Bestehende Noten bleiben, Kategorien werden über die Namen zugeordnet.)`)) return;
+      if (!confirm(`Bewertung auf ${twins.length} weitere ${s.name}-Kurse übertragen? (Bestehende Noten bleiben, Kategorien werden über die Namen zugeordnet.)`)) return;
       twins.forEach(t => {
-        t.cats = s.cats.map(k => { const old = t.cats.find(o => P.fold(o.name) === P.fold(k.name)); return Object.assign({}, k, { id: old ? old.id : k.id, keywords: k.keywords.slice() }); });
+        const map = {}; s.cats.forEach(k => { const old = t.cats.find(o => P.fold(o.name) === P.fold(k.name)); map[k.id] = old ? old.id : k.id; });
+        t.cats = s.cats.map(k => Object.assign({}, k, { id: map[k.id], parent: k.parent ? map[k.parent] : undefined, keywords: k.keywords.slice() }));
+        t.absentCat = map[s.absentCat];
       });
       save(); toast('Übertragen');
     };
@@ -319,6 +554,21 @@ function renderStudents() {
     db.timetable = db.timetable.filter(e => e.classId !== c.id);
     const n = db.classes[0]; select(n?.id || null, graded(n)[0]?.id || null); view = 'grades'; render();
   };
+}
+
+function editMembers(c, s) {
+  const all = studentsOf(c.id); let sel = new Set(s.members || all.map(x => x.id));
+  const { sh, close } = sheet('');
+  const draw = () => {
+    $('.inner', sh).innerHTML = `<div class="row"><h2 class="grow" style="margin:0">Teilnehmer ${esc(label(c, s))}</h2><button class="btn small primary" data-x>Fertig</button></div>
+      <p class="muted">${sel.size} von ${all.length} Schülern der ${esc(c.name)}. <button class="btn small" id="mall">alle</button> <button class="btn small" id="mnone">keine</button></p>
+      <ul class="list">${all.map(st => `<li><label class="row grow" style="cursor:pointer"><input type="checkbox" data-m="${st.id}" ${sel.has(st.id) ? 'checked' : ''}> <span class="grow">${esc(st.last)}, ${esc(st.first)}</span></label></li>`).join('') || '<li class="muted">Erst Schüler in der Klasse anlegen.</li>'}</ul>`;
+    $$('[data-m]', sh).forEach(cb => cb.onchange = () => { cb.checked ? sel.add(cb.dataset.m) : sel.delete(cb.dataset.m); $('.inner p', sh).firstChild.textContent = `${sel.size} von ${all.length} Schülern der ${c.name}. `; });
+    $('#mall', sh).onclick = () => { sel = new Set(all.map(x => x.id)); draw(); };
+    $('#mnone', sh).onclick = () => { sel = new Set(); draw(); };
+    $('[data-x]', sh).onclick = () => { s.members = sel.size === all.length ? null : [...sel]; save(); close(); };
+  };
+  draw();
 }
 
 // ---------- Stundenplan ----------
@@ -386,7 +636,26 @@ function ensureCourse(cname, sname, opts = {}) {
     c.subjects.push(s);
   } else if (opts.aliases) s.aliases = opts.aliases;
   if (opts.plain != null) s.plain = !!opts.plain;
+  if (opts.scheme && !db.grades.some(g => g.subjectId === s.id)) applyScheme(s, opts.scheme);
   return { c, s };
+}
+// Kursliste wie „Andere Kurse“ in TeacherTool: Farbe, Schülerzahl, Ø, nächste Stunde
+function nextLessonOf(cid, sid) {
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  for (let k = 0; k < 8; k++) {
+    const d = (now.getDay() + k) % 7, b = lessonsOn(d).find(x => x.classId === cid && x.subjectId === sid && (k > 0 || toMin(x.start) >= m));
+    if (b) { const dt = new Date(now); dt.setDate(dt.getDate() + k); return k === 0 ? `heute ${b.start}` : k === 1 ? `morgen ${b.start}` : `${DAYNAMES[d].slice(0, 2)}, ${dt.getDate()}.${dt.getMonth() + 1}.`; }
+  }
+  return '';
+}
+function courseOverview() {
+  const items = db.classes.flatMap(c => graded(c).map(s => ({ c, s }))); if (!items.length) return '';
+  return `<div class="card"><h2>Kurse</h2><ul class="list">${items.map(({ c, s }) => {
+    const st = courseStudents(c, s), av = st.map(x => averages(x.id, s).total).filter(v => v != null);
+    const avg = av.length ? av.reduce((a, b) => a + b, 0) / av.length : null, open = openAbsences(s).length;
+    return `<li class="stu" data-go="${c.id}|${s.id}" style="border-left:5px solid hsl(${hue(c.id)} 55% 55%);padding-left:10px"><span class="grow"><span class="name">${esc(s.name)} ${esc(c.name)}${c.own ? ' ★' : ''}</span>
+      <br><span class="muted">👥 ${st.length}${nextLessonOf(c.id, s.id) ? ' · 📅 ' + nextLessonOf(c.id, s.id) : ''}${open ? ` · <span style="color:var(--bad)">✗ ${open} offen</span>` : ''}</span></span><span class="avg">${avgHTML(avg)}</span></li>`;
+  }).join('')}</ul></div>`;
 }
 // Nächster Tag mit Unterricht (heute, falls noch etwas kommt)
 function nextSchoolDay() {
@@ -424,6 +693,7 @@ function renderPlan() {
         showToday && b === t.nowBlock ? '<span class="tag ok">jetzt</span>' : showToday && toMin(b.end) < m ? '<span class="tag">vorbei</span>' : '')).join('')}</ul>`
         : '<p class="muted">Noch kein Stundenplan eingetragen – unten auf „Bearbeiten“ tippen.</p>'}
     </div>
+    ${courseOverview()}
     <div class="card"><div class="row"><h2 class="grow" style="margin:0">Woche</h2><button class="btn small ${planEdit ? 'primary' : ''}" id="pedit">${planEdit ? 'Fertig' : '✎ Bearbeiten'}</button></div>
       ${planEdit ? '' : `<div style="overflow-x:auto;margin-top:10px"><table class="week"><tr><th></th>${[1, 2, 3, 4, 5].map(d => `<th class="${d === today ? 'today' : ''}">${DAYNAMES[d].slice(0, 2)}</th>`).join('')}</tr>
         ${rows.map(p => `<tr><th><b>${p.n}</b><span>${p.label ? esc(p.label) : p.start}</span></th>${[1, 2, 3, 4, 5].map(d => cell(d, p)).join('')}</tr>`).join('')}</table></div>
@@ -468,15 +738,18 @@ function renderPlan() {
   $('#prm').onclick = () => { readTimes(); const l = per.pop(); db.timetable = db.timetable.filter(x => x.period !== l.n); save(); render(); };
 }
 // Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
-// Format: {classes:[{name,short?,own?,aliases?,subjects:[{name,aliases?,plain?}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
+// Format: {classes:[{name,short?,own?,aliases?,was?,subjects:[{name,aliases?,plain?,scheme?}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
 function checkSetupLink() {
   const m = location.hash.match(/^#setup=(.+)$/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
   let d; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { toast('Einrichtungslink ist beschädigt.'); return; }
   const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0);
   if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return;
+  // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
+  (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
+    const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
   const ids = {};
-  (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
+  (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain, scheme: s.scheme }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
   if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1], label: p[2] || '' }));
   if (d.timetable) {
     const days = new Set(d.timetable.map(e => e[0]));
@@ -519,36 +792,50 @@ function listenOnce({ onInterim, continuous = true } = {}) {
 function stopListening() { if (rec) try { rec.stop(); } catch (e) {} }
 
 function ctx() {
-  return { classes: db.classes.map(c => Object.assign({}, c, { subjects: graded(c) })), students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
+  return { classes: db.classes.map(c => Object.assign({}, c, { subjects: graded(c).map(s => Object.assign({}, s, { cats: leafCats(s) })) })), students: db.students, currentClassId: db.settings.currentClass, currentSubjectId: subj()?.id,
     defaultCats: db.settings.lastCat || {}, preferClassIds: timetableNow().order, tendency: db.settings.tendency, today: todayISO() };
 }
 function parseText(t) {
   const r = P.parse(t, ctx());
-  // Fehlzeiten laufen über EduPage
-  const att = r.actions.filter(a => a.type === 'att' || a.type === 'excuse');
-  if (att.length) r.warnings.push('Fehlzeiten bitte in EduPage eintragen (' + att.map(a => stuById(a.studentId)?.first || '?').join(', ') + ').');
-  r.actions = r.actions.filter(a => a.type !== 'att' && a.type !== 'excuse');
+  const s = subjById(clsById(r.classId), r.subjectId);
+  const out = [];
+  for (const a of r.actions) {
+    if (a.type !== 'att') { out.push(a); continue; }
+    // „fehlt“ = 6 in der Fehlen-Kategorie des Fachs, „fehlt entschuldigt“ = „/“ (zählt nicht)
+    if (a.status === 'absent') out.push(Object.assign({}, a, { type: 'grade', cat: s && s.absentCat || a.cat, absent: true, excused: !!a.excused, value: a.excused ? null : 6, label: a.excused ? '/' : '6' }));
+    else if (a.status === 'late') out.push(Object.assign({}, a, { type: 'note', text: 'zu spät' + (a.minutes ? ` (${a.minutes} min)` : '') }));
+  }
+  r.actions = out;
   return r;
+}
+// „Ben entschuldigt“: alle unentschuldigten Fehl-6en des Tages (gesagtes Datum, sonst letzter Fehltag) werden zu „/“
+function excuseTargets(a) {
+  const mine = db.grades.filter(g => g.studentId === a.studentId && g.absent && !g.excused);
+  if (!mine.length) return [];
+  const day = a.date !== todayISO() || mine.some(g => g.date === a.date) ? a.date : mine.map(g => g.date).sort().pop();
+  return mine.filter(g => g.date === day);
 }
 function describe(a) {
   const st = stuById(a.studentId); const s = subjById(clsById(pending.classId), pending.subjectId);
   const who = st ? fullName(st) : (a.candidates.length > 1 ? 'Wer? ' + a.candidates.map(id => fullName(stuById(id))).join(' oder ') : '?');
   let what = '';
-  if (a.type === 'grade') what = `${catName(s, a.cat)}: ${a.label}`;
+  if (a.type === 'grade') what = a.absent ? (a.excused ? 'fehlt entschuldigt (zählt nicht)' : `fehlt unentschuldigt: 6 in ${catName(s, a.cat)}`) : `${catName(s, a.cat)}: ${a.label}`;
   if (a.type === 'note') what = 'Bemerkung: ' + a.text;
+  if (a.type === 'excuse') { const t = st ? excuseTargets(a) : []; what = t.length ? `entschuldigt: ${t.length === 1 ? 'die Fehl-6' : t.length + ' Fehl-6'} vom ${fmtDate(t[0].date)} ${t.length === 1 ? 'zählt' : 'zählen'} nicht mehr` : 'entschuldigt – keine offene Fehl-6 gefunden'; }
   return { who, what };
 }
 function spokenSummary() {
   if (!pending.actions.length) return 'Ich habe nichts erkannt.';
   const c = clsById(pending.classId), s = subjById(c, pending.subjectId);
-  return `${c.name}, ${s.name}. ` + pending.actions.map(a => { const d = describe(a); return `${d.who}, ${d.what.replace(/(\d)\+/g, '$1 plus').replace(/(\d)-(?!\d)/g, '$1 minus').replace(/(\d)-(\d)/g, '$1 bis $2')}`; }).join('. ') + '.';
+  return `${c.name}, ${s.name}. ` + pending.actions.map(a => { const d = describe(a); return `${d.who}, ${d.what.replace(/(\d)\+/g, '$1 plus').replace(/(\d)-(?!\d)/g, '$1 minus').replace(/(\d)-(\d)/g, '$1 bis $2').replace(/Fehl-6/g, 'Fehlstunden')}`; }).join('. ') + '.';
 }
 function commit() {
   let n = 0;
   for (const a of pending.actions) {
     if (!a.studentId) continue;
-    if (a.type === 'grade') db.grades.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, cat: a.cat, value: a.value, label: a.label, kind: '', date: a.date, src: 'voice' });
+    if (a.type === 'grade') db.grades.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, cat: a.cat, value: a.value, label: a.label, kind: '', date: a.date, src: 'voice', absent: !!a.absent, excused: !!a.excused });
     if (a.type === 'note') db.notes.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, date: a.date, text: a.text });
+    if (a.type === 'excuse') excuseTargets(a).forEach(excuseGrade);
     n++;
   }
   if (pending.classId) select(pending.classId, pending.subjectId);
@@ -574,9 +861,10 @@ function renderVoice() {
         <li><code>${esc(otherClass ? otherClass.name : '8a')} ${esc(graded(otherClass || c)[0]?.name || 'Deutsch')} mündlich: Max zwei plus, Lisa eins minus</code></li>
         <li><code>Technik: Max Test 3-</code> – ein Fach, das es nur in einer Klasse gibt, reicht als Angabe</li>
         <li><code>Sophie Test 3-</code> · <code>Emre Referat zwei bis drei</code></li>
+        <li><code>Ben fehlt</code> → 6 · <code>Ben fehlt entschuldigt</code> → / · später <code>Ben entschuldigt</code> → die 6 zählt nicht mehr</li>
         <li><code>Mia Hausaufgaben vergessen</code> · <code>Tim Notiz hat toll präsentiert</code></li>
       </ul>
-      <p class="muted">Nennst du nur die Klasse, nimmt die App das gleiche Fach wie zuletzt (falls es das dort gibt). Ohne Kategorie-Stichwort wird die zuletzt genutzte Kategorie des Fachs verwendet. Vor dem Speichern siehst/hörst du immer eine Zusammenfassung. Fehlzeiten trägst du wie gewohnt in EduPage ein.</p>
+      <p class="muted">Nennst du nur die Klasse, nimmt die App das gleiche Fach wie zuletzt (falls es das dort gibt). Ohne Kategorie-Stichwort wird die zuletzt genutzte Kategorie des Fachs verwendet. Vor dem Speichern siehst/hörst du immer eine Zusammenfassung. Die Fehlzeit selbst trägst du wie gewohnt in EduPage ein.</p>
     </div>`;
   $('#mic').onclick = toggleRec;
   $('#tp').onclick = () => { finalText = $('#ti').value; handleText(finalText); };
@@ -718,17 +1006,17 @@ function download(name, content, type) {
 const csvJoin = rows => '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
 function exportCSV(c, s) {
   if (!s) return;
-  const head = ['Nachname', 'Vorname', ...s.cats.map(k => 'Noten ' + k.name), ...s.cats.map(k => 'Ø ' + k.name), 'Ø gesamt'];
-  const rows = studentsOf(c.id).map(st => {
+  const head = ['Nachname', 'Vorname', ...leafCats(s).map(k => 'Noten ' + k.name), ...s.cats.map(k => 'Ø ' + k.name), 'Ø 1. Hj', 'Ø 2. Hj', 'Endnote', 'Endnote (Zeichen)'];
+  const rows = courseStudents(c, s).map(st => {
     const a = averages(st.id, s);
-    return [st.last, st.first, ...s.cats.map(k => db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && g.cat === k.id).sort((x, y) => x.date.localeCompare(y.date)).map(g => g.label).join(' ')),
-      ...s.cats.map(k => fmtNum(a.per[k.id])), fmtNum(a.total)];
+    return [st.last, st.first, ...leafCats(s).map(k => db.grades.filter(g => g.studentId === st.id && g.subjectId === s.id && g.cat === k.id).sort((x, y) => x.date.localeCompare(y.date)).map(g => g.label).join(' ')),
+      ...s.cats.map(k => fmtNum(a.per[k.id])), fmtNum(a.h1), fmtNum(a.h2), fmtNum(a.total), gradeSym(a.total)];
   });
   download(`noten-${c.name}-${s.name}-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
 }
 function exportClassCSV(c) {
   const head = ['Nachname', 'Vorname', ...graded(c).map(s => 'Ø ' + s.name)];
-  const rows = studentsOf(c.id).map(st => [st.last, st.first, ...graded(c).map(s => fmtNum(averages(st.id, s).total))]);
+  const rows = studentsOf(c.id).map(st => [st.last, st.first, ...graded(c).map(s => s.members && !s.members.includes(st.id) ? '' : fmtNum(averages(st.id, s).total))]);
   download(`noten-${c.name}-alle-faecher-${todayISO()}.csv`, csvJoin([head, ...rows]), 'text/csv');
 }
 function loadDemo() {
@@ -740,7 +1028,8 @@ function loadDemo() {
       const st = { id: uid(), classId: c.id, first: f, last: l }; db.students.push(st);
       c.subjects.forEach((s, si) => {
         const base = 1.5 + ((i + si * 2) % 5) * 0.7;
-        [['schriftlich', -20], ['muendlich', -14], ['muendlich', -6], ['schriftlich', -3]].forEach(([cat, d], j) => {
+        const lv = leafCats(s);
+        [[0, -20], [1, -14], [1, -6], [0, -3]].forEach(([ci, d], j) => { const cat = lv[ci % lv.length].id;
           const n = Math.min(6, Math.max(1, Math.round(base + ((i + j) % 3 - 1) * 0.6))); const mod = ['', '+', '-'][(i + j) % 3];
           db.grades.push({ id: uid(), studentId: st.id, classId: c.id, subjectId: s.id, cat, value: P.gradeValue(n, mod, db.settings.tendency), label: n + mod, kind: '', date: shift(t, d - si), src: 'manual' });
         });

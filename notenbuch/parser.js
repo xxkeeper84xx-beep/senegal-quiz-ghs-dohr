@@ -201,7 +201,8 @@
     };
 
     // Namens-Anker finden
-    const students = (ctx.students || []).filter(s => s.classId === classId)
+    const members = subject.members ? new Set(subject.members) : null;
+    const students = (ctx.students || []).filter(s => s.classId === classId && (!members || members.has(s.id)))
       .map(s => ({ s, first: fold(s.first), last: fold(s.last), nick: fold(s.nick) }));
     const isKeyword = f => /^\d/.test(f) || PLUS.has(f) || MINUS.has(f) || ABSENT.has(f) || LATE.has(f) || EXCUSED.has(f) ||
       UNEXCUSED.has(f) || MINUTES.has(f) || NOTE_START.has(f) || STOP.has(f) || PRESENT.has(f) || catOf(f) || f === 'bis' || f.length < 2;
