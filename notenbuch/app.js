@@ -395,6 +395,8 @@ let driving = false;
 function startDrive() {
   if (!SR) { toast('Spracherkennung nicht verfügbar.'); return; }
   driving = true;
+  // iPhone/Safari: Sprachausgabe muss einmal durch ein Antippen freigeschaltet werden
+  try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   const d = document.createElement('div'); d.className = 'drive'; d.id = 'drv';
   d.innerHTML = `<div class="status" id="ds">Tippe auf den Knopf und sprich</div>
     <button class="bigmic" id="dm">🎙️</button><div class="say" id="dt">Klasse: ${esc(cls()?.name || '')}</div>
