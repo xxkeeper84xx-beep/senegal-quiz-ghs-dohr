@@ -1,7 +1,7 @@
 # 📒 Notenbuch – Noten per Sprache
 
 Eine schlanke Notenverwaltung für Lehrkräfte im Stil klassischer Lehrer-Apps, mit **Spracheingabe**:
-Noten, Fehlzeiten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im Auto.
+Noten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im Auto.
 
 ## Funktionen
 - Beliebig viele **Klassen**, jede mit beliebig vielen **Fächern** (z. B. 7b · Mathe, 7b · Physik, 9a · Deutsch).
