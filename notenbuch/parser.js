@@ -202,7 +202,8 @@
 
     // Namens-Anker finden
     const members = subject.members ? new Set(subject.members) : null;
-    const students = (ctx.students || []).filter(s => s.classId === classId && (!members || members.has(s.id)))
+    const inCourse = id => !members || members.has(id);
+    const students = (ctx.students || []).filter(s => s.classId === classId)
       .map(s => ({ s, first: fold(s.first), last: fold(s.last), nick: fold(s.nick) }));
     const isKeyword = f => /^\d/.test(f) || PLUS.has(f) || MINUS.has(f) || ABSENT.has(f) || LATE.has(f) || EXCUSED.has(f) ||
       UNEXCUSED.has(f) || MINUTES.has(f) || NOTE_START.has(f) || STOP.has(f) || PRESENT.has(f) || catOf(f) || f === 'bis' || f.length < 2;
@@ -231,15 +232,20 @@
             (similarity(a, st.last) + similarity(b, st.first)) / 2);
           if (sc >= 0.82 && (!best || sc > best.sc)) best = { st, sc };
         }
-        if (best) { anchors.push({ start: i, end: i + 2, ids: [best.st.s.id] }); i++; continue; }
+        if (best) { anchors.push({ start: i, end: i + 2, ids: [best.st.s.id], raw: tokens[i].raw + ' ' + tokens[i + 1].raw }); i++; continue; }
       }
       const m = matchOne(a);
       if (m.length) {
         const top = Math.max(...m.map(x => x.score));
         const ids = m.filter(x => x.score >= top - 0.05).map(x => x.st.s.id);
-        anchors.push({ start: i, end: i + 1, ids: Array.from(new Set(ids)) });
+        anchors.push({ start: i, end: i + 1, ids: Array.from(new Set(ids)), raw: tokens[i].raw });
       }
     }
+    anchors.forEach(an => {
+      const own = an.ids.filter(inCourse);
+      if (own.length) an.ids = own;
+      else if (an.ids.length) { warnings.push('„' + an.raw + '“ ist nicht in diesem Kurs – bitte Schüler wählen oder Eintrag löschen.'); an.ids = []; }
+    });
 
     // Kontext vor dem ersten Namen: Kategorie, "gestern", Bezeichnung
     const head = tokens.slice(0, anchors.length ? anchors[0].start : tokens.length);

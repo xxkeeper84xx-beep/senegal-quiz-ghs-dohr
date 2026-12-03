@@ -747,7 +747,7 @@ function renderPlan() {
   $('#prm').onclick = () => { readTimes(); const l = per.pop(); db.timetable = db.timetable.filter(x => x.period !== l.n); save(); render(); };
 }
 // Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
-// Format: {classes:[{name,short?,own?,aliases?,was?,subjects:[{name,aliases?,plain?,scheme?}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
+// Format: {classes:[{name,short?,own?,aliases?,was?,students?:[[vorname,nachname]],subjects:[{name,aliases?,plain?,scheme?,members?:[[vorname,nachname]]}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
 function checkSetupLink() {
   if (!/^#setup=/.test(location.hash)) return;
   const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
@@ -760,13 +760,26 @@ function applySetup(text) {
   const m = text.match(/#setup=([^\s]+)/);
   let d; try { d = JSON.parse(m ? decodeURIComponent(m[1]) : text); } catch (e) { toast('Das ist kein gültiger Einrichtungslink – bitte den ganzen Link kopieren.'); return false; }
   if (!d || !Array.isArray(d.classes)) { toast('Das ist kein gültiger Einrichtungslink.'); return false; }
-  const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0);
-  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return false;
+  const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0), ns = (d.classes || []).reduce((a, c) => a + (c.students || []).length, 0);
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${ns ? ` + ${ns} Schüler` : ''}${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return false;
   // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
   (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
     const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
   const ids = {};
   (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain, scheme: s.scheme }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
+  // Schüler: {students:[[Vorname, Nachname], …]} – schon vorhandene (gleicher Name) werden nicht doppelt angelegt
+  const key = (f, l) => P.fold(f) + '|' + P.fold(l);
+  (d.classes || []).forEach(c => {
+    const cl = db.classes.find(x => P.fold(x.name) === P.fold(c.name)); if (!cl || !c.students) return;
+    const have = new Set(studentsOf(cl.id).map(x => key(x.first, x.last)));
+    c.students.forEach(([f, l]) => { if (!have.has(key(f, l))) { db.students.push({ id: uid(), classId: cl.id, first: f, last: l, nick: '' }); have.add(key(f, l)); } });
+    // Teilnehmer eines Kurses: {members:[[Vorname, Nachname], …]}
+    (c.subjects || []).forEach(sd => {
+      if (!sd.members) return; const sj = cl.subjects.find(x => P.fold(x.name) === P.fold(sd.name)); if (!sj) return;
+      const want = new Set(sd.members.map(([f, l]) => key(f, l)));
+      sj.members = studentsOf(cl.id).filter(x => want.has(key(x.first, x.last))).map(x => x.id);
+    });
+  });
   if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1], label: p[2] || '' }));
   if (d.timetable) {
     const days = new Set(d.timetable.map(e => e[0]));
@@ -923,7 +936,7 @@ function renderPreview() {
     ${c && graded(c).length > 1 ? `<div class="row" style="margin-bottom:8px"><span class="muted">Fach:</span><select id="psub">${graded(c).map(x => `<option value="${x.id}" ${x.id === pending.subjectId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
     ${pending.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join('')}
     ${pending.actions.map((a, i) => { const d = describe(a); return `<div class="action ${a.studentId ? '' : 'need'}"><div class="what">
-      ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : studentsOf(pending.classId).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
+      ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : (s ? courseStudents(c, s) : studentsOf(pending.classId)).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
       <div>${esc(d.what)}</div>${a.type === 'grade' && s ? `<select data-pc="${i}" style="margin-top:4px">${leafCats(s).map(k => `<option value="${k.id}" ${k.id === a.cat ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}</div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
     ${pending.actions.length ? `<div class="row"><button class="btn primary grow" id="ok">Alle speichern</button><button class="btn" id="no">Verwerfen</button></div>` : ''}</div>`;
   const ps = $('#psub', box); if (ps) ps.onchange = () => {
