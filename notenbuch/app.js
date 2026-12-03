@@ -429,6 +429,18 @@ function openStudent(sid) {
 function renderStudents() {
   const c = cls(), s = subj(); const list = studentsOf(c.id);
   $('#view').innerHTML = `
+    <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
+      <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse – Kurse mit nur einem Teil der Klasse über 👥 einschränken.</p>
+      <ul class="list">${list.map(st => `<li><span class="grow"><span class="name">${esc(st.last)}, ${esc(st.first)}</span>${st.nick ? ` <span class="muted">„${esc(st.nick)}“</span>` : ''}</span>
+        <button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
+      <div class="row" style="margin-top:10px"><input type="text" id="sf" class="grow" placeholder="Vorname"><input type="text" id="sl" class="grow" placeholder="Nachname"><button class="btn primary" id="sa">＋</button></div>
+      ${list.length ? `<div class="row" style="margin-top:8px"><button class="btn" id="goimp">📋 Ganze Liste einfügen</button></div>` : ''}
+    </div>
+    <div class="card" id="impcard"><h2>📋 Schülerliste einfügen</h2>
+      <p class="muted">Eine Zeile pro Schüler: <code>Nachname, Vorname</code> oder <code>Nachname;Vorname</code> (z. B. aus EduPage, Excel oder einem TeacherTool-Export kopiert).</p>
+      <textarea id="bulk" placeholder="Müller, Max&#10;Schmidt, Lisa"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bi">Importieren</button><label class="btn">CSV-Datei …<input type="file" id="bf" accept=".csv,.txt" hidden></label></div>
+    </div>
     <div class="card"><h2>Fächer in der ${esc(c.name)}</h2>
       <ul class="list">${c.subjects.map(x => `<li style="flex-wrap:wrap"><span class="grow" style="min-width:100%"><span class="name">${esc(x.name)}</span>
         <span class="muted">· ${x.plain ? 'nur Stundenplan' : db.grades.filter(g => g.subjectId === x.id).length + ' Noten'}${x.aliases && x.aliases.length ? ` · Diktat auch: ${esc(x.aliases.join(', '))}` : ''}</span></span>
@@ -438,17 +450,6 @@ function renderStudents() {
         <button class="btn small" data-sed="${x.id}">✎</button><button class="btn small danger" data-srm="${x.id}">✕</button></li>`).join('') || '<li class="muted">Noch kein Fach.</li>'}</ul>
       <div class="row" style="margin-top:10px"><button class="btn" id="sadd">＋ Fach hinzufügen</button></div>
       <p class="muted">👥 = Teilnehmer (z. B. Technik nur mit einem Teil der Klasse) · 📊 = mit Noten · 📅 = nur im Stundenplan (z. B. Klassenlehrerstunde).</p>
-    </div>
-    <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
-      <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse – Kurse mit nur einem Teil der Klasse über 👥 einschränken.</p>
-      <ul class="list">${list.map(st => `<li><span class="grow"><span class="name">${esc(st.last)}, ${esc(st.first)}</span>${st.nick ? ` <span class="muted">„${esc(st.nick)}“</span>` : ''}</span>
-        <button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
-      <div class="row" style="margin-top:10px"><input type="text" id="sf" class="grow" placeholder="Vorname"><input type="text" id="sl" class="grow" placeholder="Nachname"><button class="btn primary" id="sa">＋</button></div>
-    </div>
-    <div class="card"><h2>Liste einfügen / importieren</h2>
-      <p class="muted">Eine Zeile pro Schüler: <code>Nachname, Vorname</code> oder <code>Nachname;Vorname</code> (z. B. aus EduPage, Excel oder einem TeacherTool-Export kopiert).</p>
-      <textarea id="bulk" placeholder="Müller, Max&#10;Schmidt, Lisa"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn" id="bi">Importieren</button><label class="btn">CSV-Datei …<input type="file" id="bf" accept=".csv,.txt" hidden></label></div>
     </div>
     ${s ? `<div class="card"><h2>Bewertung ${esc(label(c, s))}</h2>
       <div class="row" style="margin-bottom:8px"><span class="muted">Vorlage:</span><select id="schemeSel" class="grow"><option value="">— Vorlage anwenden … —</option>${Object.entries(SCHEMES).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('')}</select></div>
@@ -469,6 +470,7 @@ function renderStudents() {
   $('#sadd').onclick = () => addSubject(c);
   $$('[data-pick]').forEach(b => b.onclick = () => { select(c.id, b.dataset.pick); render(); });
   $$('[data-mem]').forEach(b => b.onclick = () => editMembers(c, subjById(c, b.dataset.mem)));
+  const gi = $('#goimp'); if (gi) gi.onclick = () => { $('#impcard').scrollIntoView({ behavior: 'smooth' }); $('#bulk').focus(); };
   $$('[data-plain]').forEach(b => b.onclick = () => { const x = subjById(c, b.dataset.plain); x.plain = !x.plain; if (x.plain && db.settings.currentSubject === x.id) db.settings.currentSubject = graded(c)[0]?.id || null; save(); render(); });
   $$('[data-sed]').forEach(b => b.onclick = () => {
     const x = subjById(c, b.dataset.sed);
