@@ -19,7 +19,8 @@ Noten und Bemerkungen einfach einsprechen, z. B. zwischen zwei Stunden oder im A
   im Auto nach der Stunde reicht „Max zwei plus“. Wahlpflicht-/Kurse mit Schülern aus mehreren Klassen werden als eigene „Klasse“ (z. B. „WP 9“) angelegt.
 - **Wochenübersicht** (Mo–Fr, farbig je Klasse, aktuelle Stunde markiert) und „Heute/Morgen“-Liste mit Uhrzeiten und Raum/Ort;
   Fächer ohne Noten (Klassenlehrerstunde, Förderunterricht) stehen nur im Plan und werden beim Diktat übersprungen
-- Einrichtungslink (`…/notenbuch/#setup=…`) legt Klassen, Fächer und Stundenplan in einem Schritt an; Noten bleiben erhalten
+- Einrichtungslink (`…/notenbuch/#setup=…`) legt Klassen, Fächer und Stundenplan in einem Schritt an; Noten bleiben erhalten.
+  iPhone: Die Home-Bildschirm-App hat einen eigenen Speicher – den Link dort unter *Mehr → Einrichtungslink einfügen* (oder auf der Startseite) einfügen
 - Bemerkungen (z. B. „Hausaufgaben vergessen“)
 - **Diktat**: `9a Deutsch mündlich: Max zwei plus, Lisa Schmidt eins minus` – Klasse und Fach am Satzanfang schalten automatisch um; ein Fach, das es nur in einer Klasse gibt („Technik: …“), reicht allein
   - erkennt Namen auch bei abweichender Schreibweise (Meier/Mayer/Maier, Schmidt/Schmitt)

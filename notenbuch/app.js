@@ -193,10 +193,12 @@ function render() {
   const v = $('#view');
   if (!cls() && view !== 'more' && view !== 'plan') {
     v.innerHTML = `<div class="card empty"><p style="font-size:40px;margin:0">📒</p><h2>Willkommen im Notenbuch</h2>
-      <p>Lege deine erste Klasse mit ihren Fächern an – oder lade Beispieldaten zum Ausprobieren.</p>
-      <div class="row" style="justify-content:center"><button class="btn primary" id="nc">＋ Klasse anlegen</button><button class="btn" id="gplan">📅 Mit Stundenplan starten</button><button class="btn" id="demo">Beispieldaten laden</button></div>
+      <p><b>Einrichtungslink bekommen?</b> Link kopieren und hier einfügen – Klassen, Kurse und Stundenplan werden angelegt.</p>
+      ${setupPasteHTML()}
+      <p class="muted" style="margin-top:18px">Oder selbst anlegen:</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="nc">＋ Klasse anlegen</button><button class="btn" id="gplan">📅 Mit Stundenplan starten</button><button class="btn" id="demo">Beispieldaten laden</button></div>
       <p class="muted" style="margin-top:16px">Alle Daten bleiben ausschließlich auf diesem Gerät.</p></div>`;
-    $('#nc').onclick = newClass; $('#demo').onclick = loadDemo; $('#gplan').onclick = () => { view = 'plan'; render(); }; return;
+    bindSetupPaste(); $('#nc').onclick = newClass; $('#demo').onclick = loadDemo; $('#gplan').onclick = () => { view = 'plan'; render(); }; return;
   }
   if (!subj() && !['more', 'students', 'plan'].includes(view)) view = 'students';
   ({ grades: renderGrades, plan: renderPlan, voice: renderVoice, students: renderStudents, more: renderMore })[view]();
@@ -747,11 +749,19 @@ function renderPlan() {
 // Einrichtungslink: …/notenbuch/#setup=<JSON> legt Klassen, Fächer und Stundenplan an (bestehende Noten bleiben erhalten)
 // Format: {classes:[{name,short?,own?,aliases?,was?,subjects:[{name,aliases?,plain?,scheme?}]}], periods?:[[start,end,bezeichnung?],…], timetable:[[tag,stunde,klasse,fach,ort?],…]}
 function checkSetupLink() {
-  const m = location.hash.match(/^#setup=(.+)$/); if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);
-  let d; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { toast('Einrichtungslink ist beschädigt.'); return; }
+  if (!/^#setup=/.test(location.hash)) return;
+  const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
+  applySetup(h);
+}
+// Einrichtung aus Link oder eingefügtem Text übernehmen (iPhone: die Home-Bildschirm-App hat einen eigenen Speicher,
+// dort wird der Link deshalb eingefügt statt geöffnet)
+function applySetup(text) {
+  text = String(text || '').trim();
+  const m = text.match(/#setup=([^\s]+)/);
+  let d; try { d = JSON.parse(m ? decodeURIComponent(m[1]) : text); } catch (e) { toast('Das ist kein gültiger Einrichtungslink – bitte den ganzen Link kopieren.'); return false; }
+  if (!d || !Array.isArray(d.classes)) { toast('Das ist kein gültiger Einrichtungslink.'); return false; }
   const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0);
-  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return;
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return false;
   // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
   (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
     const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
@@ -765,6 +775,19 @@ function checkSetupLink() {
   }
   if (!subj() && db.classes.find(c => graded(c).length)) { const c = db.classes.find(c => graded(c).length); select(c.id, graded(c)[0].id); }
   save(); view = 'plan'; toast('Einrichtung übernommen');
+  return true;
+}
+function setupPasteHTML() {
+  return `<textarea id="supaste" placeholder="Einrichtungslink hier einfügen (https://…#setup=…)" style="min-height:70px"></textarea>
+    <div class="row" style="margin-top:8px;justify-content:center"><button class="btn" id="supclip">📋 Aus Zwischenablage</button><button class="btn primary" id="supgo">Übernehmen</button></div>`;
+}
+function bindSetupPaste() {
+  const go = t => { if (applySetup(t)) render(); };
+  const clip = $('#supclip'); if (clip) clip.onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); $('#supaste').value = t; go(t); }
+    catch (e) { toast('Bitte lange ins Feld tippen und „Einsetzen“ wählen.'); $('#supaste').focus(); }
+  };
+  const b = $('#supgo'); if (b) b.onclick = () => go($('#supaste').value);
 }
 
 // ---------- Sprache ----------
@@ -987,6 +1010,10 @@ function renderMore() {
       <p class="muted">${db.classes.length} Klassen · ${db.classes.reduce((a, x) => a + x.subjects.length, 0)} Kurse · ${db.students.length} Schüler · ${db.grades.length} Noten</p>
       ${c ? `<div class="row"><button class="btn" id="csv">Notenliste ${esc(label(c, subj()))} (CSV)</button><button class="btn" id="csvall">Alle Fächer der ${esc(c.name)} (CSV)</button></div>` : ''}
     </div>
+    <div class="card"><h2>Einrichtungslink einfügen</h2>
+      <p class="muted">Für Klassen, Kurse, Stundenplan (und ggf. Schülerlisten) aus einem Link. Noten bleiben erhalten.</p>
+      ${setupPasteHTML()}
+    </div>
     <div class="card"><h2>Datensicherung</h2>
       <p class="muted">Die Daten liegen nur in diesem Browser auf diesem Gerät. Bitte regelmäßig ein Backup exportieren (z. B. in die Dateien-App/iCloud). Safari-Verlauf & Websitedaten löschen = Noten weg!</p>
       <div class="row"><button class="btn" id="bx">Backup exportieren</button><label class="btn">Backup einspielen …<input type="file" id="bm" accept=".json,application/json" hidden></label></div>
@@ -995,6 +1022,7 @@ function renderMore() {
       <div class="row"><button class="btn" id="demo">Beispieldaten laden</button><button class="btn danger" id="wipe">Alle Daten löschen</button></div>
       <p class="muted" style="margin-top:10px">iPhone: In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen, dann startet das Notenbuch wie eine App.</p>
     </div>`;
+  bindSetupPaste();
   $('#ten').onchange = e => { s.tendency = +e.target.value; save(); };
   $('#spk').onchange = e => { s.speak = e.target.checked; save(); };
   $('#hf').onchange = e => { s.handsfree = e.target.checked; save(); };
