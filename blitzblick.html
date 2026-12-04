@@ -142,6 +142,9 @@ p{margin:0;line-height:1.5}
 .s-bub.nb{stroke:var(--blue)}
 .s-bub.start{stroke:var(--ink)}
 .s-bub.q{stroke:var(--ok)}
+.s-lbl.sm{font-size:20px}
+.s-bub.cur{fill:color-mix(in srgb,var(--sun) 40%,var(--card));stroke:#C98A00;stroke-width:3}
+.s-bub.wrong{fill:color-mix(in srgb,var(--bad) 18%,var(--card));stroke:var(--bad)}
 .s-bub.done{fill:color-mix(in srgb,var(--ok) 18%,var(--card));stroke:var(--ok)}
 .s-btxt{fill:var(--ink);font:700 24px var(--display);text-anchor:middle}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -271,6 +274,11 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="d">Spring vorwärts oder rückwärts: 37 + 5 = ? Danach Vorgänger und Nachfolger vom Ergebnis.</span>
         <span class="best" data-best="rechnen">Rekord 0</span>
       </button>
+      <button class="mode" data-mode="ablesen" aria-pressed="false">
+        <span class="t">Zahlen ablesen</span>
+        <span class="d">Drei Pfeile zeigen auf den Zahlenstrahl. Auf welche Zahlen zeigen A, B und C?</span>
+        <span class="best" data-best="ablesen">Rekord 0</span>
+      </button>
       <button class="mode" data-mode="abc" data-subj="deutsch" aria-pressed="false" hidden>
         <span class="t">ABC-Spiel</span>
         <span class="d">Tippe auf den Buchstaben. Dann: Welcher kommt <b>davor</b>, welcher <b>danach</b>, und in welcher <b>Zeile</b> steht er?</span>
@@ -392,6 +400,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Die Blitz-Zeit passt sich an: Nach zwei richtigen Antworten in Folge wird sie kürzer, nach einem Fehler wieder etwas länger.</li>
       <li>Am <b>Zahlenstrahl</b> ist nur ein Ausschnitt von 20 Zahlen zu sehen, beschriftet sind nur die Zehner. Ihr Kind orientiert sich am nächsten Zehner und am langen Fünferstrich. Nach der Zahl nennt es <b>Vorgänger</b> (1 weniger) und <b>Nachfolger</b> (1 mehr).</li>
       <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
+      <li>Bei <b>Zahlen ablesen</b> wechseln sich zwei Arten ab: ein Ausschnitt mit einem Strich pro Zahl und der ganze Zahlenstrahl. Bei 0 bis 100 hat der ganze Zahlenstrahl nur Fünfer- und Zehnerstriche.</li>
       <li><b>Deutsch, ABC-Spiel</b> (Lernplan: „Tippe auf den Buchstaben“, „Nenne Vorgänger und Nachfolger“): Das Alphabet steht in den vier Gruppen wie im ABC-Lied. Nach dem Antippen wird es abgedeckt, Vorgänger, Nachfolger und Zeile kommen aus dem Kopf. Zum Einstieg können Sie „sichtbar“ wählen.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
     </ul>
@@ -450,9 +459,9 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest','strahl','rechnen','abc'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen','ablesen','abc'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','abc'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -460,7 +469,7 @@ function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $
 function clearTimers(){S.timers.forEach(clearTimeout);S.timers=[];}
 function later(fn,ms){S.timers.push(setTimeout(fn,ms));}
 function fmt(ms){return (ms/1000).toFixed(1).replace('.',',')+' s';}
-const isStrahl=m=>m==='strahl'||m==='rechnen';
+const isStrahl=m=>m==='strahl'||m==='rechnen'||m==='ablesen';
 const usesBlitz=m=>m==='blitz'||m==='rest';
 
 function startGame(){
@@ -509,18 +518,18 @@ function winStart(lo,hi){ // Ausschnitt mit 20 Einheiten, der lo..hi enthält
   return Math.max(0,Math.min(s,Math.max(0,S.range-20)));
 }
 function drawStrahl(start,o){
-  const unit=(SW-2*SP)/20, X=v=>SP+(v-start)*unit;
+  const len=o.len||20, step=o.step||1, unit=(SW-2*SP)/len, X=v=>SP+(v-start)*unit;
   const NS='http://www.w3.org/2000/svg', svg=$('strahlSvg');
-  svg.innerHTML='';
+  svg.innerHTML=''; svg.setAttribute('viewBox','0 0 520 '+(o.h||240));
   const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
   el('defs',{}).innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="s-axisfill"/></marker>'+
     '<marker id="jh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-jumpfill"/></marker>';
   el('line',{x1:6,y1:SY,x2:SW-4,y2:SY,class:'s-axis','marker-end':'url(#ah)'});
-  for(let v=start;v<=start+20;v++){
+  for(let v=start;v<=start+len;v+=step){
     const big=v%10===0, mid=v%5===0;
     const h=big?16:mid?11:6;
     el('line',{x1:X(v),y1:SY-h,x2:X(v),y2:SY+h,class:big?'s-tick big':'s-tick'});
-    if(big) el('text',{x:X(v),y:SY+44,class:'s-lbl'},v);
+    if(big) el('text',{x:X(v),y:SY+44,class:len>50?'s-lbl sm':'s-lbl'},v);
   }
   (o.arcs||[]).forEach(a=>{
     const x1=X(a.from),x2=X(a.to),hgt=Math.min(42,Math.max(18,Math.abs(x2-x1)*.3));
@@ -544,6 +553,11 @@ function strahlView(){ // aktuellen Zustand (Aufgabe + bisherige Antworten) zeic
   const row=S.mode==='rechnen'?2:1;
   const nbs=done?[{v:T.n-1,dot:true,row,text:r.length>1?T.n-1:'?',cls:'nb'+(r.length>1?' done':'')},
                   {v:T.n+1,dot:true,row,text:r.length>2?T.n+1:'?',cls:'nb'+(r.length>2?' done':'')}]:[];
+  if(S.mode==='ablesen'){
+    drawStrahl(T.start,{h:175,len:T.len,step:T.step,marks:T.pts.map((v,i)=>({v,arrow:true,dot:true,
+      text:i<r.length?v:T.names[i], cls:i<r.length?(r[i].ok?'done':'wrong'):(i===S.si&&S.phase!=='feedback'?'cur':'')}))});
+    return;
+  }
   if(S.mode==='strahl'){
     drawStrahl(T.start,{marks:[{v:T.n,arrow:true,dot:true,text:done?T.n:'?',cls:done?'done':''}].concat(nbs)});
   }else{
@@ -561,6 +575,23 @@ function neighborSteps(n){
 }
 function makeTask(){
   const m=S.mode;
+  if(m==='ablesen'){
+    // abwechselnd: Ausschnitt mit Einerstrichen oder ganzer Zahlenstrahl
+    const full=S.range>20 && S.task%2===1;
+    let start=0,len=20,step=1,gap=2,cand;
+    if(full){ len=S.range; step=S.range===100?5:1; gap=S.range===100?10:5;
+      cand=[]; for(let v=step;v<len;v+=step) if(S.range===100? v%10!==0 : v%10!==0) cand.push(v);
+      if(S.range===100) cand=cand.filter(v=>v%5===0);
+    }else{
+      const c=rnd(1,S.range-1); start=S.range===20?0:Math.max(0,Math.min(Math.floor(c/10)*10-(Math.random()<.5?10:0),S.range-20));
+      cand=[]; for(let v=start+1;v<start+20;v++) if(v%10!==0) cand.push(v);
+    }
+    const pts=[]; shuffle(cand);
+    for(const v of cand){ if(pts.length>=3)break; if(pts.every(p=>Math.abs(p-v)>=gap)) pts.push(v); }
+    pts.sort((a,b)=>a-b);
+    const names=['A','B','C'].slice(0,pts.length);
+    return {n:pts[0],pts,names,start,len,step,full,steps:pts.map((v,i)=>({q:`Welche Zahl zeigt Pfeil <strong>${names[i]}</strong>?`,short:'Pfeil '+names[i],a:v,kind:'main'}))};
+  }
   if(m==='abc'){
     let i; do{ i=rnd(1,24); }while(ABC[i]===S.last); const l=ABC[i]; S.last=l;
     return {n:l,steps:[
@@ -673,6 +704,8 @@ function finishTask(){
   }else if(S.mode==='rechnen'){
     explain=`<span class="split">${T.a} ${sign} ${Math.abs(T.b)} = ${T.res}</span>`;
     if(T.via!=null) explain+=`<span class="split">In zwei Sprüngen: ${T.a} ${sign} ${Math.abs(T.via-T.a)} = ${T.via}, dann ${sign} ${Math.abs(T.res-T.via)} = ${T.res}</span>`;
+  }else if(S.mode==='ablesen'){
+    explain=`<span class="split">${T.names.map((x,i)=>x+' = '+T.pts[i]).join(' · ')}</span>`+(T.full&&T.step===5?'<span class="split muted" style="font-weight:700">Hier ist jeder Strich ein Fünfer-Schritt: 5, 10, 15 …</span>':'');
   }else if(S.mode==='strahl'){
     explain=`<span class="split">Der Pfeil zeigt auf ${n}.</span>`;
   }else{
@@ -680,15 +713,15 @@ function finishTask(){
     if(S.mode==='rest') explain+=`<span class="split">Leer: 100 − ${n} = ${100-n}</span>`;
     if(S.mode==='legen'&&!mainOk) explain=`<span class="split">Du hast ${S.results[0].val} gelegt. Gesucht war ${n} = ${split(n)}.</span>`;
   }
-  if(T.steps.length>1&&S.mode!=='abc') explain+=`<span class="split nbrow"><i>${n-1}</i><i class="mid">${n}</i><i>${n+1}</i></span><span class="split muted" style="font-weight:700">Vorgänger ist 1 weniger, Nachfolger ist 1 mehr.</span>`;
-  const tip={blitz:'Schau dir das Feld nochmal an: Wo sind die vollen Zehnerreihen?',rest:'Tipp: Zähle die leeren Reihen und die leeren Punkte in der angefangenen Reihe.',legen:'Tipp: Erst die vollen Zehnerreihen, dann die Einer.',
+  if(T.steps.length>1&&S.mode!=='abc'&&S.mode!=='ablesen') explain+=`<span class="split nbrow"><i>${n-1}</i><i class="mid">${n}</i><i>${n+1}</i></span><span class="split muted" style="font-weight:700">Vorgänger ist 1 weniger, Nachfolger ist 1 mehr.</span>`;
+  const tip={ablesen:'Tipp: Such den nächsten Zehner und zähl die Striche von dort. Der lange Strich in der Mitte ist der Fünfer.',blitz:'Schau dir das Feld nochmal an: Wo sind die vollen Zehnerreihen?',rest:'Tipp: Zähle die leeren Reihen und die leeren Punkte in der angefangenen Reihe.',legen:'Tipp: Erst die vollen Zehnerreihen, dann die Einer.',
     strahl:'Tipp: Such den nächsten Zehner und zähl die Striche von dort.',abc:'Tipp: Sing das ABC-Lied in Gruppen: ABCDEFG – HIJKLMNOP – QRSTUVW – XYZ.',rechnen:'Tipp: Spring erst bis zum Zehner, dann weiter.'}[S.mode];
   const praise=['Super!','Klasse!','Stark!','Richtig!','Wow!','Prima!'][Math.floor(Math.random()*6)];
   const fb=$('fb'); fb.hidden=false;
   fb.className='feedback '+(allOk?'good':'bad');
   fb.innerHTML= allOk
     ? `<span class="head">${praise} +${gained}</span>${explain}`
-    : `<span class="head">${mainOk?'Fast! Schau dir die Auflösung nochmal an.':(S.mode==='abc'?'Fast! Gesucht war das '+T.steps[0].a+'.':'Fast! Richtig ist '+T.steps[0].a+'.')}${gained?` +${gained}`:''}</span>${explain}<span class="muted" style="font-weight:700">${tip}</span>`;
+    : `<span class="head">${mainOk||S.mode==='ablesen'?'Fast! Schau dir die Auflösung nochmal an.':(S.mode==='abc'?'Fast! Gesucht war das '+T.steps[0].a+'.':'Fast! Richtig ist '+T.steps[0].a+'.')}${gained?` +${gained}`:''}</span>${explain}<span class="muted" style="font-weight:700">${tip}</span>`;
   const nb=document.createElement('button'); nb.className='big'; nb.id='nextBtn'; nb.textContent=S.task+1>=TOTAL?'Ergebnis ansehen':'Weiter';
   nb.addEventListener('click',advance); fb.appendChild(nb);
   $('scoreLbl').classList.remove('pop');void $('scoreLbl').offsetWidth;$('scoreLbl').classList.add('pop');
@@ -766,7 +799,7 @@ function endGame(){
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',abc:'ABC-Spiel'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
