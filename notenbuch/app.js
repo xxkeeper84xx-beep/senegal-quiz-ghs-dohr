@@ -772,7 +772,11 @@ function applySetup(text) {
   (d.classes || []).forEach(c => {
     const cl = db.classes.find(x => P.fold(x.name) === P.fold(c.name)); if (!cl || !c.students) return;
     const have = new Set(studentsOf(cl.id).map(x => key(x.first, x.last)));
-    c.students.forEach(([f, l]) => { if (!have.has(key(f, l))) { db.students.push({ id: uid(), classId: cl.id, first: f, last: l, nick: '' }); have.add(key(f, l)); } });
+    // optional dritter Eintrag = Rufname („Jana (Sophie)“) – wird nur gesetzt, wenn noch keiner eingetragen ist
+    c.students.forEach(([f, l, n]) => {
+      if (!have.has(key(f, l))) { db.students.push({ id: uid(), classId: cl.id, first: f, last: l, nick: n || '' }); have.add(key(f, l)); }
+      else if (n) { const st = studentsOf(cl.id).find(x => key(x.first, x.last) === key(f, l)); if (st && !st.nick) st.nick = n; }
+    });
     // Teilnehmer eines Kurses: {members:[[Vorname, Nachname], …]}
     (c.subjects || []).forEach(sd => {
       if (!sd.members) return; const sj = cl.subjects.find(x => P.fold(x.name) === P.fold(sd.name)); if (!sj) return;
