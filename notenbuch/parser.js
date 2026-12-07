@@ -204,7 +204,11 @@
     const members = subject.members ? new Set(subject.members) : null;
     const inCourse = id => !members || members.has(id);
     const students = (ctx.students || []).filter(s => s.classId === classId)
-      .map(s => ({ s, first: fold(s.first), last: fold(s.last), nick: fold(s.nick) }));
+      .map(s => {
+        // Doppelnamen („Samira Felicitas“, „De la Vega Guerra“): jeder Teil ab 3 Buchstaben zählt einzeln
+        const parts = x => String(x || '').split(/[\s-]+/).map(fold).filter(p => p.length >= 3);
+        return { s, first: fold(s.first), last: fold(s.last), nick: fold(s.nick), fp: parts(s.first).concat(parts(s.nick)), lp: parts(s.last) };
+      });
     const isKeyword = f => /^\d/.test(f) || PLUS.has(f) || MINUS.has(f) || ABSENT.has(f) || LATE.has(f) || EXCUSED.has(f) ||
       UNEXCUSED.has(f) || MINUTES.has(f) || NOTE_START.has(f) || STOP.has(f) || PRESENT.has(f) || catOf(f) || f === 'bis' || f.length < 2;
     const TH = f => f.length <= 3 ? 1 : 0.8;
@@ -213,7 +217,7 @@
       if (isKeyword(f)) return [];
       const res = [];
       for (const st of students) {
-        const sf = Math.max(similarity(f, st.first), st.nick ? similarity(f, st.nick) : 0), sl = similarity(f, st.last);
+        const sf = Math.max(similarity(f, st.first), st.nick ? similarity(f, st.nick) : 0, ...st.fp.map(p => similarity(f, p))), sl = Math.max(similarity(f, st.last), ...st.lp.map(p => similarity(f, p)));
         const best = Math.max(sf, sl);
         if (best >= TH(f)) res.push({ st, score: best, part: sf >= sl ? 'first' : 'last' });
       }
