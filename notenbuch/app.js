@@ -32,6 +32,9 @@ const SCHEMES = {
   technik: { name: 'Technik: prakt. Arbeit 40 % · schriftl. 20 % · mdl. 15 % · LV 15 % · päd. Ermessen 10 %', absent: 'lernverhalten', cats: () => [
     K('praktische Arbeit', 40, ['praxis', 'praktisch', 'werkstueck', 'schaltung']), K('schriftlich', 20, ['schriftlich', 'test', 'arbeit']),
     K('mündliche Mitarbeit', 15, ['mitarbeit', 'muendlich', 'mdl', 'ub', 'beteiligung']), K('Lernverhalten', 15, KW.lv), K('pädagogisches Ermessen', 10, ['ermessen', 'paedagogisch'])] },
+  technikzeichnen: { name: 'Technik ohne Praxis (techn. Zeichnen): schriftl. 20 · mdl. 15 · LV 15 · päd. Ermessen 10', absent: 'lernverhalten', cats: () => [
+    K('schriftlich', 20, ['schriftlich', 'test', 'arbeit', 'zeichnung', 'zeichnen']),
+    K('mündliche Mitarbeit', 15, ['mitarbeit', 'muendlich', 'mdl', 'ub', 'beteiligung']), K('Lernverhalten', 15, KW.lv), K('pädagogisches Ermessen', 10, ['ermessen', 'paedagogisch'])] },
   kunst: { name: 'Kunst: LV 2 : praktische Note 3', absent: 'lernverhalten', cats: () => [K('Lernverhalten', 2, KW.lv), K('praktische Note', 3, ['praxis', 'praktisch', 'bild', 'werk'])] },
   erdkunde: { name: 'Erdkunde: Test 1 : UB 1 : LV 1 : Präsentation 3', absent: 'lernverhalten', cats: () => [
     K('Test', 1, KW.test), K('Unterrichtsbeteiligung', 1, KW.ub), K('Lernverhalten', 1, KW.lv), K('Präsentation', 3, ['praesentation', 'vortrag', 'referat'])] },
@@ -645,7 +648,12 @@ function ensureCourse(cname, sname, opts = {}) {
     c.subjects.push(s);
   } else if (opts.aliases) s.aliases = opts.aliases;
   if (opts.plain != null) s.plain = !!opts.plain;
-  if (opts.scheme && !db.grades.some(g => g.subjectId === s.id)) applyScheme(s, opts.scheme);
+  if (opts.scheme && (s.scheme !== opts.scheme || !db.grades.some(g => g.subjectId === s.id))) {
+    // Vorlage wechseln; Kategorien, in denen schon Noten stehen, bleiben erhalten
+    const used = new Set(db.grades.filter(g => g.subjectId === s.id).map(g => g.cat)), old = s.cats || [];
+    applyScheme(s, opts.scheme);
+    old.forEach(k => { if (used.has(k.id) && !s.cats.some(x => x.id === k.id)) s.cats.push(k); });
+  }
   return { c, s };
 }
 // Kursliste wie „Andere Kurse“ in TeacherTool: Farbe, Schülerzahl, Ø, nächste Stunde
