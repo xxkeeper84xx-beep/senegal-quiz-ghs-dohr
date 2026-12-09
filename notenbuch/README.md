@@ -39,6 +39,14 @@ Hinweis zur Spracherkennung: Chrome (Android) und Safari (iOS) schicken das Audi
 Wer das vermeiden möchte, sollte Schüler im Diktat nur mit Vornamen nennen oder die Tastatur-Diktierfunktion
 mit Offline-Erkennung nutzen.
 
+## Bemerkungen, Schülerbogen und Elternbrief
+
+- **Anmerkung zur Note:** Notenzelle antippen → Feld „📝 Anmerkung zur Note“. Noten mit Anmerkung tragen einen Punkt (•).
+- **Bemerkungen** gibt es in drei Arten: 📝 Leistung, 🎒 Arbeitsverhalten, 🤝 Sozialverhalten. Eintragen im Notenblatt des Kindes (Name antippen) oder per Diktat:
+  „Tom Sozialverhalten hilft anderen“, „Tom Arbeitsverhalten arbeitet konzentriert“, „Tom Hausaufgaben vergessen“. Bei „Tom Bemerkung …“ errät die App die Art; in der Vorschau lässt sie sich ändern.
+- **📄 Schülerbogen:** im Notenblatt oder in der Klassenliste. Zeigt alle Kurse des Kindes (auch aus anderen Lerngruppen), Noten, Fehlzeiten, Anmerkungen und Bemerkungen.
+- **✉️ Elternbrief:** aus dem Schülerbogen. Abschnitte per Häkchen wählen, Text direkt im Brief ändern, dann 🖨 Drucken / PDF, 📤 Teilen oder als Word-Datei. Name, Schule und Ort unter ⚙️ Mehr → Elternbriefe.
+
 ## Fehlzeiten
 Die Fehlzeit selbst (Stunden, Entschuldigung der Eltern) bleibt in EduPage. Im Notenbuch zählt nur die Bewertung:
 „Ben fehlt“ trägt in jedem Fach eine 6 ein (in der Kategorie, die du nennst oder zuletzt benutzt hast – in der Vorschau änderbar), „Ben fehlt entschuldigt“ ein „/“. Entschuldigen die Eltern später, reicht „Ben entschuldigt“

@@ -80,7 +80,8 @@
   const EXCUSED = new Set(['entschuldigt']);
   const UNEXCUSED = new Set(['unentschuldigt']);
   const MINUTES = new Set(['minuten', 'minute', 'min']);
-  const NOTE_START = new Set(['notiz', 'bemerkung', 'anmerkung']);
+  const NOTE_START = new Set(['notiz', 'bemerkung', 'anmerkung', 'sozialverhalten', 'arbeitsverhalten', 'leistung']);
+  const NOTE_KIND = { sozialverhalten: 'sozial', arbeitsverhalten: 'arbeit', leistung: 'leistung' };
   const FORGOT = new Set(['vergessen', 'nicht', 'gemacht']);
   const YESTERDAY = new Set(['gestern']);
   const STOP = new Set(['bekommt', 'kriegt', 'kriegen', 'hat', 'eine', 'einen', 'ein', 'note', 'die', 'der', 'das', 'den', 'fuer', 'in', 'im', 'mit', 'gibt', 'und', 'dann', 'naechster', 'naechste', 'weiter', 'klasse', 'kurs', 'heute', 'ist', 'war', 'auch', 'noch', 'eintragen', 'bitte', 'zu', 'eine']);
@@ -277,7 +278,8 @@
       // Notiz: alles nach "Notiz"
       const ni = seg.findIndex(t => NOTE_START.has(t.f));
       let noteText = null;
-      if (ni >= 0) { noteText = seg.slice(ni + 1).map(t => t.raw).join(' '); seg.splice(ni); }
+      let noteKind = null;
+      if (ni >= 0) { noteKind = NOTE_KIND[seg[ni].f] || null; noteText = seg.slice(ni + 1).map(t => t.raw).join(' '); seg.splice(ni); }
 
       for (let k = 0; k < seg.length; k++) {
         const f = seg[k].f;
@@ -289,11 +291,11 @@
         if (UNEXCUSED.has(f)) { excused = false; used.add(k); }
         if (MINUTES.has(f) && k > 0 && /^\d+$/.test(seg[k - 1].f)) { minutes = parseInt(seg[k - 1].f, 10); used.add(k); used.add(k - 1); if (!status) status = 'late'; }
         if (HOMEWORK.includes(f) && seg.slice(k + 1, k + 3).some(t => FORGOT.has(t.f))) {
-          actions.push(Object.assign({ type: 'note', text: 'Hausaufgaben vergessen', spoken }, base)); any = true; used.add(k);
+          actions.push(Object.assign({ type: 'note', text: 'Hausaufgaben vergessen', kind: 'arbeit', spoken }, base)); any = true; used.add(k);
           seg.slice(k + 1, k + 3).forEach((t, j) => { if (FORGOT.has(t.f)) used.add(k + 1 + j); });
         }
         if (MATERIAL.includes(f) && seg.slice(k + 1, k + 3).some(t => t.f === 'vergessen')) {
-          actions.push(Object.assign({ type: 'note', text: seg[k].raw + ' vergessen', spoken }, base)); any = true; used.add(k);
+          actions.push(Object.assign({ type: 'note', text: seg[k].raw + ' vergessen', kind: 'arbeit', spoken }, base)); any = true; used.add(k);
         }
       }
       // Noten
@@ -321,7 +323,7 @@
         // "Ben entschuldigt" -> vorhandene Fehlzeit als entschuldigt markieren
         actions.push(Object.assign({ type: 'excuse', spoken }, base)); any = true;
       }
-      if (noteText) { actions.push(Object.assign({ type: 'note', text: noteText, spoken }, base)); any = true; }
+      if (noteText) { actions.push(Object.assign({ type: 'note', text: noteText, kind: noteKind, spoken }, base)); any = true; }
       if (!any) warnings.push('Zu „' + spoken + '“ wurde keine Note/Fehlzeit erkannt.');
     });
 

@@ -149,6 +149,14 @@ const openAbsences = (s, sid) => db.grades.filter(g => g.subjectId === s.id && g
 function excuseGrade(g) { g.excused = true; g.value = null; g.label = '/'; }
 function unexcuseGrade(g) { g.excused = false; g.value = 6; g.label = '6'; }
 
+// ---------- Bemerkungen: Leistung / Arbeitsverhalten / Sozialverhalten ----------
+const NOTE_KINDS = [{ id: 'leistung', name: 'Leistung / Noten', icon: '📝' }, { id: 'arbeit', name: 'Arbeitsverhalten', icon: '🎒' }, { id: 'sozial', name: 'Sozialverhalten', icon: '🤝' }];
+const SOZ_RX = /stör|streit|respekt|beleidig|hilfsbereit|freundlich|höflich|prügel|schläg|schlägt|mobb|frech|provoz|aggress|rücksicht|teamfähig|sozial|mitschüler|klassenkamerad|unterbrich|reinruf|ruft rein/i;
+const ARB_RX = /hausaufgabe|vergessen|zu spät|verspät|pünktlich|material|heft|mappe|konzentr|arbeitet|abgelenkt|handy|ordentlich|sorgfält|ausdauer|selbstständig|motiviert|mitarbeit/i;
+const guessNoteKind = t => SOZ_RX.test(t) ? 'sozial' : ARB_RX.test(t) ? 'arbeit' : 'leistung';
+const noteKind = n => n.kind || guessNoteKind(n.text || '');
+const kindOf = k => NOTE_KINDS.find(x => x.id === k) || NOTE_KINDS[0];
+
 // ---------- UI-Grundgerüst ----------
 let view = 'grades';
 function toast(msg, ms = 2600) {
@@ -252,7 +260,7 @@ function renderGrades() {
 
 function cellHTML(gs) {
   if (!gs.length) return '';
-  return gs.map(g => `<span class="${g.absent ? (g.excused ? 'exc' : 'abs') : ''} gv ${gradeClass(g)}">${esc(g.label)}</span>`).join(' ');
+  return gs.map(g => `<span class="${g.absent ? (g.excused ? 'exc' : 'abs') : ''} gv ${gradeClass(g)}${g.comment ? ' cm' : ''}"${g.comment ? ` title="${esc(g.comment)}"` : ''}>${esc(g.label)}</span>`).join(' ');
 }
 function renderGradeTable(c, s, rows) {
   const half = viewHalf;
@@ -317,8 +325,9 @@ function gradeFrom(p) {
 }
 // Note für Schüler in einer Spalte setzen (ersetzt vorhandene Note dieser Spalte)
 function setCell(c, s, sid, col, p) {
+  const prev = db.grades.find(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col) && g.comment);
   db.grades = db.grades.filter(g => !(g.studentId === sid && g.subjectId === s.id && inCol(g, col)));
-  if (!p.clear) db.grades.push(Object.assign({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat: col.cat, kind: col.kind || '', date: col.date, src: 'manual' }, gradeFrom(p)));
+  if (!p.clear) db.grades.push(Object.assign({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, cat: col.cat, kind: col.kind || '', date: col.date, src: 'manual' }, prev ? { comment: prev.comment } : {}, gradeFrom(p)));
   save();
 }
 function sheet(html, onClose) {
@@ -332,8 +341,10 @@ function openCell(c, s, sid, col) {
   const st = stuById(sid);
   const cur = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col));
   const { sh, close } = sheet(`<div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))}</h2><button class="btn small" data-x>Fertig</button></div>
-    <p class="muted">${esc(catName(s, col.cat))} · ${fmtDate(col.date)}${col.kind ? ' · ' + esc(col.kind) : ''} · jetzt: <b id="curv">${cur.map(g => esc(g.label)).join(' ') || 'leer'}</b></p>${padHTML()}`);
+    <p class="muted">${esc(catName(s, col.cat))} · ${fmtDate(col.date)}${col.kind ? ' · ' + esc(col.kind) : ''} · jetzt: <b id="curv">${cur.map(g => esc(g.label)).join(' ') || 'leer'}</b></p>${padHTML()}
+    <input type="text" id="gcm" style="width:100%;margin-top:10px" placeholder="📝 Anmerkung zur Note (optional, z. B. „Rechenweg fehlt“)" value="${esc((cur.find(g => g.comment) || {}).comment || '')}">`);
   $('[data-x]', sh).onclick = close;
+  $('#gcm', sh).onchange = e => { const t = e.target.value.trim(); db.grades.filter(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col)).forEach(g => { if (t) g.comment = t; else delete g.comment; }); save(); };
   bindPad(sh, p => { setCell(c, s, sid, col, p); const now = db.grades.filter(g => g.studentId === sid && g.subjectId === s.id && inCol(g, col)); $('#curv', sh).textContent = now.map(g => g.label).join(' ') || 'leer'; if (!p.num || p.adjust) setTimeout(close, 250); });
 }
 // Neue Spalte: Kategorie, Datum, Bezeichnung → danach Notenreihe
@@ -384,7 +395,7 @@ function openStudent(sid) {
   const c = cls(), s = subj(), st = stuById(sid);
   const lastCat = (db.settings.lastCat || {})[s.id];
   const leaves = leafCats(s);
-  let cat = leaves.some(k => k.id === lastCat) ? lastCat : leaves[0]?.id, lastId = null;
+  let cat = leaves.some(k => k.id === lastCat) ? lastCat : leaves[0]?.id, lastId = null, nkind = 'leistung';
   const sh = document.createElement('div'); sh.className = 'sheet';
   const draw = () => {
     const a = averages(sid, s);
@@ -393,17 +404,19 @@ function openStudent(sid) {
     const others = graded(c).filter(x => x.id !== s.id && (!x.members || x.members.includes(sid))).map(x => ({ x, t: averages(sid, x).total })).filter(o => o.t != null);
     sh.innerHTML = `<div class="inner">
       <div class="row"><h2 class="grow" style="margin:0">${esc(fullName(st))} <span class="muted" style="font-weight:400">· ${esc(s.name)}</span></h2><button class="btn small" data-x>Schließen</button></div>
+      <div class="row" style="margin:8px 0"><button class="btn primary grow" id="bog">📄 Schülerbogen & Elternbrief</button></div>
       <p class="muted">Endnote <b>${gradeSym(a.total)}</b> (${fmtNum(a.total)}) · 1. Hj ${fmtNum(a.h1)} · 2. Hj ${fmtNum(a.h2)}<br>${topCats(s).map(k => esc(k.name) + ' ' + fmtNum(a.per[k.id])).join(' · ')}
       ${others.length ? '<br>Andere Fächer: ' + others.map(o => esc(o.x.name) + ' ' + gradeSym(o.t)).join(' · ') : ''}</p>
       <div class="tabs">${leaves.map(k => `<button data-cat="${k.id}" class="${k.id === cat ? 'on' : ''}">${esc(k.name)}</button>`).join('')}</div>
       <div class="row"><input type="text" id="gk" class="grow" placeholder="Bezeichnung (optional)"><input type="date" id="gd" value="${todayISO()}"></div>
       ${padHTML()}
       <h3 style="font-size:15px;margin:18px 0 6px">Noten in ${esc(s.name)}</h3>
-      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g)}">${esc(g.label)}</span></td><td>${esc(catName(s, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}${g.absent ? (g.excused ? ' · <span class="tag ok">entschuldigt</span>' : ' · <span class="tag bad">unentsch. gefehlt</span>') : ''}</td><td class="muted">${fmtDate(g.date)}</td>
-        <td style="text-align:right;white-space:nowrap">${g.absent ? `<button class="btn small" data-tog="${g.id}">${g.excused ? '→ 6' : '→ /'}</button>` : ''}<button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
+      ${gs.length ? `<table class="grid">${gs.map(g => `<tr><td><span class="g ${gradeClass(g)}">${esc(g.label)}</span></td><td>${esc(catName(s, g.cat))}${g.kind ? ' – ' + esc(g.kind) : ''}${g.src === 'voice' ? ' 🎙️' : ''}${g.absent ? (g.excused ? ' · <span class="tag ok">entschuldigt</span>' : ' · <span class="tag bad">unentsch. gefehlt</span>') : ''}${g.comment ? `<div class="muted">📝 ${esc(g.comment)}</div>` : ''}</td><td class="muted">${fmtDate(g.date)}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-cm="${g.id}" title="Anmerkung zur Note">📝</button>${g.absent ? `<button class="btn small" data-tog="${g.id}">${g.excused ? '→ 6' : '→ /'}</button>` : ''}<button class="btn small danger" data-del="${g.id}">✕</button></td></tr>`).join('')}</table>` : '<p class="muted">Noch keine Noten.</p>'}
       <h3 style="font-size:15px;margin:18px 0 6px">Bemerkungen</h3>
-      ${notes.map(n => { const ns = subjById(c, n.subjectId); return `<div class="row" style="margin-bottom:4px"><span class="muted">${fmtDate(n.date)}${ns ? ' · ' + esc(ns.name) : ''}</span><span class="grow">${esc(n.text)}</span><button class="btn small danger" data-deln="${n.id}">✕</button></div>`; }).join('')}
-      <div class="row"><input type="text" id="nt" class="grow" placeholder="Neue Bemerkung"><button class="btn" id="ns">＋</button></div>
+      ${NOTE_KINDS.map(k => { const list = notes.filter(n => noteKind(n) === k.id); return list.length ? `<div class="muted" style="margin:8px 0 2px;font-weight:600">${k.icon} ${k.name}</div>` + list.map(n => { const ns = subjById(c, n.subjectId); return `<div class="row" style="margin-bottom:4px"><span class="muted">${fmtDate(n.date)}${ns ? ' · ' + esc(ns.name) : ''}</span><span class="grow">${esc(n.text)}</span><button class="btn small" data-nk="${n.id}" title="Art ändern">${k.icon}</button><button class="btn small danger" data-deln="${n.id}">✕</button></div>`; }).join('') : ''; }).join('')}
+      <div class="tabs" style="margin-top:10px">${NOTE_KINDS.map(k => `<button data-kind="${k.id}" class="${k.id === nkind ? 'on' : ''}">${k.icon} ${k.name}</button>`).join('')}</div>
+      <div class="row"><input type="text" id="nt" class="grow" placeholder="Neue Bemerkung: ${esc(kindOf(nkind).name)}"><button class="btn" id="ns">＋</button></div>
     </div>`;
     $('[data-x]', sh).onclick = () => { sh.remove(); render(); };
     $$('[data-cat]', sh).forEach(b => b.onclick = () => { cat = b.dataset.cat; draw(); });
@@ -424,10 +437,118 @@ function openStudent(sid) {
     $$('[data-tog]', sh).forEach(b => b.onclick = () => { const g = db.grades.find(x => x.id === b.dataset.tog); g.excused ? unexcuseGrade(g) : excuseGrade(g); save(); draw(); });
     $$('[data-del]', sh).forEach(b => b.onclick = () => { if (confirm('Note löschen?')) { db.grades = db.grades.filter(g => g.id !== b.dataset.del); save(); draw(); } });
     $$('[data-deln]', sh).forEach(b => b.onclick = () => { db.notes = db.notes.filter(n => n.id !== b.dataset.deln); save(); draw(); });
-    $('#ns', sh).onclick = () => { const t = $('#nt', sh).value.trim(); if (!t) return; db.notes.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, date: todayISO(), text: t }); save(); draw(); };
+    $('#ns', sh).onclick = () => { const t = $('#nt', sh).value.trim(); if (!t) return; db.notes.push({ id: uid(), studentId: sid, classId: c.id, subjectId: s.id, date: todayISO(), text: t, kind: nkind }); save(); draw(); };
+    $$('[data-kind]', sh).forEach(b => b.onclick = () => { const t = $('#nt', sh).value; nkind = b.dataset.kind; draw(); $('#nt', sh).value = t; });
+    $$('[data-nk]', sh).forEach(b => b.onclick = () => { const n = db.notes.find(x => x.id === b.dataset.nk); const i = NOTE_KINDS.findIndex(k => k.id === noteKind(n)); n.kind = NOTE_KINDS[(i + 1) % NOTE_KINDS.length].id; save(); draw(); });
+    $$('[data-cm]', sh).forEach(b => b.onclick = () => { const g = db.grades.find(x => x.id === b.dataset.cm); const t = prompt('Anmerkung zur Note ' + g.label + ' (leer = löschen):', g.comment || ''); if (t == null) return; if (t.trim()) g.comment = t.trim(); else delete g.comment; save(); draw(); });
+    $('#bog', sh).onclick = () => openDossier(sid);
   };
   sh.addEventListener('click', e => { if (e.target === sh) { sh.remove(); render(); } });
   document.body.appendChild(sh); draw();
+}
+
+// ---------- Schülerbogen: alles zu einem Kind, über alle Kurse ----------
+const nameKey = st => P.fold(st.first) + '|' + P.fold(st.last);
+const GRADE_WORD = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
+const gradeWord = v => v == null ? '–' : `${GRADE_WORD[Math.min(6, Math.max(1, Math.round(v)))]} (${gradeSym(v)})`;
+const fmtLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+function dossierData(sid) {
+  const st = stuById(sid);
+  const recs = db.students.filter(x => nameKey(x) === nameKey(st));
+  const ids = new Set(recs.map(x => x.id));
+  const subjects = [];
+  recs.forEach(r => {
+    const c = clsById(r.classId); if (!c) return;
+    graded(c).filter(s => !s.members || s.members.includes(r.id)).forEach(s => {
+      const gs = db.grades.filter(g => g.studentId === r.id && g.subjectId === s.id).sort((x, y) => x.date.localeCompare(y.date));
+      subjects.push({ c, s, r, a: averages(r.id, s), gs, absU: gs.filter(g => g.absent && !g.excused), absE: gs.filter(g => g.absent && g.excused), comments: gs.filter(g => g.comment) });
+    });
+  });
+  const notes = db.notes.filter(n => ids.has(n.studentId)).sort((x, y) => x.date.localeCompare(y.date));
+  const home = recs.map(r => clsById(r.classId)).filter(Boolean).sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0) || a.name.length - b.name.length)[0];
+  return { st, recs, subjects, notes, home };
+}
+const subjLabel = x => `${x.s.name} (${x.c.name})`;
+// Gleiche Bemerkungen zusammenfassen: „Hausaufgaben vergessen – 3× (02.11., 05.11., 12.11.)“
+function groupNotes(list, d) {
+  const m = new Map();
+  list.forEach(n => { const k = P.fold(n.text); if (!m.has(k)) m.set(k, { text: n.text, items: [] }); m.get(k).items.push(n); });
+  return [...m.values()].map(g => {
+    const subs = [...new Set(g.items.map(n => { const x = d.subjects.find(y => y.s.id === n.subjectId); return x ? x.s.name : ''; }).filter(Boolean))];
+    const dates = [...new Set(g.items.map(n => fmtDate(n.date).slice(0, 6)))].join(', ');
+    return `${g.text}${g.items.length > 1 ? ` – ${g.items.length}×` : ''} (${dates}${subs.length ? '; ' + subs.join(', ') : ''})`;
+  });
+}
+function openDossier(sid) {
+  const d = dossierData(sid), st = d.st;
+  const { sh, close } = sheet('');
+  const draw = () => {
+    $('.inner', sh).innerHTML = `<div class="row"><h2 class="grow" style="margin:0">📄 ${esc(fullName(st))}</h2><button class="btn small" data-x>Schließen</button></div>
+      <p class="muted">${d.recs.map(r => esc((clsById(r.classId) || {}).name)).join(' · ')} · Stand ${fmtDate(todayISO())} · ${viewHalf}. Halbjahr</p>
+      <button class="btn primary" id="mkletter" style="width:100%;margin-bottom:12px">✉️ Elternbrief für den Elternsprechtag erstellen</button>
+      ${d.subjects.map(x => `<div class="card" style="padding:10px 12px">
+        <div class="row"><b class="grow">${esc(subjLabel(x))}</b><span class="avg">${avgHTML(x.a.half)}<small>${viewHalf}. Hj · Endnote ${gradeSym(x.a.total)}</small></span></div>
+        <div class="muted">${topCats(x.s).map(k => esc(k.name) + ' ' + gradeSym(x.a.per[k.id])).join(' · ')}</div>
+        <div class="chips" style="margin-top:6px">${x.gs.map(g => `<span class="g ${gradeClass(g)} ${g.absent && !g.excused ? 'abs' : ''}${g.comment ? ' cm' : ''}" title="${esc(catName(x.s, g.cat))} ${fmtDate(g.date)}${g.comment ? ' – ' + esc(g.comment) : ''}">${esc(g.label)}</span>`).join('') || '<span class="muted">noch keine Noten</span>'}</div>
+        ${x.absU.length || x.absE.length ? `<div class="muted" style="margin-top:4px">Fehlzeiten: ${x.absU.length} unentschuldigt (6) · ${x.absE.length} entschuldigt</div>` : ''}
+        ${x.comments.map(g => `<div class="muted">📝 ${fmtDate(g.date)} ${esc(catName(x.s, g.cat))} ${esc(g.label)}: ${esc(g.comment)}</div>`).join('')}
+      </div>`).join('') || '<p class="muted">Keine Kurse mit Noten.</p>'}
+      ${NOTE_KINDS.map(k => { const list = d.notes.filter(n => noteKind(n) === k.id); return `<div class="card" style="padding:10px 12px"><b>${k.icon} ${k.name}</b>${list.length ? `<ul style="margin:6px 0 0;padding-left:18px">${groupNotes(list, d).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="muted">Keine Einträge.</div>'}</div>`; }).join('')}
+      <p class="muted">Bemerkungen trägst du im Notenblatt des Kindes ein (Name in der Notentabelle antippen) oder per Diktat: „Tom Sozialverhalten hilft anderen“.</p>`;
+    $('[data-x]', sh).onclick = close;
+    $('#mkletter', sh).onclick = () => openLetter(d);
+  };
+  draw();
+}
+function letterHTML(d, o) {
+  const S = db.settings, st = d.st, first = st.nick || st.first, half = viewHalf;
+  const klasse = d.home ? d.home.name : '';
+  const rows = d.subjects.filter(x => x.gs.length);
+  const absU = d.subjects.flatMap(x => x.absU.map(g => ({ g, x }))), absE = d.subjects.reduce((n, x) => n + x.absE.length, 0);
+  const lei = d.subjects.flatMap(x => x.comments.map(g => `${x.s.name}, ${catName(x.s, g.cat)} (${fmtDate(g.date)}, Note ${g.label}): ${g.comment}`))
+    .concat(groupNotes(d.notes.filter(n => noteKind(n) === 'leistung'), d));
+  const arb = groupNotes(d.notes.filter(n => noteKind(n) === 'arbeit'), d), soz = groupNotes(d.notes.filter(n => noteKind(n) === 'sozial'), d);
+  const ul = list => `<ul>${list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  const blank = '<p class="lines">&nbsp;</p>';
+  return `<div class="lhead"><div><b>${esc(S.school || '[Schule]')}</b><br>${esc(S.teacherName || '[Ihr Name]')}</div><div>${esc(S.place ? S.place + ', ' : '')}${fmtLong(todayISO())}</div></div>
+    <h3>Elternsprechtag: Rückmeldung zu ${esc(fullName(st))}${klasse ? ', Klasse ' + esc(klasse) : ''}</h3>
+    <p>Sehr geehrte Eltern und Erziehungsberechtigte,</p>
+    <p>zum Elternsprechtag erhalten Sie eine Übersicht über den aktuellen Leistungsstand von ${esc(first)} in den Fächern, die ich unterrichte (Stand: ${fmtDate(todayISO())}, ${half}. Halbjahr).</p>
+    ${rows.length ? `<table class="ltab"><tr><th>Fach</th><th>aktuelle Note</th>${o.parts ? '<th>Teilnoten</th>' : ''}</tr>
+      ${rows.map(x => `<tr><td>${esc(subjLabel(x))}</td><td>${esc(gradeWord(x.a.half != null ? x.a.half : x.a.total))}</td>${o.parts ? `<td>${topCats(x.s).filter(k => x.a.per[k.id] != null).map(k => esc(k.name) + ': ' + gradeSym(x.a.per[k.id])).join(', ') || '–'}</td>` : ''}</tr>`).join('')}</table>` : '<p>Bisher liegen noch keine Noten vor.</p>'}
+    ${o.abs && (absU.length || absE) ? `<h4>Fehlzeiten</h4><p>${absU.length ? `${esc(first)} hat ${absU.length === 1 ? 'einmal' : absU.length + '-mal'} unentschuldigt gefehlt (${absU.map(y => fmtDate(y.g.date).slice(0, 6) + ' ' + esc(y.x.s.name)).join(', ')}). Unentschuldigtes Fehlen wird jeweils mit der Note 6 bewertet.` : ''}${absE ? ` Entschuldigt gefehlt: ${absE}-mal (zählt nicht in die Note).` : ''}</p>` : ''}
+    ${o.lei && lei.length ? `<h4>Anmerkungen zu den Leistungen</h4>${ul(lei)}` : ''}
+    ${o.arb && arb.length ? `<h4>Arbeitsverhalten</h4>${ul(arb)}` : ''}
+    ${o.soz && soz.length ? `<h4>Sozialverhalten</h4>${ul(soz)}` : ''}
+    ${o.agree ? `<h4>Vereinbarungen / Empfehlungen</h4>${blank}${blank}${blank}` : ''}
+    <p>Gerne bespreche ich alles Weitere mit Ihnen beim Elternsprechtag.</p>
+    <p>Mit freundlichen Grüßen</p><p class="sig">${esc(S.teacherName || '[Ihr Name]')}</p>
+    ${o.slip ? `<div class="slip"><p>✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+      <p>Ich / Wir habe(n) die Rückmeldung zu ${esc(fullName(st))}${klasse ? ' (Klasse ' + esc(klasse) + ')' : ''} zur Kenntnis genommen.</p>
+      <p class="sigline"><span>Datum</span><span>Unterschrift Erziehungsberechtigte</span></p></div>` : ''}`;
+}
+function openLetter(d) {
+  const o = Object.assign({ parts: true, abs: true, lei: true, arb: true, soz: true, agree: true, slip: true }, db.settings.letterOpts || {});
+  const OPTS = [['parts', 'Teilnoten'], ['abs', 'Fehlzeiten'], ['lei', 'Leistung'], ['arb', 'Arbeitsverh.'], ['soz', 'Sozialverh.'], ['agree', 'Vereinbarungen'], ['slip', 'Rückmeldezettel']];
+  const w = document.createElement('div'); w.className = 'letterwrap';
+  w.innerHTML = `<div class="letterbar"><div class="row"><b class="grow">✉️ Elternbrief</b><button class="btn small" id="lclose">Schließen</button></div>
+    <div class="row" style="margin-top:6px;font-size:14px">${OPTS.map(([k, n]) => `<label><input type="checkbox" data-o="${k}" ${o[k] ? 'checked' : ''}> ${n}</label>`).join(' ')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="lprint">🖨 Drucken / PDF</button><button class="btn" id="lshare">📤 Teilen</button><button class="btn" id="ldoc">⬇︎ Word</button></div>
+    <p class="muted" style="margin:6px 0 0">Text direkt im Brief antippen und ändern. Häkchen zuerst setzen – sie bauen den Brief neu auf.${db.settings.teacherName ? '' : ' Name und Schule unter ⚙️ Mehr → Elternbriefe eintragen.'}</p></div>
+    <div class="letter" contenteditable="true"></div>`;
+  document.body.appendChild(w);
+  const L = $('.letter', w), build = () => { L.innerHTML = letterHTML(d, o); };
+  build();
+  $$('[data-o]', w).forEach(x => x.onchange = () => { o[x.dataset.o] = x.checked; db.settings.letterOpts = Object.assign({}, o); save(); build(); });
+  $('#lclose', w).onclick = () => w.remove();
+  $('#lprint', w).onclick = () => window.print();
+  const fname = 'Elternbrief ' + fullName(d.st);
+  $('#lshare', w).onclick = async () => {
+    const text = L.innerText;
+    try { if (navigator.share) { await navigator.share({ title: fname, text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Brief als Text kopiert'); } catch (e) { toast('Teilen nicht möglich – bitte Drucken/PDF nutzen'); }
+  };
+  $('#ldoc', w).onclick = () => download(fname + '.doc', `<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px;text-align:left}.lhead{display:flex;justify-content:space-between}</style></head><body>${L.innerHTML}</body></html>`, 'application/msword');
 }
 
 // ---------- Klasse: Schüler, Fächer, Gewichtung ----------
@@ -437,7 +558,7 @@ function renderStudents() {
     <div class="card"><h2>Schüler in der ${esc(c.name)} (${list.length})</h2>
       <p class="muted" style="margin-top:-6px">Die Schülerliste gilt für alle Fächer der Klasse – Kurse mit nur einem Teil der Klasse über 👥 einschränken.</p>
       <ul class="list">${list.map(st => `<li><span class="grow"><span class="name">${esc(st.last)}, ${esc(st.first)}</span>${st.nick ? ` <span class="muted">„${esc(st.nick)}“</span>` : ''}</span>
-        <button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
+        <button class="btn small" data-bog="${st.id}" title="Schülerbogen & Elternbrief">📄</button><button class="btn small" data-ed="${st.id}">✎</button><button class="btn small danger" data-rm="${st.id}">✕</button></li>`).join('') || '<li class="muted">Noch keine Schüler.</li>'}</ul>
       <div class="row" style="margin-top:10px"><input type="text" id="sf" class="grow" placeholder="Vorname"><input type="text" id="sl" class="grow" placeholder="Nachname"><button class="btn primary" id="sa">＋</button></div>
       ${list.length ? `<div class="row" style="margin-top:8px"><button class="btn" id="goimp">📋 Ganze Liste einfügen</button></div>` : ''}
     </div>
@@ -498,6 +619,7 @@ function renderStudents() {
     const st = stuById(b.dataset.rm); if (!confirm(`${fullName(st)} mit allen Noten (alle Fächer) löschen?`)) return;
     db.students = db.students.filter(x => x.id !== st.id); db.grades = db.grades.filter(g => g.studentId !== st.id); db.notes = db.notes.filter(g => g.studentId !== st.id); save(); render();
   });
+  $$('[data-bog]').forEach(b => b.onclick = () => openDossier(b.dataset.bog));
   $$('[data-ed]').forEach(b => b.onclick = () => {
     const st = stuById(b.dataset.ed);
     const f = prompt('Vorname', st.first); if (f == null) return; const l = prompt('Nachname', st.last); if (l == null) return;
@@ -859,10 +981,11 @@ function parseText(t) {
   const s = subjById(clsById(r.classId), r.subjectId);
   const out = [];
   for (const a of r.actions) {
+    if (a.type === 'note' && !a.kind) a.kind = guessNoteKind(a.text);
     if (a.type !== 'att') { out.push(a); continue; }
     // „fehlt“ = 6 in der Fehlen-Kategorie des Fachs, „fehlt entschuldigt“ = „/“ (zählt nicht)
     if (a.status === 'absent') out.push(Object.assign({}, a, { type: 'grade', cat: a.cat || (s && leafCats(s)[0].id), absent: true, excused: !!a.excused, value: a.excused ? null : 6, label: a.excused ? '/' : '6' }));
-    else if (a.status === 'late') out.push(Object.assign({}, a, { type: 'note', text: 'zu spät' + (a.minutes ? ` (${a.minutes} min)` : '') }));
+    else if (a.status === 'late') out.push(Object.assign({}, a, { type: 'note', kind: 'arbeit', text: 'zu spät' + (a.minutes ? ` (${a.minutes} min)` : '') }));
   }
   r.actions = out;
   return r;
@@ -879,7 +1002,7 @@ function describe(a) {
   const who = st ? fullName(st) : (a.candidates.length > 1 ? 'Wer? ' + a.candidates.map(id => fullName(stuById(id))).join(' oder ') : '?');
   let what = '';
   if (a.type === 'grade') what = a.absent ? (a.excused ? 'fehlt entschuldigt (zählt nicht)' : `fehlt unentschuldigt: 6 in ${catName(s, a.cat)}`) : `${catName(s, a.cat)}: ${a.label}`;
-  if (a.type === 'note') what = 'Bemerkung: ' + a.text;
+  if (a.type === 'note') what = kindOf(a.kind).name + ': ' + a.text;
   if (a.type === 'excuse') { const t = st ? excuseTargets(a) : []; what = t.length ? `entschuldigt: ${t.length === 1 ? 'die Fehl-6' : t.length + ' Fehl-6'} vom ${fmtDate(t[0].date)} ${t.length === 1 ? 'zählt' : 'zählen'} nicht mehr` : 'entschuldigt – keine offene Fehl-6 gefunden'; }
   return { who, what };
 }
@@ -893,7 +1016,7 @@ function commit() {
   for (const a of pending.actions) {
     if (!a.studentId) continue;
     if (a.type === 'grade') db.grades.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, cat: a.cat, value: a.value, label: a.label, kind: '', date: a.date, src: 'voice', absent: !!a.absent, excused: !!a.excused });
-    if (a.type === 'note') db.notes.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, date: a.date, text: a.text });
+    if (a.type === 'note') db.notes.push({ id: uid(), studentId: a.studentId, classId: pending.classId, subjectId: pending.subjectId, date: a.date, text: a.text, kind: a.kind || guessNoteKind(a.text) });
     if (a.type === 'excuse') excuseTargets(a).forEach(excuseGrade);
     n++;
   }
@@ -953,7 +1076,7 @@ function renderPreview() {
     ${pending.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join('')}
     ${pending.actions.map((a, i) => { const d = describe(a); return `<div class="action ${a.studentId ? '' : 'need'}"><div class="what">
       ${a.studentId ? `<b>${esc(d.who)}</b>` : `<select data-pick="${i}"><option value="">Schüler wählen…</option>${(a.candidates.length ? a.candidates : (s ? courseStudents(c, s) : studentsOf(pending.classId)).map(x => x.id)).map(id => `<option value="${id}">${esc(fullName(stuById(id)))}</option>`).join('')}</select>`}
-      <div>${esc(d.what)}</div>${a.type === 'grade' && s ? `<select data-pc="${i}" style="margin-top:4px">${leafCats(s).map(k => `<option value="${k.id}" ${k.id === a.cat ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}</div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
+      <div>${esc(d.what)}</div>${a.type === 'note' ? `<select data-pk="${i}" style="margin-top:4px">${NOTE_KINDS.map(k => `<option value="${k.id}" ${k.id === a.kind ? 'selected' : ''}>${k.icon} ${k.name}</option>`).join('')}</select>` : ''}${a.type === 'grade' && s ? `<select data-pc="${i}" style="margin-top:4px">${leafCats(s).map(k => `<option value="${k.id}" ${k.id === a.cat ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : ''}</div><button class="btn small danger" data-drop="${i}">✕</button></div>`; }).join('')}
     ${pending.actions.length ? `<div class="row"><button class="btn primary grow" id="ok">Alle speichern</button><button class="btn" id="no">Verwerfen</button></div>` : ''}</div>`;
   const ps = $('#psub', box); if (ps) ps.onchange = () => {
     const ns = subjById(c, ps.value), os = subjById(c, pending.subjectId);
@@ -963,6 +1086,7 @@ function renderPreview() {
   };
   $$('[data-pick]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pick].studentId = x.value || null; renderPreview(); });
   $$('[data-pc]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pc].cat = x.value; renderPreview(); });
+  $$('[data-pk]', box).forEach(x => x.onchange = () => { pending.actions[+x.dataset.pk].kind = x.value; renderPreview(); });
   $$('[data-drop]', box).forEach(b => b.onclick = () => { pending.actions.splice(+b.dataset.drop, 1); renderPreview(); });
   const ok = $('#ok', box); if (ok) ok.onclick = () => {
     if (pending.actions.some(a => !a.studentId) && !confirm('Einträge ohne Schüler werden übersprungen. Fortfahren?')) return;
@@ -1035,6 +1159,11 @@ function renderMore() {
       <label class="row" style="margin-top:10px"><input type="checkbox" id="spk" ${s.speak ? 'checked' : ''}> <span class="grow">Zusammenfassung vorlesen</span></label>
       <label class="row" style="margin-top:6px"><input type="checkbox" id="hf" ${s.handsfree ? 'checked' : ''}> <span class="grow">Auto-Modus: per „Ja“/„Nein“ bestätigen (sonst per Tippen)</span></label>
     </div>
+    <div class="card"><h2>Elternbriefe</h2>
+      <p class="muted" style="margin-top:-6px">Steht im Briefkopf und unter dem Brief. Bleibt nur auf diesem Gerät.</p>
+      <div class="row"><input type="text" id="lteach" class="grow" placeholder="Ihr Name (z. B. Herr Muster)" value="${esc(s.teacherName || '')}"></div>
+      <div class="row" style="margin-top:6px"><input type="text" id="lschool" class="grow" placeholder="Schule (z. B. Gesamtschule …)" value="${esc(s.school || '')}"><input type="text" id="lplace" style="width:130px" placeholder="Ort" value="${esc(s.place || '')}"></div>
+    </div>
     <div class="card"><h2>Übersicht</h2>
       <p class="muted">${db.classes.length} Klassen · ${db.classes.reduce((a, x) => a + x.subjects.length, 0)} Kurse · ${db.students.length} Schüler · ${db.grades.length} Noten</p>
       ${c ? `<div class="row"><button class="btn" id="csv">Notenliste ${esc(label(c, subj()))} (CSV)</button><button class="btn" id="csvall">Alle Fächer der ${esc(c.name)} (CSV)</button></div>` : ''}
@@ -1054,6 +1183,9 @@ function renderMore() {
   bindSetupPaste();
   $('#ten').onchange = e => { s.tendency = +e.target.value; save(); };
   $('#spk').onchange = e => { s.speak = e.target.checked; save(); };
+  $('#lteach').onchange = e => { s.teacherName = e.target.value.trim(); save(); };
+  $('#lschool').onchange = e => { s.school = e.target.value.trim(); save(); };
+  $('#lplace').onchange = e => { s.place = e.target.value.trim(); save(); };
   $('#hf').onchange = e => { s.handsfree = e.target.checked; save(); };
   $('#bx').onclick = () => download(`notenbuch-backup-${todayISO()}.json`, JSON.stringify(db, null, 1), 'application/json');
   $('#bm').onchange = e => {
