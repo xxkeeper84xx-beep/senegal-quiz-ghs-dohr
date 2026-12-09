@@ -510,7 +510,7 @@ function letterHTML(d, o) {
   const arb = groupNotes(d.notes.filter(n => noteKind(n) === 'arbeit'), d), soz = groupNotes(d.notes.filter(n => noteKind(n) === 'sozial'), d);
   const ul = list => `<ul>${list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   const blank = '<p class="lines">&nbsp;</p>';
-  return `<div class="lhead"><div><b>${esc(S.school || '[Schule]')}</b><br>${esc(S.teacherName || '[Ihr Name]')}</div><div>${esc(S.place ? S.place + ', ' : '')}${fmtLong(todayISO())}</div></div>
+  return `<div class="lhead"><div><b>${esc(S.school || '[Schule]')}</b>${S.address ? '<br>' + esc(S.address) : ''}<br>${esc(S.teacherName || '[Ihr Name]')}</div><div>${esc(S.place ? S.place + ', ' : '')}${fmtLong(todayISO())}</div></div>
     <h3>Elternsprechtag: Rückmeldung zu ${esc(fullName(st))}${klasse ? ', Klasse ' + esc(klasse) : ''}</h3>
     <p>Sehr geehrte Eltern und Erziehungsberechtigte,</p>
     <p>zum Elternsprechtag erhalten Sie eine Übersicht über den aktuellen Leistungsstand von ${esc(first)} in den Fächern, die ich unterrichte (Stand: ${fmtDate(todayISO())}, ${half}. Halbjahr).</p>
@@ -895,6 +895,8 @@ function applySetup(text) {
   // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
   (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
     const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
+  // Briefkopf: {settings:{school, address, place, teacherName}} – nur diese Felder
+  if (d.settings) ['school', 'address', 'place', 'teacherName'].forEach(k => { if (typeof d.settings[k] === 'string' && d.settings[k].trim()) db.settings[k] = d.settings[k].trim(); });
   const ids = {};
   (d.classes || []).forEach(c => (c.subjects || []).forEach(s => { const r = ensureCourse(c.name, s.name, { own: c.own, short: c.short, classAliases: c.aliases, aliases: s.aliases, plain: s.plain, scheme: s.scheme }); ids[P.fold(c.name) + '|' + P.fold(s.name)] = r; }));
   // Schüler: {students:[[Vorname, Nachname], …]} – schon vorhandene (gleicher Name) werden nicht doppelt angelegt
@@ -1163,6 +1165,7 @@ function renderMore() {
       <p class="muted" style="margin-top:-6px">Steht im Briefkopf und unter dem Brief. Bleibt nur auf diesem Gerät.</p>
       <div class="row"><input type="text" id="lteach" class="grow" placeholder="Ihr Name (z. B. Herr Muster)" value="${esc(s.teacherName || '')}"></div>
       <div class="row" style="margin-top:6px"><input type="text" id="lschool" class="grow" placeholder="Schule (z. B. Gesamtschule …)" value="${esc(s.school || '')}"><input type="text" id="lplace" style="width:130px" placeholder="Ort" value="${esc(s.place || '')}"></div>
+      <div class="row" style="margin-top:6px"><input type="text" id="laddr" class="grow" placeholder="Adresse der Schule (Straße, PLZ Ort)" value="${esc(s.address || '')}"></div>
     </div>
     <div class="card"><h2>Übersicht</h2>
       <p class="muted">${db.classes.length} Klassen · ${db.classes.reduce((a, x) => a + x.subjects.length, 0)} Kurse · ${db.students.length} Schüler · ${db.grades.length} Noten</p>
@@ -1186,6 +1189,7 @@ function renderMore() {
   $('#lteach').onchange = e => { s.teacherName = e.target.value.trim(); save(); };
   $('#lschool').onchange = e => { s.school = e.target.value.trim(); save(); };
   $('#lplace').onchange = e => { s.place = e.target.value.trim(); save(); };
+  $('#laddr').onchange = e => { s.address = e.target.value.trim(); save(); };
   $('#hf').onchange = e => { s.handsfree = e.target.checked; save(); };
   $('#bx').onclick = () => download(`notenbuch-backup-${todayISO()}.json`, JSON.stringify(db, null, 1), 'application/json');
   $('#bm').onchange = e => {
