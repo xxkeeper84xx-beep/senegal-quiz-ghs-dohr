@@ -23,9 +23,9 @@ const KW = {
 };
 const SCHEMES = {
   standard: { name: 'Schriftlich/Mündlich 1:1', absent: 'muendlich', cats: () => [K('Schriftlich', 1, ['klassenarbeit', 'ka', 'arbeit', 'test', 'lzk']), K('Mündlich', 1, ['mitarbeit', 'referat', 'vortrag', 'mdl'])] },
-  mathe: { name: 'Mathe: KA 1 : Sonst. Mitarbeit 1 (LV 1 : UB 2)', absent: 'lernverhalten', cats: () => [
+  mathe: { name: 'Mathe: KA 50 % · Sonst. Mitarbeit 50 % (UB 75 % · LV 25 %)', absent: 'lernverhalten', cats: () => [
     K('Klassenarbeiten', 1, ['ka', 'klassenarbeit', 'arbeit']), K('Sonstige Mitarbeit', 1, ['somi']),
-    K('Lernverhalten', 1, KW.lv, { parent: 'sonstigemitarbeit' }), K('Unterrichtsbeteiligung', 2, KW.ub, { parent: 'sonstigemitarbeit' })] },
+    K('Lernverhalten', 1, KW.lv, { parent: 'sonstigemitarbeit' }), K('Unterrichtsbeteiligung', 3, KW.ub, { parent: 'sonstigemitarbeit' })] },
   wirtschaft: { name: 'Wirtschaft: UB 3 : LV 1 : Praktikumsmappe 4', absent: 'unterrichtsbeteiligung', cats: () => [
     K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv), K('Praktikumsmappe', 4, ['mappe', 'praktikum'])] },
   wp: { name: 'WP Wirtschaft: UB 3 : LV 1', absent: 'unterrichtsbeteiligung', cats: () => [K('Unterrichtsbeteiligung', 3, KW.ub), K('Lernverhalten', 1, KW.lv)] },
