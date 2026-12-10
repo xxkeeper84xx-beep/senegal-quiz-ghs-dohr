@@ -907,9 +907,10 @@ function applySetup(text) {
     // [Vorname, Nachname, Rufname?, früherer Vorname?]: ein mitgeschickter Rufname ('' = keiner) wird übernommen;
     // mit früherem Vorname wird der vorhandene Schüler umbenannt (Noten bleiben dran)
     const find = (f, l) => studentsOf(cl.id).find(x => key(x.first, x.last) === key(f, l));
-    c.students.forEach(([f, l, n, old]) => {
+    // 5. Feld: früherer Nachname (Schreibweise korrigiert, z. B. „Chiki“ → „Chikhi“)
+    c.students.forEach(([f, l, n, old, oldLast]) => {
       let st = find(f, l);
-      if (!st && old) { st = find(old, l); if (st) { st.first = f; have.add(key(f, l)); } }
+      if (!st && (old || oldLast)) { st = find(old || f, oldLast || l); if (st) { st.first = f; st.last = l; have.add(key(f, l)); } }
       if (!st) { db.students.push({ id: uid(), classId: cl.id, first: f, last: l, nick: n || '' }); have.add(key(f, l)); }
       else if (n != null) st.nick = n;
     });
