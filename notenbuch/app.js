@@ -891,7 +891,7 @@ function applySetup(text) {
   let d; try { d = JSON.parse(m ? decodeURIComponent(m[1]) : text); } catch (e) { toast('Das ist kein gültiger Einrichtungslink – bitte den ganzen Link kopieren.'); return false; }
   if (!d || !Array.isArray(d.classes)) { toast('Das ist kein gültiger Einrichtungslink.'); return false; }
   const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0), ns = (d.classes || []).reduce((a, c) => a + (c.students || []).length, 0);
-  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${ns ? ` + ${ns} Schüler` : ''}${d.timetable ? ' + Stundenplan' : ''}. Vorhandene Noten und Schüler bleiben erhalten.`)) return false;
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${ns ? ` + ${ns} Schüler` : ''}${d.timetable ? ' + Stundenplan' : ''}${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' + Noten' : ''}. Vorhandene Noten und Schüler bleiben erhalten${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' (mitgeschickte Notenspalten werden ersetzt)' : ''}.`)) return false;
   // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
   (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
     const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
@@ -920,6 +920,29 @@ function applySetup(text) {
       sj.members = studentsOf(cl.id).filter(x => want.has(key(x.first, x.last))).map(x => x.id);
     });
   });
+  // Gewichte und Noten übernehmen (z. B. aus TeacherTool abgeschrieben):
+  // {weights:{catId:Gewicht}, order:['Nachname' | 'Vorname Nachname', …], grades:[[catId, 'JJJJ-MM-TT', Bezeichnung, '2 3+ / 6 …'], …]}
+  // Eine Spalte (Kategorie + Datum + Bezeichnung) wird jeweils komplett ersetzt – erneutes Einspielen legt nichts doppelt an.
+  let nGrades = 0;
+  (d.classes || []).forEach(c => (c.subjects || []).forEach(sd => {
+    const r = ids[P.fold(c.name) + '|' + P.fold(sd.name)]; if (!r) return; const { c: cl, s: sj } = r;
+    if (sd.weights) sj.cats.forEach(k => { if (sd.weights[k.id] != null) k.weight = sd.weights[k.id]; });
+    if (!sd.grades || !sd.order) return;
+    const roster = courseStudents(cl, sj);
+    const who = sd.order.map(n => { const f = P.fold(n); return roster.find(x => P.fold(x.last) === f || P.fold(x.first + ' ' + x.last) === f) || null; });
+    sd.grades.forEach(([cat, date, kind, vals]) => {
+      if (!sj.cats.some(k => k.id === cat)) return;
+      const col = { cat, date, kind: kind || '' };
+      db.grades = db.grades.filter(g => !(g.subjectId === sj.id && inCol(g, col)));
+      String(vals).trim().split(/\s+/).forEach((lab, i) => {
+        const st = who[i]; if (!st || lab === '-' || lab === '') return;
+        const m = lab.match(/^([1-6])([+-]?)$/);
+        const gv = lab === '/' ? { value: null, label: '/', absent: false, excused: true } : m ? gradeFrom({ num: +m[1], mod: m[2] }) : null;
+        if (!gv) return;
+        db.grades.push(Object.assign({ id: uid(), studentId: st.id, classId: cl.id, subjectId: sj.id, cat, kind: col.kind, date, src: 'import' }, gv)); nGrades++;
+      });
+    });
+  }));
   if (d.periods) db.settings.periods = d.periods.map((p, i) => ({ n: i + 1, start: p[0], end: p[1], label: p[2] || '' }));
   if (d.timetable) {
     const days = new Set(d.timetable.map(e => e[0]));
@@ -927,7 +950,7 @@ function applySetup(text) {
     d.timetable.forEach(([day, period, cn, sn, room]) => { const r = ids[P.fold(cn) + '|' + P.fold(sn)] || ensureCourse(cn, sn); db.timetable.push({ day, period, classId: r.c.id, subjectId: r.s.id, room: room || '' }); });
   }
   if (!subj() && db.classes.find(c => graded(c).length)) { const c = db.classes.find(c => graded(c).length); select(c.id, graded(c)[0].id); }
-  save(); view = 'plan'; toast('Einrichtung übernommen');
+  save(); view = nGrades ? 'grades' : 'plan'; toast(nGrades ? nGrades + ' Noten übernommen' : 'Einrichtung übernommen');
   return true;
 }
 function setupPasteHTML() {
