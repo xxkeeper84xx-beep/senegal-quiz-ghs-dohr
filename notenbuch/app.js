@@ -933,7 +933,8 @@ function applySetup(text) {
     sd.grades.forEach(([cat, date, kind, vals]) => {
       if (!sj.cats.some(k => k.id === cat)) return;
       const col = { cat, date, kind: kind || '' };
-      db.grades = db.grades.filter(g => !(g.subjectId === sj.id && inCol(g, col)));
+      // Benannte Spalte (z. B. Klassenarbeit „Zuordnungen“) mit neuem Datum: die früher importierte Fassung wird ersetzt
+      db.grades = db.grades.filter(g => !(g.subjectId === sj.id && (inCol(g, col) || (col.kind && g.src === 'import' && g.cat === cat && g.kind === col.kind))));
       String(vals).trim().split(/\s+/).forEach((lab, i) => {
         const st = who[i]; if (!st || lab === '-' || lab === '') return;
         const m = lab.match(/^([1-6])([+-]?)$/);
