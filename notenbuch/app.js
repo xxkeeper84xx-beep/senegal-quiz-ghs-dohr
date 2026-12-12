@@ -891,7 +891,8 @@ function applySetup(text) {
   let d; try { d = JSON.parse(m ? decodeURIComponent(m[1]) : text); } catch (e) { toast('Das ist kein gültiger Einrichtungslink – bitte den ganzen Link kopieren.'); return false; }
   if (!d || !Array.isArray(d.classes)) { toast('Das ist kein gültiger Einrichtungslink.'); return false; }
   const n = (d.classes || []).reduce((a, c) => a + (c.subjects || []).length, 0), ns = (d.classes || []).reduce((a, c) => a + (c.students || []).length, 0);
-  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}\n\n${n} Kurse${ns ? ` + ${ns} Schüler` : ''}${d.timetable ? ' + Stundenplan' : ''}${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' + Noten' : ''}. Vorhandene Noten und Schüler bleiben erhalten${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' (mitgeschickte Notenspalten werden ersetzt)' : ''}.`)) return false;
+  const rmTxt = (d.classes || []).filter(c => (c.remove || []).length).map(c => `${c.name}: ${c.remove.map(([f, l]) => f + ' ' + l).join(', ')}`).join('\n');
+  if (!confirm(`Einrichtung übernehmen?\n${(d.classes || []).map(c => c.name + ': ' + (c.subjects || []).map(s => s.name).join(', ')).join('\n')}${rmTxt ? `\n\nAus der Klasse entfernen (mit ihren Noten und Bemerkungen dort):\n${rmTxt}` : ''}\n\n${n} Kurse${ns ? ` + ${ns} Schüler` : ''}${d.timetable ? ' + Stundenplan' : ''}${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' + Noten' : ''}. Vorhandene Noten und Schüler bleiben erhalten${d.classes.some(c => (c.subjects || []).some(s => s.grades)) ? ' (mitgeschickte Notenspalten werden ersetzt)' : ''}.`)) return false;
   // Umbenennen: {name:'7a/b GK', was:['7a']} – Schüler und Noten wandern mit
   (d.classes || []).forEach(c => { if (db.classes.some(x => P.fold(x.name) === P.fold(c.name))) return;
     const old = db.classes.find(x => (c.was || []).some(w => P.fold(w) === P.fold(x.name))); if (old) old.name = c.name; });
@@ -914,6 +915,18 @@ function applySetup(text) {
       if (!st) { db.students.push({ id: uid(), classId: cl.id, first: f, last: l, nick: n || '' }); have.add(key(f, l)); }
       else if (n != null) st.nick = n;
     });
+  });
+  // Abgänge: {remove:[[Vorname, Nachname], …]} – Schüler verlässt die Klasse, seine Noten und Bemerkungen dort werden gelöscht
+  (d.classes || []).forEach(c => {
+    const cl = db.classes.find(x => P.fold(x.name) === P.fold(c.name)); if (!cl || !c.remove) return;
+    c.remove.forEach(([f, l]) => {
+      const st = studentsOf(cl.id).find(x => key(x.first, x.last) === key(f, l)); if (!st) return;
+      db.students = db.students.filter(x => x.id !== st.id); db.grades = db.grades.filter(g => g.studentId !== st.id); db.notes = db.notes.filter(g => g.studentId !== st.id);
+      cl.subjects.forEach(sj => { if (sj.members) sj.members = sj.members.filter(id => id !== st.id); });
+    });
+  });
+  (d.classes || []).forEach(c => {
+    const cl = db.classes.find(x => P.fold(x.name) === P.fold(c.name)); if (!cl || !c.students) return;
     // Teilnehmer eines Kurses: {members:[[Vorname, Nachname], …]}
     (c.subjects || []).forEach(sd => {
       if (!sd.members) return; const sj = cl.subjects.find(x => P.fold(x.name) === P.fold(sd.name)); if (!sj) return;
