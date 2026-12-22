@@ -177,6 +177,65 @@ p{margin:0;line-height:1.5}
 .choices[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .nbrow.abcn i{font-family:"Andika",var(--body);font-size:1.4rem}
 
+/* Deutsch-Übungen */
+.de{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;font-family:"Andika",var(--body)}
+.de.locked button{pointer-events:none}
+.de:empty{min-height:280px}
+.de-done{align-self:stretch;text-align:center}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wchip,.tok,.opt,.pw{all:unset;cursor:pointer;box-sizing:border-box;color:var(--ink);font:400 1.15rem "Andika",var(--body);transition:background .12s,border-color .12s}
+.wchip{position:relative;text-align:center;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--paper);overflow-wrap:anywhere}
+.tok{padding:3px 7px;border-radius:10px;border:2px solid transparent}
+.opt{padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper)}
+.opt.sm{padding:4px 9px;font-size:1rem}
+.wchip:focus-visible,.tok:focus-visible,.opt:focus-visible,.pw:focus-visible,.pg:focus-visible,.gap:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.wchip.sel,.tok.sel,.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,var(--paper));border-radius:999px}
+.good.wchip,.tok.good,.opt.good,.blank.good,.pw.good{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 22%,var(--paper))!important}
+.wchip.bad,.tok.bad,.opt.bad,.blank.bad,.pw.bad{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 18%,var(--paper))!important}
+.wchip.bad:not(.sortc),.tok.bad{text-decoration:line-through}
+.wchip.miss,.tok.miss{border-color:var(--ok);border-style:dashed}
+.sent{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:1.2rem;line-height:1.5}
+.sent .w{padding:3px 0}
+.fillrow{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.optrow{display:flex;flex-wrap:wrap;gap:6px}
+.blank{display:inline-block;min-width:4.5em;padding:2px 8px;text-align:center;font-weight:700;border:2px solid transparent;border-bottom:3px solid var(--ink);border-radius:6px}
+.vbox{display:flex;gap:8px;flex-wrap:wrap}
+.vbox span{background:var(--grid);padding:6px 14px;border-radius:8px;font-size:1.1rem}
+.stemhint{font-size:1.05rem;color:var(--muted)}
+.stem{color:var(--blue);font-weight:700}
+.end,.endc{color:var(--red);font-weight:700}
+.bk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.bk .pr,.strow .pr{font:800 .95rem var(--body);color:var(--muted)}
+.bk .w{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border-radius:10px;padding:2px 6px}
+.bk .w.good{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.bk .w.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.bk .word{font-size:1.35rem;min-width:6.5em}
+.bk .end{display:inline-block;min-width:1.4em;border-bottom:3px dashed var(--line);text-align:center}
+.echips{display:flex;gap:5px;flex-wrap:wrap}
+.strow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 8px;border-radius:12px}
+.strow.good{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.strow.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.splitw{display:flex;align-items:stretch}
+.lt{font-size:2.1rem;line-height:1.2;padding:0 1px}
+.lt.stemc{color:var(--blue)} .lt.endc{color:var(--red)}
+.gap{all:unset;cursor:pointer;width:16px;display:flex;justify-content:center;align-self:stretch}
+.gap::after{content:"";width:3px;border-radius:2px;background:var(--line);margin:6px 0}
+.gap.sel::after{background:var(--ink);width:4px;margin:0}
+.gap.right::after{background:var(--ok);width:4px;margin:0}
+.gap.wrong::after{background:var(--bad);width:4px;margin:0}
+.ptext{display:flex;flex-wrap:wrap;align-items:center;row-gap:10px;font-size:1.25rem;line-height:1.5}
+.pgrp{display:inline-flex;align-items:center}
+.pw{padding:2px 5px;border-radius:8px;border:2px solid transparent}
+.pw:hover{background:var(--grid)}
+.pg{all:unset;cursor:pointer;width:20px;min-height:1.6em;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:1.5rem;color:var(--ink);border-radius:6px}
+.pg:not(.on):not(.miss):not(.right)::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--line);margin-bottom:.45em}
+.pg.on{color:var(--blue)}
+.pg.right{color:var(--ok)} .pg.miss{color:var(--ok);outline:2px dashed var(--ok)} .pg.wrong{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.sortc .num{position:absolute;top:-9px;left:-6px;min-width:1.5em;height:1.5em;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--blue);color:#fff;font:700 .85rem var(--display);display:flex;align-items:center;justify-content:center}
+.sortc .num:empty{display:none}
+.sortc.good .num{background:var(--ok)} .sortc.bad .num{background:var(--bad)}
+@media (max-width:520px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:1.8rem}}
+
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
 .stars svg{width:64px;height:64px}
@@ -247,7 +306,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       </div>
     </div>
     <p class="muted" id="introMathe" style="margin-top:8px">Am Hunderterfeld: nicht zählen, sondern auf Zehnerreihen und Fünfer schauen. Am Zahlenstrahl: Zahlen finden, Nachbarn nennen und springen.</p>
-    <p class="muted" id="introDeutsch" style="margin-top:8px" hidden>Das Alphabet in den Gruppen wie im ABC-Lied: ABCDEFG – HIJKLMNOP – QRSTUVW – XYZ.</p>
+    <p class="muted" id="introDeutsch" style="margin-top:8px" hidden>ABC-Spiel, Verben, Personalformen, Satzzeichen und Sortieren. Jede Runde bringt neue Wörter.</p>
     <div class="modes" id="modes">
       <button class="mode" data-mode="blitz" aria-pressed="true">
         <span class="t">Blitzblick</span>
@@ -283,6 +342,36 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="t">ABC-Spiel</span>
         <span class="d">Tippe auf den Buchstaben. Dann: Welcher kommt <b>davor</b>, welcher <b>danach</b>, und in welcher <b>Zeile</b> steht er?</span>
         <span class="best" data-best="abc">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="verben" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Verben finden</span>
+        <span class="d">Welche Wörter sind <b>Verben</b>? In Wortlisten und in Sätzen.</span>
+        <span class="best" data-best="verben">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="formen" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Personalformen</span>
+        <span class="d">Verben richtig einsetzen und in allen Formen bilden: ich spring<b>e</b>, du spring<b>st</b> …</span>
+        <span class="best" data-best="formen">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="stamm" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Wortstamm &amp; Endung</span>
+        <span class="d">Wo hört der Wortstamm auf? spiel | st</span>
+        <span class="best" data-best="stamm">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="punkt" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Punkt &amp; Großschreibung</span>
+        <span class="d">Setze die Punkte und schreib die Satzanfänge groß.</span>
+        <span class="best" data-best="punkt">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="sort" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Nach dem ABC sortieren</span>
+        <span class="d">Wörter ordnen, nach dem ersten und nach dem zweiten Buchstaben.</span>
+        <span class="best" data-best="sort">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="mix" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Test-Training (alles gemischt)</span>
+        <span class="d">Alle Aufgaben aus der Lernzielkontrolle bunt gemischt, jedes Mal neue Wörter.</span>
+        <span class="best" data-best="mix">Rekord 0</span>
       </button>
     </div>
     <div class="row" style="margin-top:16px;gap:18px;justify-content:space-between">
@@ -337,6 +426,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       </div>
       <div class="progress"><i id="prog"></i></div>
       <div class="stage">
+      <div class="de" id="de" hidden></div>
       <div class="abc" id="abc" hidden>
         <div id="abcRows" class="abcrows"></div>
         <div class="cover" id="abcCover">
@@ -402,6 +492,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
       <li>Bei <b>Zahlen ablesen</b> wechseln sich zwei Arten ab: ein Ausschnitt mit einem Strich pro Zahl und der ganze Zahlenstrahl. Bei 0 bis 100 hat der ganze Zahlenstrahl nur Fünfer- und Zehnerstriche.</li>
       <li><b>Deutsch, ABC-Spiel</b> (Lernplan: „Tippe auf den Buchstaben“, „Nenne Vorgänger und Nachfolger“): Das Alphabet steht in den vier Gruppen wie im ABC-Lied. Nach dem Antippen wird es abgedeckt, Vorgänger, Nachfolger und Zeile kommen aus dem Kopf. Zum Einstieg können Sie „sichtbar“ wählen.</li>
+      <li><b>Deutsch, Verben &amp; Co.</b> (nach der Lernzielkontrolle Kapitel 2): Verben finden, Verben einsetzen, Personalformen mit Wortstamm und Endung, Punkte und Satzanfänge, Sortieren nach dem ersten und zweiten Buchstaben. Die Aufgaben werden jedes Mal neu aus über 80 Verben und 200 Nomen gebaut, zuletzt benutzte Wörter kommen erst später wieder.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
     </ul>
   </details>
@@ -455,13 +546,13 @@ const sfx={
 
 /* ---------- Menü ---------- */
 function pick(group,attr,btn){ group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn)); return btn.dataset[attr]; }
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){S.mode=pick($('modes'),'mode',b);renderLB('lbMenu');}});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){S.mode=pick($('modes'),'mode',b);$('abcSet').hidden=S.mode!=='abc';renderLB('lbMenu');}});
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest','strahl','rechnen','ablesen','abc'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','mix'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','mix'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -475,10 +566,10 @@ const usesBlitz=m=>m==='blitz'||m==='rest';
 function startGame(){
   clearTimers();
   Object.assign(S,{task:0,score:0,streak:0,correct:0,ms:S.startMs,phase:'idle',last:-1});
-  const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc';
+  const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc', de=isDE(S.mode);
   board().classList.toggle('legen',legen);
-  board().hidden=strahl||abc; $('strahl').hidden=!strahl; $('abc').hidden=!abc;
-  $('keys').hidden=legen||abc; $('answer').hidden=legen||abc; $('legenBtns').hidden=!legen; $('choices').hidden=true;
+  board().hidden=strahl||abc||de; $('strahl').hidden=!strahl; $('abc').hidden=!abc; $('de').hidden=!de; $('de').innerHTML='';
+  $('keys').hidden=legen||abc||de; $('answer').hidden=legen||abc||de; $('legenBtns').hidden=!legen; $('choices').hidden=true;
   dots.forEach(d=>d.tabIndex=legen?0:-1);
   $('speedLbl').parentElement.hidden=!usesBlitz(S.mode);
   show('game'); updateStatus();
@@ -616,6 +707,7 @@ function makeTask(){
   return {n,steps:[{q:'Wie viele Punkte waren es?',short:'Zahl',a:n,kind:'main'}]};
 }
 function nextTask(){
+  if(isDE(S.mode)){ deNext(); return; }
   clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; S.input=''; $('answer').textContent=''; labelsOn(false);
   S.T=makeTask(); S.n=S.T.n; S.si=0; S.results=[]; updateStatus();
   if(S.mode==='abc'){ abcReset(); S.phase='answer'; S.t0=performance.now(); $('prompt').innerHTML=S.T.steps[0].q; abcStep(); return; }
@@ -646,6 +738,7 @@ function typeKey(k){
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)typeKey(b.dataset.k||b.textContent);});
 document.addEventListener('keydown',e=>{
   if($('game').hidden)return;
+  if(isDE(S.mode)){ if(e.key==='Enter'&&S.phase==='feedback'){ e.preventDefault(); const nb=$('nextBtn'); if(nb)nb.click(); } return; }
   if(S.mode==='abc'){ if(S.phase==='answer'&&e.key.length===1){ const st=S.T.steps[S.si], K=e.key.toUpperCase();
       if(st.kind==='tap'&&ABC.includes(K))abcTap(K); else if(st.opts&&st.opts.includes(K))chooseOpt(K); }
     else if(e.key==='Enter'&&S.phase==='feedback'){ const nb=$('nextBtn'); if(nb)nb.click(); }
@@ -740,7 +833,7 @@ ABC_ROWS.forEach((r,i)=>{ const row=document.createElement('div'); row.className
     b.addEventListener('click',()=>abcTap(l)); row.appendChild(b); ltrBtns[l]=b; });
   $('abcRows').appendChild(row); });
 S.abcCover=true;
-function lbRange(){ return S.mode==='abc'?(S.abcCover?2:1):S.range; }
+function lbRange(){ return isDE(S.mode)?0:S.mode==='abc'?(S.abcCover?2:1):S.range; }
 function abcReset(){ Object.values(ltrBtns).forEach(b=>b.className='ltr'); document.querySelectorAll('.abcrow').forEach(r=>r.classList.remove('hl')); $('abcCover').classList.remove('down'); }
 function abcTap(l){
   if(S.mode!=='abc'||S.phase!=='answer')return; const st=S.T.steps[S.si]; if(st.kind!=='tap')return;
@@ -776,11 +869,206 @@ function setSubject(sub){
   const cur=cards.find(c=>c.dataset.mode===S.mode&&!c.hidden)||cards.find(c=>!c.hidden);
   S.mode=pick($('modes'),'mode',cur);
   $('introMathe').hidden=sub!=='mathe'; $('introDeutsch').hidden=sub!=='deutsch';
-  $('rangeSet').hidden=sub!=='mathe'; $('speedSet').hidden=sub!=='mathe'; $('abcSet').hidden=sub!=='deutsch';
+  $('rangeSet').hidden=sub!=='mathe'; $('speedSet').hidden=sub!=='mathe'; $('abcSet').hidden=S.mode!=='abc';
   renderLB('lbMenu');
 }
 $('subjects').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSubject(b.dataset.subj);});
 $('abcHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.abcCover=pick($('abcHelp'),'help',b)==='2';renderLB('lbMenu');}});
+
+/* ================= DEUTSCH: Verben, Personalformen, Satzzeichen, ABC-Sortieren ================= */
+const DE_MODES=['verben','formen','stamm','punkt','sort','mix'];
+const isDE=m=>DE_MODES.includes(m);
+/* Verben: Infinitiv[=unregelmäßige Formen]:Ergänzung|Ergänzung */
+const VERB_DATA=`spielen:im Garten Fußball|mit der Katze;lachen:über den Witz|ganz laut;malen:ein Bild|einen bunten Drachen;hüpfen:über die Pfütze|auf einem Bein;kaufen:Brötchen beim Bäcker|ein Eis;kochen:eine Suppe|Nudeln mit Soße;lernen:das Alphabet|für den Test;holen:den Ball|Wasser aus dem Brunnen;machen:die Hausaufgaben|einen Ausflug;packen:den Schulranzen|den Koffer;rufen:nach dem Hund|laut um Hilfe;hören:Musik|ein Hörspiel;schreiben:einen Brief|eine Geschichte;bauen:eine Sandburg|ein Baumhaus;singen:ein Lied|im Chor;springen:vom Drei-Meter-Brett ins Wasser|über den Bach;trinken:Apfelsaft|einen Kakao;winken:aus dem Fenster|der Oma;schwimmen:im See|zwei Bahnen;gähnen:am Abend|ganz laut;wohnen:in einem Haus|in der Stadt;zählen:bis hundert|die Murmeln;suchen:den Schlüssel|Ostereier im Garten;turnen:in der Halle|am Barren;zeigen:das Bild|den Weg zum Bahnhof;träumen:vom Urlaub|von einem Pony;schauen:aus dem Fenster|einen Film;schenken:der Lehrerin eine Blume|dem Freund ein Buch;backen:einen Kuchen|Plätzchen;fliegen:nach Spanien|mit dem Flugzeug;schieben:den Kinderwagen|das Fahrrad;bleiben:zu Hause|im Bett;steigen:auf den Baum|in den Bus;klopfen:an die Tür|auf den Tisch;pflücken:Blumen|Äpfel vom Baum;schicken:eine Karte|einen Brief;wecken:den Bruder|die Schwester;decken:den Tisch|den Tisch für das Frühstück;duschen:nach dem Sport|jeden Morgen;tauchen:im Schwimmbad|nach Muscheln;brauchen:einen Stift|eine Schere;rennen:zum Bus|um die Wette;kennen:den Weg|das Lied;bringen:das Buch|der Oma Blumen;sparen:für ein Fahrrad|jeden Cent;stellen:die Teller auf den Tisch|die Schuhe in den Schrank;legen:das Buch auf den Tisch|die Jacke auf den Stuhl;fragen:die Lehrerin|nach dem Weg;sagen:Hallo|die Wahrheit;lieben:Pizza|den Sommer;loben:den Hund|das Bild;kämmen:die Haare|die Puppe;schreien:ganz laut|vor Freude;freuen:sich auf die Ferien;drehen:am Rad|den Schlüssel;krabbeln:-;nähen:ein Kleid|eine Tasche;blühen:-;fühlen:den weichen Stoff|die Wärme;füllen:das Glas|die Flasche;kleben:ein Bild ins Heft|die Seiten zusammen;rollen:den Ball|über die Wiese;bellen:-;üben:das Einmaleins|Flöte;tanzen:zur Musik|im Wohnzimmer;putzen:die Zähne|das Fenster;sitzen:auf dem Sofa|am Tisch;reisen:nach Italien|mit dem Zug;grüßen:die Nachbarin|den Busfahrer;baden:in der Wanne|im Meer;warten:auf den Bus|vor der Tür;arbeiten:im Garten|am Computer;reiten:auf einem Pony|durch den Wald;reden:mit der Oma|über die Ferien;fahren=fahre,fährst,fährt,fahren,fahrt,fahren:mit dem Fahrrad zur Schule|mit dem Bus;laufen=laufe,läufst,läuft,laufen,lauft,laufen:in den Garten|schnell nach Hause;schlafen=schlafe,schläfst,schläft,schlafen,schlaft,schlafen:im Zelt|bis acht Uhr;lesen=lese,liest,liest,lesen,lest,lesen:ein Buch|die Zeitung;essen=esse,isst,isst,essen,esst,essen:einen Apfel|Pizza;sehen=sehe,siehst,sieht,sehen,seht,sehen:einen Regenbogen|die Sterne;geben=gebe,gibst,gibt,geben,gebt,geben:dem Hund Futter|der Katze Milch;nehmen=nehme,nimmst,nimmt,nehmen,nehmt,nehmen:den Bus|einen Keks;helfen=helfe,hilfst,hilft,helfen,helft,helfen:beim Kochen|beim Aufräumen;werfen=werfe,wirfst,wirft,werfen,werft,werfen:den Ball|einen Stein ins Wasser;tragen=trage,trägst,trägt,tragen,tragt,tragen:die Tasche|eine Mütze;fangen=fange,fängst,fängt,fangen,fangt,fangen:den Ball|einen Fisch;fallen=falle,fällst,fällt,fallen,fallt,fallen:in den Schnee|vom Fahrrad;sprechen=spreche,sprichst,spricht,sprechen,sprecht,sprechen:ganz leise|mit dem Lehrer;waschen=wasche,wäschst,wäscht,waschen,wascht,waschen:die Hände|das Auto`;
+const VERBS=VERB_DATA.split(';').map(e=>{const [head,comp]=e.split(':');const [i,f]=head.split('=');
+  return {i,f:f?f.split(','):null,c:comp==='-'?[]:comp.split('|')};});
+function vStem(v){ return v.i.endsWith('eln')||v.i.endsWith('ern')?null:v.i.slice(0,-2); }
+function vForms(v){ if(v.f) return v.f; const st=vStem(v);
+  let du=st+'st', er=st+'t', ihr=st+'t';
+  if(/[sßzx]$/.test(st)) du=st+'t';
+  if(/[td]$/.test(st)||/[^aeiouäöühlmnr][mn]$/.test(st)){ du=st+'est'; er=st+'et'; ihr=st+'et'; }
+  return [st+'e',du,er,v.i,ihr,v.i]; }
+const vSimple=v=>!v.f&&vStem(v)&&!/[sßzxtd]$/.test(vStem(v))&&!/[^aeiouäöühlmnr][mn]$/.test(vStem(v));
+const vSentence=v=>v.c.length>0&&!v.c.some(c=>/^sich /.test(c));
+const NOUNS=`Apfel Affe Ameise Ampel Anker Arm Auto Ast Adler Abend Ball Baum Bett Banane Beere Birne Blume Brot Butter Bus Boot Buch Biene Brille Brücke Burg Berg Besen Blatt Bild Bohne Brief Bach Clown Computer Dach Dose Drache Dorf Daumen Decke Dino Dusche Delfin Dieb Draht Ei Ente Eimer Esel Erbse Erde Eule Eis Ecke Elefant Engel Fisch Fenster Feder Flasche Frosch Fahrrad Farbe Fee Film Finger Fluss Fuchs Fliege Foto Garten Gabel Glas Gurke Geld Gans Geist Gitarre Glocke Gold Gummi Haus Hand Hase Hund Hut Hose Herz Himmel Honig Huhn Hemd Heft Hexe Hafen Igel Insel Idee Jacke Junge Joghurt Jahr Katze Kuh Kind Kissen Kerze Kuchen Koffer Krone Kreide Kleid Knopf Korb Kugel Kamm Kran Lampe Leiter Licht Laub Luft Lied Laster Lupe Lineal Maus Mond Mehl Milch Messer Mantel Mauer Muschel Mais Mann Monster Nase Nest Nudel Nacht Nagel Netz Nuss Name Nebel Ofen Ohr Obst Orange Pferd Puppe Pilz Pizza Papier Paket Pinsel Pirat Palme Post Pony Pudel Rad Regen Ring Rock Rose Rakete Raupe Rucksack Rabe Riese Rasen Saft Sand Sofa Suppe Sonne Seife Stern Stuhl Schule Schuh Spiel Spinne Stift Sieb Schaf Socke Salz Sack Tisch Tasche Teller Tomate Topf Turm Tiger Tanne Taxi Tee Tinte Torte Traum Tuch Uhr Ufer Uhu Vogel Vase Vulkan Wasser Wolke Wald Wurst Wolf Wagen Wind Wiese Wippe Wal Wecker Welt Zelt Zahn Zug Zitrone Zebra Zaun Zange Ziege Zimmer Zucker Zwerg Zopf Bett Kissen Zehn`.split(' ').filter((w,i,a)=>a.indexOf(w)===i&&w!=='Zehn');
+const ADJS='sauer witzig groß klein schnell laut leise rot blau grün süß müde lustig nett kalt warm dick dünn alt neu bunt froh traurig hell dunkel weich hart klug wild lang kurz nass trocken leicht schwer'.split(' ');
+const NAMES=['Tim','Lena','Paul','Anna','Mia','Ben','Emma','Jonas','Lisa','Finn','Ella','Noah','Lea','Max','Sophie','Luis','Marie','Elias','Clara','Jan','Oma','Opa','Mama','Papa'];
+const PRON=['ich','du','er/sie/es','wir','ihr','sie'], ENDS=['e','st','t','en','t','en'];
+function recentPick(key,pool,n,id){
+  const rec=store.get(key,[]); let fresh=pool.filter(x=>!rec.includes(id(x)));
+  if(fresh.length<n) fresh=pool.slice();
+  const out=shuffle(fresh.slice()).slice(0,n);
+  store.set(key,[...out.map(id),...rec].slice(0,Math.floor(pool.length*0.7)));
+  return out;
+}
+const pickVerbs=(n,f=()=>true)=>recentPick('deRecentV',VERBS.filter(f),n,v=>v.i);
+const pickNouns=(n,f=()=>true)=>recentPick('deRecentN',NOUNS.filter(f),n,x=>x);
+const sample=(a,n)=>shuffle(a.slice()).slice(0,n);
+function subject(comp){ // Subjekt + Person (0..5)
+  const r=Math.random(), nm=()=>{let x;do{x=NAMES[rnd(0,NAMES.length-1)];}while(comp&&comp.includes(x));return x;};
+  if(r<.12)return['Ich',0]; if(r<.26)return['Du',1]; if(r<.48)return[nm(),2]; if(r<.56)return[Math.random()<.5?'Er':'Es',2];
+  if(r<.68)return['Wir',3]; if(r<.82)return['Ihr',4]; if(r<.91)return['Die Kinder',5]; const a=nm();let b;do{b=nm();}while(b===a);return[a+' und '+b,5];
+}
+function makeSentence(v){ const comp=v.c[rnd(0,v.c.length-1)]; const [s,p]=subject(comp); const form=vForms(v)[p];
+  const sw=s.split(' '); return {words:[...sw,form,...comp.split(' ')],verbIdx:sw.length,subj:s,p,form,comp,v}; }
+const E=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
+function doneBtn(box,fn,label){ const b=E('button','big de-done',label||'Fertig!'); b.addEventListener('click',fn); box.appendChild(b); return b; }
+const DTIP={
+  grid:'Verben sind Tunwörter. Frag dich: Kann man das tun? Ich kann hüpfen, aber nicht „Baum“. Nomen schreibt man groß.',
+  sent:'Das Verb sagt, was jemand tut. Wörter wie „seinem“, „eine“ oder „ihrer“ sind keine Verben.',
+  form:'Schau, wer es tut: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie -en.',
+  stamm:'Der Wortstamm bleibt immer gleich, nur die Endung ändert sich: spiel-e, spiel-st, spiel-t.',
+  punkt:'Am Satzende steht ein Punkt. Nach dem Punkt schreibt man groß.',
+  sort1:'Schau auf den ersten Buchstaben und denk an das ABC.',
+  sort2:'Wenn der erste Buchstabe gleich ist, entscheidet der zweite Buchstabe.'
+};
+
+/* 1) Verben in einer Wortliste finden */
+function gGrid(){
+  const nV=rnd(4,6), verbs=pickVerbs(nV).map(v=>v.i), nouns=pickNouns(12-nV-3), adjs=sample(ADJS,3);
+  const words=shuffle([...verbs.map(w=>({w,v:1})),...nouns.map(w=>({w,v:0})),...adjs.map(w=>({w,v:0}))]);
+  return {tip:DTIP.grid,q:'Finde alle <b>Verben</b>. Tippe sie an.',build(box,finish){
+    const g=E('div','wgrid'); box.appendChild(g);
+    words.forEach(o=>{o.b=E('button','wchip',o.w);o.b.addEventListener('click',()=>o.b.classList.toggle('sel'));g.appendChild(o.b);});
+    doneBtn(box,()=>{ let right=0;
+      words.forEach(o=>{const s=o.b.classList.contains('sel'); if(s===!!o.v)right++; o.b.classList.remove('sel'); o.b.classList.add(o.v?(s?'good':'miss'):(s?'bad':'plain'));});
+      finish({ok:right===words.length,frac:right/words.length,explain:`<span class="split">Die Verben waren: ${verbs.join(', ')}.</span>`});
+    });
+  }};
+}
+/* 2) Verben in Sätzen markieren */
+function gSent(){
+  const vs=pickVerbs(3,vSentence), ss=vs.map(makeSentence);
+  return {tip:DTIP.sent,q:'Markiere alle <b>Verben</b> in den Sätzen.',build(box,finish){
+    ss.forEach(st=>{ const row=E('div','sent'); st.toks=st.words.map((w,i)=>{const b=E('button','tok',w+(i===st.words.length-1?'.':''));b.addEventListener('click',()=>b.classList.toggle('sel'));row.appendChild(b);return b;}); box.appendChild(row); });
+    doneBtn(box,()=>{ let right=0;
+      ss.forEach(st=>{ let ok=true; st.toks.forEach((b,i)=>{const s=b.classList.contains('sel'), v=i===st.verbIdx; b.classList.remove('sel'); if(s!==v)ok=false; if(v)b.classList.add(s?'good':'miss'); else if(s)b.classList.add('bad');}); if(ok)right++; });
+      finish({ok:right===3,frac:right/3,explain:`<span class="split">Die Verben: ${ss.map(s=>s.form).join(', ')}.</span>`});
+    });
+  }};
+}
+/* 3) Verben richtig einsetzen */
+function gFill(){
+  const vs=pickVerbs(3,vSentence), ss=vs.map(makeSentence);
+  ss.forEach((st,k)=>{ const fs=[...new Set(vForms(st.v))].filter(f=>f!==st.form); const other=vForms(vs[(k+1)%3])[st.p];
+    st.opts=shuffle([st.form,...shuffle(fs).slice(0,2),other].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,4); if(!st.opts.includes(st.form))st.opts[0]=st.form; shuffle(st.opts); });
+  return {tip:DTIP.form,q:'Setze die <b>Verben</b> richtig ein.',build(box,finish){
+    const vb=E('div','vbox'); shuffle(vs.map(v=>v.i)).forEach(i=>vb.appendChild(E('span','',i))); box.appendChild(vb);
+    ss.forEach(st=>{ const wrap=E('div','fillrow'); const line=E('div','sent');
+      line.appendChild(E('span','w',st.subj)); st.blank=E('span','blank','?'); line.appendChild(st.blank); line.appendChild(E('span','w',st.comp+'.'));
+      const opts=E('div','optrow'); st.sel=null;
+      st.ob=st.opts.map(o=>{const b=E('button','opt',o);b.addEventListener('click',()=>{st.sel=o;st.blank.textContent=o;st.ob.forEach(x=>x.classList.toggle('sel',x===b));});opts.appendChild(b);return b;});
+      wrap.append(line,opts); box.appendChild(wrap); });
+    doneBtn(box,()=>{ let right=0;
+      ss.forEach(st=>{const ok=st.sel===st.form; if(ok)right++; st.blank.classList.add(ok?'good':'bad'); if(!ok)st.blank.textContent=(st.sel?st.sel+' → ':'')+st.form; st.ob.forEach(b=>{b.classList.remove('sel'); if(b.textContent===st.form)b.classList.add('good'); else if(b.textContent===st.sel)b.classList.add('bad');});});
+      finish({ok:right===3,frac:right/3,explain:ss.map(s=>`<span class="split">${s.subj} <u>${s.form}</u> ${s.comp}.</span>`).join('')});
+    });
+  }};
+}
+/* 4) Personalformen mit Endungs-Baukasten */
+function gForms(){
+  const v=pickVerbs(1,vSimple)[0], st=vStem(v);
+  return {tip:DTIP.form,q:`Schreibe <strong>${v.i}</strong> in allen Personalformen. Wähle die richtige <b>Endung</b>.`,build(box,finish){
+    box.appendChild(E('div','stemhint')).innerHTML=`Wortstamm: <span class="stem">${st}</span> &nbsp;·&nbsp; Endungen: <span class="end">-e -st -t -en</span>`;
+    const t=E('div','bk'); box.appendChild(t);
+    const rows=PRON.map((p,k)=>{ t.appendChild(E('span','pr',p)); const cell=E('div','w'); const w=E('span','word');
+      w.appendChild(E('span','stem',st)); const end=E('span','end','_'); w.appendChild(end); cell.appendChild(w);
+      const ch=E('div','echips'); const r={end,sel:null,cell};
+      r.bs=['e','st','t','en'].map(x=>{const b=E('button','opt sm','-'+x);b.addEventListener('click',()=>{r.sel=x;end.textContent=x;r.bs.forEach(y=>y.classList.toggle('sel',y===b));});ch.appendChild(b);return b;});
+      cell.appendChild(ch); t.appendChild(cell); return r; });
+    doneBtn(box,()=>{ let right=0;
+      rows.forEach((r,k)=>{const ok=r.sel===ENDS[k]; if(ok)right++; r.end.textContent=ENDS[k]; r.cell.classList.add(ok?'good':'bad');});
+      finish({ok:right===6,frac:right/6,explain:`<span class="split">${PRON.map((p,k)=>p+' '+st+'<b class="endc">'+ENDS[k]+'</b>').join(' · ')}</span>`});
+    });
+  }};
+}
+/* 5) Wortstamm und Endung trennen */
+function gStamm(){
+  const vs=pickVerbs(3,vSimple);
+  const items=vs.map(v=>{const p=rnd(0,5);return {v,p,form:vForms(v)[p],stem:vStem(v)};});
+  return {tip:DTIP.stamm,q:'Wo hört der <b>Wortstamm</b> auf und fängt die <b>Endung</b> an? Tippe auf die Lücke.',build(box,finish){
+    items.forEach(it=>{ const row=E('div','strow'); row.appendChild(E('span','pr',PRON[it.p]));
+      const w=E('div','splitw'); it.sel=null; it.gaps=[]; it.lts=[];
+      [...it.form].forEach((ch,i)=>{ if(i>0){const g=E('button','gap');g.setAttribute('aria-label','Trennen nach '+it.form.slice(0,i));
+          g.addEventListener('click',()=>{it.sel=i;it.gaps.forEach(x=>x.classList.toggle('sel',x===g));it.lts.forEach((l,j)=>{l.classList.toggle('stemc',j<i);l.classList.toggle('endc',j>=i);});});
+          it.gaps.push(g); w.appendChild(g);} const l=E('span','lt',ch); it.lts.push(l); w.appendChild(l); });
+      row.appendChild(w); it.row=row; box.appendChild(row); });
+    doneBtn(box,()=>{ let right=0;
+      items.forEach(it=>{const k=it.stem.length, ok=it.sel===k; if(ok)right++;
+        it.gaps.forEach((g,j)=>{g.classList.remove('sel'); if(j+1===k)g.classList.add('right'); else if(j+1===it.sel)g.classList.add('wrong');});
+        it.lts.forEach((l,j)=>{l.classList.toggle('stemc',j<k);l.classList.toggle('endc',j>=k);}); it.row.classList.add(ok?'good':'bad');});
+      finish({ok:right===3,frac:right/3,explain:items.map(it=>`<span class="split">${it.form} = <span class="stem">${it.stem}</span> + <b class="endc">${it.form.slice(it.stem.length)}</b></span>`).join('')});
+    });
+  }};
+}
+/* 6) Punkte setzen und Satzanfänge großschreiben */
+function gPunkt(){
+  const vs=pickVerbs(3,vSentence), ss=vs.map(makeSentence); const T=[];
+  ss.forEach(st=>st.words.forEach((w,i)=>T.push({orig:w,start:i===0,end:i===st.words.length-1})));
+  const up=w=>w[0].toUpperCase()+w.slice(1), low=w=>w[0].toLowerCase()+w.slice(1), isUp=w=>w[0]!==w[0].toLowerCase();
+  T.forEach(t=>{t.cur=t.start?low(t.orig):t.orig; t.dot=false; t.want=t.start||isUp(t.orig);});
+  return {tip:DTIP.punkt,q:'Setze die <b>Punkte</b> und verbessere die <b>Satzanfänge</b>. Tippe auf ein Wort, um es großzuschreiben, und auf eine Lücke für einen Punkt.',build(box,finish){
+    const p=E('div','ptext'); box.appendChild(p);
+    T.forEach(t=>{ const grp=E('span','pgrp'); t.b=E('button','pw',t.cur); t.b.addEventListener('click',()=>{t.cur=isUp(t.cur)?low(t.cur):up(t.cur);t.b.textContent=t.cur;});
+      t.g=E('button','pg',''); t.g.setAttribute('aria-label','Punkt setzen'); t.g.addEventListener('click',()=>{t.dot=!t.dot;t.g.classList.toggle('on',t.dot);t.g.textContent=t.dot?'.':'';});
+      grp.append(t.b,t.g); p.appendChild(grp); });
+    doneBtn(box,()=>{ let right=0,tot=0;
+      T.forEach(t=>{ tot+=2; const cOk=isUp(t.cur)===t.want; if(cOk)right++; if(!cOk){t.b.classList.add('bad');t.b.textContent=t.want?up(t.orig):low(t.orig);} else if(t.start)t.b.classList.add('good');
+        const dOk=t.dot===t.end; if(dOk)right++; if(t.end){t.g.classList.add(t.dot?'right':'miss');t.g.textContent='.';} else if(t.dot)t.g.classList.add('wrong'); });
+      finish({ok:right===tot,frac:right/tot,explain:`<span class="split">${ss.map(s=>s.words.join(' ')+'.').join(' ')}</span>`});
+    });
+  }};
+}
+/* 7) + 8) Wörter nach dem ABC sortieren */
+const deColl=(a,b)=>a.localeCompare(b,'de');
+function gSort(second){
+  let words;
+  if(!second){ const pool=NOUNS.filter(w=>/^[A-Z]/.test(w)); const by={}; shuffle(pool.slice()).forEach(w=>{if(!by[w[0]])by[w[0]]=w;}); 
+    const rec=store.get('deRecentN',[]); words=shuffle(Object.values(by).filter(w=>!rec.includes(w))).slice(0,6); if(words.length<6)words=shuffle(Object.values(by)).slice(0,6); }
+  else{ const groups={}; NOUNS.forEach(w=>{ if(!/^[A-Z][a-z]/.test(w))return; (groups[w[0]]=groups[w[0]]||{}); (groups[w[0]][w[1]]=groups[w[0]][w[1]]||[]).push(w); });
+    const letters=Object.keys(groups).filter(l=>Object.keys(groups[l]).length>=6); const L=letters[rnd(0,letters.length-1)];
+    words=shuffle(Object.keys(groups[L])).slice(0,6).map(k=>{const a=groups[L][k];return a[rnd(0,a.length-1)];}); }
+  store.set('deRecentN',[...words,...store.get('deRecentN',[])].slice(0,120));
+  const sorted=words.slice().sort(deColl), n=second?2:1;
+  return {tip:second?DTIP.sort2:DTIP.sort1,q:`Sortiere die Wörter nach dem <b>ABC</b>${second?' (schau auf den <b>zweiten</b> Buchstaben)':''}. Tippe sie der Reihe nach an.`,build(box,finish){
+    const g=E('div','wgrid'); box.appendChild(g); const order=[];
+    const items=shuffle(words.slice()).map(w=>{const b=E('button','wchip sortc');const num=E('span','num','');b.append(num,document.createTextNode(w));const it={w,b,num};
+      b.addEventListener('click',()=>{const k=order.indexOf(it); if(k>=0){order.splice(k).forEach(x=>x.num.textContent='');} else order.push(it); order.forEach((x,j)=>x.num.textContent=j+1); items.forEach(x=>x.b.classList.toggle('sel',order.includes(x)));});
+      g.appendChild(b);return it;});
+    const msg=E('p','muted',''); box.appendChild(msg);
+    doneBtn(box,()=>{ if(order.length<6){msg.textContent='Tippe zuerst alle 6 Wörter der Reihe nach an.';return;} let right=0;
+      items.forEach(it=>{const want=sorted.indexOf(it.w)+1, got=order.indexOf(it)+1, ok=want===got; if(ok)right++;
+        it.b.classList.remove('sel'); it.b.classList.add(ok?'good':'bad'); it.num.textContent=ok?got:got+'→'+want;
+        it.b.lastChild.remove(); const h=E('b','endc',it.w.slice(0,n)); it.b.append(h,document.createTextNode(it.w.slice(n)));});
+      finish({ok:right===6,frac:right/6,explain:`<span class="split">${sorted.map((w,i)=>(i+1)+'. '+w).join(' · ')}</span>`});
+    });
+  }};
+}
+const DE_GENS={verben:[gGrid,gSent],formen:[gFill,gForms],stamm:[gStamm,gStamm],punkt:[gPunkt,gPunkt],sort:[()=>gSort(false),()=>gSort(true)],
+  mix:[gGrid,gSent,gFill,gForms,gStamm,gPunkt,()=>gSort(false),()=>gSort(true)]};
+function deNext(){
+  clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; updateStatus();
+  const gens=DE_GENS[S.mode]; const gen=S.mode==='mix'?gens[rnd(0,gens.length-1)]:gens[S.task%gens.length];
+  S.D=gen(); S.phase='answer';
+  $('prompt').innerHTML=S.D.q;
+  const box=$('de'); box.innerHTML=''; box.classList.remove('locked');
+  S.D.build(box,deFinish);
+}
+function deFinish(res){
+  if(S.phase!=='answer')return; S.phase='feedback'; $('de').classList.add('locked');
+  let gained;
+  if(res.ok){ S.correct++; S.streak++; gained=15+(S.streak>=3?5:0); sfx.good(); }
+  else { S.streak=0; gained=Math.round(res.frac*10); sfx.bad(); }
+  S.score+=gained;
+  const praise=['Super!','Klasse!','Stark!','Richtig!','Wow!','Prima!'][Math.floor(Math.random()*6)];
+  const fb=$('fb'); fb.hidden=false; fb.className='feedback '+(res.ok?'good':'bad');
+  fb.innerHTML=res.ok?`<span class="head">${praise} +${gained}</span>${res.explain}`
+    :`<span class="head">Fast! ${Math.round(res.frac*100)} % richtig${gained?' · +'+gained:''}</span>${res.explain}<span class="muted" style="font-weight:700">${S.D.tip}</span>`;
+  const nb=E('button','big',S.task+1>=TOTAL?'Ergebnis ansehen':'Weiter'); nb.id='nextBtn'; nb.addEventListener('click',advance); fb.appendChild(nb);
+  $('scoreLbl').classList.remove('pop');void $('scoreLbl').offsetWidth;$('scoreLbl').classList.add('pop');
+  updateStatus(); $('prompt').textContent='Auflösung';
+  if(window.matchMedia('(max-width:820px)').matches) fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 
 const STAR=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.5l1.3-6.6L2.5 9.3l6.6-.8z" fill="${f?'var(--sun)':'var(--grid)'}" stroke="${f?'#C98A00':'var(--line)'}" stroke-width="1.2"/></svg>`;
 function endGame(){
@@ -791,7 +1079,7 @@ function endGame(){
   store.set('stars',store.get('stars',0)+stars);
   $('stars').innerHTML=STAR(stars>=1)+STAR(stars>=2)+STAR(stars>=3);
   $('endScore').textContent=S.score+' Punkte';
-  $('endTitle').textContent=stars===3?(S.mode==='abc'?'ABC-Profi!':isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
+  $('endTitle').textContent=stars===3?(isDE(S.mode)?'Deutsch-Profi!':S.mode==='abc'?'ABC-Profi!':isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
   $('endText').innerHTML=`${S.correct} von ${TOTAL} richtig.`+(rec?' <b>Neuer Rekord!</b>':'')+(usesBlitz(S.mode)?` Dein schnellster Blitz: ${fmt(S.ms)}.`:'');
   refreshMenu(); show('end');
   saveScore({name:S.player,score:S.score,correct:S.correct,mode:S.mode,range:lbRange(),ts:Date.now()});
@@ -799,7 +1087,7 @@ function endGame(){
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel',verben:'Verben finden',formen:'Personalformen',stamm:'Wortstamm & Endung',punkt:'Punkt & Großschreibung',sort:'ABC sortieren',mix:'Test-Training'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
@@ -843,7 +1131,7 @@ function renderLB(id){
   const meIdx=lastEntry&&id==='lbEnd'?rows.findIndex(r=>r.ts===lastEntry.ts&&r.name===lastEntry.name):-1;
   el.innerHTML='';
   const head=document.createElement('div');head.className='lbhead';
-  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]} · ${mode==='abc'?(range===2?'abgedeckt':'sichtbar'):'bis '+range}`;
+  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]}${isDE(mode)?'':' · '+(mode==='abc'?(range===2?'abgedeckt':'sichtbar'):'bis '+range)}`;
   const s=document.createElement('span');s.className='src';s.textContent=online?'Online, für alle':'Auf diesem Gerät';
   head.append(h,s);el.appendChild(head);
   if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='Noch keine Einträge. Spiel eine Runde und hol dir Platz 1!';el.appendChild(p);return;}
