@@ -236,6 +236,33 @@ p{margin:0;line-height:1.5}
 .sortc.good .num{background:var(--ok)} .sortc.bad .num{background:var(--bad)}
 @media (max-width:520px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:1.8rem}}
 
+/* Selbst schreiben */
+.wlist{display:flex;flex-direction:column;gap:12px}
+.wrow{display:grid;grid-template-columns:minmax(5.5em,auto) minmax(0,1fr);gap:6px 12px;align-items:center;padding:8px;border-radius:12px}
+.wrow.wide,.wrow.inl{grid-template-columns:minmax(0,1fr)}
+.wlab .inf,.wafter .inf{color:var(--muted);font-size:.95rem}
+.wrow.good{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.wrow.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.wlab{font-size:1.15rem;line-height:1.4}
+.wlab .pr{font:800 1rem var(--body);color:var(--muted)}
+.wlab .inf{color:var(--muted);font-size:.95rem}
+.wlab .bigw{font-size:1.35rem;color:var(--ink)}
+.wsubj{font-size:1.2rem}
+.wrongs{font-size:1.2rem;color:var(--muted)}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.wafter{font-size:1.15rem}
+.winput{font:400 1.35rem "Andika",var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-bottom:3px solid var(--ink);border-radius:10px;padding:6px 10px;width:9em;max-width:100%;box-sizing:border-box;min-width:0}
+.winput:focus{outline:none;border-color:var(--blue)}
+.winput[readonly]{background:transparent}
+.wres{grid-column:1/-1;font-size:1.05rem;line-height:1.5}
+.wres:empty{display:none}
+.wgot{font-family:"Andika",var(--body);font-size:1.2rem;letter-spacing:.02em}
+.dbad{color:#fff;background:var(--bad);border-radius:4px;padding:0 1px}
+.dmiss{color:var(--bad);font-weight:700}
+.wwant{color:var(--ink);font-family:var(--body);font-weight:700}
+.wok{color:var(--ok);font-weight:800;font-size:1.2rem}
+.ubar{display:flex;gap:6px;flex-wrap:wrap}
+
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
 .stars svg{width:64px;height:64px}
@@ -368,6 +395,11 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="d">Wörter ordnen, nach dem ersten und nach dem zweiten Buchstaben.</span>
         <span class="best" data-best="sort">Rekord 0</span>
       </button>
+      <button class="mode" data-mode="schreib" data-subj="deutsch" aria-pressed="false" hidden>
+        <span class="t">Selbst schreiben</span>
+        <span class="d">Verben, Personalformen, Wortstämme und ganze Sätze selbst eintippen.</span>
+        <span class="best" data-best="schreib">Rekord 0</span>
+      </button>
       <button class="mode" data-mode="mix" data-subj="deutsch" aria-pressed="false" hidden>
         <span class="t">Test-Training (alles gemischt)</span>
         <span class="d">Alle Aufgaben aus der Lernzielkontrolle bunt gemischt, jedes Mal neue Wörter.</span>
@@ -492,6 +524,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
       <li>Bei <b>Zahlen ablesen</b> wechseln sich zwei Arten ab: ein Ausschnitt mit einem Strich pro Zahl und der ganze Zahlenstrahl. Bei 0 bis 100 hat der ganze Zahlenstrahl nur Fünfer- und Zehnerstriche.</li>
       <li><b>Deutsch, ABC-Spiel</b> (Lernplan: „Tippe auf den Buchstaben“, „Nenne Vorgänger und Nachfolger“): Das Alphabet steht in den vier Gruppen wie im ABC-Lied. Nach dem Antippen wird es abgedeckt, Vorgänger, Nachfolger und Zeile kommen aus dem Kopf. Zum Einstieg können Sie „sichtbar“ wählen.</li>
+      <li><b>Selbst schreiben:</b> Ihr Kind tippt Verben, Personalformen, Wortstämme und ganze Sätze selbst ein (Autokorrektur aus). Fehler werden buchstabengenau rot markiert. Groß- und Kleinschreibung zählt. Die Knöpfe ä, ö, ü, ß helfen auf Tastaturen ohne Umlaute.</li>
       <li><b>Deutsch, Verben &amp; Co.</b> (nach der Lernzielkontrolle Kapitel 2): Verben finden, Verben einsetzen, Personalformen mit Wortstamm und Endung, Punkte und Satzanfänge, Sortieren nach dem ersten und zweiten Buchstaben. Die Aufgaben werden jedes Mal neu aus über 80 Verben und 200 Nomen gebaut, zuletzt benutzte Wörter kommen erst später wieder.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
     </ul>
@@ -550,9 +583,9 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','mix'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','mix'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -876,7 +909,7 @@ $('subjects').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('abcHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.abcCover=pick($('abcHelp'),'help',b)==='2';renderLB('lbMenu');}});
 
 /* ================= DEUTSCH: Verben, Personalformen, Satzzeichen, ABC-Sortieren ================= */
-const DE_MODES=['verben','formen','stamm','punkt','sort','mix'];
+const DE_MODES=['verben','formen','stamm','punkt','sort','schreib','mix'];
 const isDE=m=>DE_MODES.includes(m);
 /* Verben: Infinitiv[=unregelmäßige Formen]:Ergänzung|Ergänzung */
 const VERB_DATA=`spielen:im Garten Fußball|mit der Katze;lachen:über den Witz|ganz laut;malen:ein Bild|einen bunten Drachen;hüpfen:über die Pfütze|auf einem Bein;kaufen:Brötchen beim Bäcker|ein Eis;kochen:eine Suppe|Nudeln mit Soße;lernen:das Alphabet|für den Test;holen:den Ball|Wasser aus dem Brunnen;machen:die Hausaufgaben|einen Ausflug;packen:den Schulranzen|den Koffer;rufen:nach dem Hund|laut um Hilfe;hören:Musik|ein Hörspiel;schreiben:einen Brief|eine Geschichte;bauen:eine Sandburg|ein Baumhaus;singen:ein Lied|im Chor;springen:vom Drei-Meter-Brett ins Wasser|über den Bach;trinken:Apfelsaft|einen Kakao;winken:aus dem Fenster|der Oma;schwimmen:im See|zwei Bahnen;gähnen:am Abend|ganz laut;wohnen:in einem Haus|in der Stadt;zählen:bis hundert|die Murmeln;suchen:den Schlüssel|Ostereier im Garten;turnen:in der Halle|am Barren;zeigen:das Bild|den Weg zum Bahnhof;träumen:vom Urlaub|von einem Pony;schauen:aus dem Fenster|einen Film;schenken:der Lehrerin eine Blume|dem Freund ein Buch;backen:einen Kuchen|Plätzchen;fliegen:nach Spanien|mit dem Flugzeug;schieben:den Kinderwagen|das Fahrrad;bleiben:zu Hause|im Bett;steigen:auf den Baum|in den Bus;klopfen:an die Tür|auf den Tisch;pflücken:Blumen|Äpfel vom Baum;schicken:eine Karte|einen Brief;wecken:den Bruder|die Schwester;decken:den Tisch|den Tisch für das Frühstück;duschen:nach dem Sport|jeden Morgen;tauchen:im Schwimmbad|nach Muscheln;brauchen:einen Stift|eine Schere;rennen:zum Bus|um die Wette;kennen:den Weg|das Lied;bringen:das Buch|der Oma Blumen;sparen:für ein Fahrrad|jeden Cent;stellen:die Teller auf den Tisch|die Schuhe in den Schrank;legen:das Buch auf den Tisch|die Jacke auf den Stuhl;fragen:die Lehrerin|nach dem Weg;sagen:Hallo|die Wahrheit;lieben:Pizza|den Sommer;loben:den Hund|das Bild;kämmen:die Haare|die Puppe;schreien:ganz laut|vor Freude;freuen:sich auf die Ferien;drehen:am Rad|den Schlüssel;krabbeln:-;nähen:ein Kleid|eine Tasche;blühen:-;fühlen:den weichen Stoff|die Wärme;füllen:das Glas|die Flasche;kleben:ein Bild ins Heft|die Seiten zusammen;rollen:den Ball|über die Wiese;bellen:-;üben:das Einmaleins|Flöte;tanzen:zur Musik|im Wohnzimmer;putzen:die Zähne|das Fenster;sitzen:auf dem Sofa|am Tisch;reisen:nach Italien|mit dem Zug;grüßen:die Nachbarin|den Busfahrer;baden:in der Wanne|im Meer;warten:auf den Bus|vor der Tür;arbeiten:im Garten|am Computer;reiten:auf einem Pony|durch den Wald;reden:mit der Oma|über die Ferien;fahren=fahre,fährst,fährt,fahren,fahrt,fahren:mit dem Fahrrad zur Schule|mit dem Bus;laufen=laufe,läufst,läuft,laufen,lauft,laufen:in den Garten|schnell nach Hause;schlafen=schlafe,schläfst,schläft,schlafen,schlaft,schlafen:im Zelt|bis acht Uhr;lesen=lese,liest,liest,lesen,lest,lesen:ein Buch|die Zeitung;essen=esse,isst,isst,essen,esst,essen:einen Apfel|Pizza;sehen=sehe,siehst,sieht,sehen,seht,sehen:einen Regenbogen|die Sterne;geben=gebe,gibst,gibt,geben,gebt,geben:dem Hund Futter|der Katze Milch;nehmen=nehme,nimmst,nimmt,nehmen,nehmt,nehmen:den Bus|einen Keks;helfen=helfe,hilfst,hilft,helfen,helft,helfen:beim Kochen|beim Aufräumen;werfen=werfe,wirfst,wirft,werfen,werft,werfen:den Ball|einen Stein ins Wasser;tragen=trage,trägst,trägt,tragen,tragt,tragen:die Tasche|eine Mütze;fangen=fange,fängst,fängt,fangen,fangt,fangen:den Ball|einen Fisch;fallen=falle,fällst,fällt,fallen,fallt,fallen:in den Schnee|vom Fahrrad;sprechen=spreche,sprichst,spricht,sprechen,sprecht,sprechen:ganz leise|mit dem Lehrer;waschen=wasche,wäschst,wäscht,waschen,wascht,waschen:die Hände|das Auto`;
@@ -1044,8 +1077,84 @@ function gSort(second){
     });
   }};
 }
-const DE_GENS={verben:[gGrid,gSent],formen:[gFill,gForms],stamm:[gStamm,gStamm],punkt:[gPunkt,gPunkt],sort:[()=>gSort(false),()=>gSort(true)],
-  mix:[gGrid,gSent,gFill,gForms,gStamm,gPunkt,()=>gSort(false),()=>gSort(true)]};
+/* ---------- Selbst schreiben ---------- */
+const norm=t=>String(t||'').replace(/\s+/g,' ').trim();
+function diffHTML(got,want){ // falsche Buchstaben rot markieren
+  const g=[...got], w=[...want]; let h='';
+  for(let i=0;i<Math.max(g.length,w.length);i++){ const c=g[i];
+    if(c===undefined){ h+='<span class="dmiss">_</span>'; continue; }
+    const esc=c.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+    h+=c===w[i]?esc:`<span class="dbad">${c===' '?'␣':esc}</span>`; }
+  return h||'<span class="dmiss">(leer)</span>';
+}
+function winput(ph,size){ const i=E('input','winput'); i.type='text'; i.placeholder=ph||'';
+  ['autocomplete','autocorrect','autocapitalize'].forEach(a=>i.setAttribute(a,'off')); i.spellcheck=false; i.setAttribute('enterkeyhint','next');
+  if(size)i.style.width=size; return i; }
+function umlautBar(box,getInput){ const bar=E('div','ubar'); ['ä','ö','ü','ß'].forEach(ch=>{const b=E('button','opt sm',ch);
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const i=getInput(); if(!i)return; const a=i.selectionStart??i.value.length, z=i.selectionEnd??a; i.value=i.value.slice(0,a)+ch+i.value.slice(z); i.focus(); i.setSelectionRange(a+1,a+1);}); bar.appendChild(b);});
+  box.appendChild(bar); }
+/* gemeinsamer Ablauf: Liste von {label(html), want, hint?} -> Eingabefelder */
+function writeTask(q,tip,items,opts={}){
+  return {tip,q,build(box,finish){
+    let last=null; const list=E('div','wlist'); box.appendChild(list);
+    items.forEach((it,k)=>{ const row=E('div','wrow'+(opts.wide?' wide':'')); const lab=E('div','wlab'); lab.innerHTML=it.label;
+      it.inp=winput(it.ph||'',opts.wide?'100%':null); it.inp.addEventListener('focus',()=>last=it.inp);
+      it.inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); const nx=items[k+1]; nx?nx.inp.focus():btn.click(); } });
+      if(it.after){ row.classList.add('inl'); const line=E('div','wline'); const a=E('span','wafter'); a.innerHTML=it.after; line.append(lab,it.inp,a); row.append(line); }
+      else row.append(lab,it.inp);
+      it.res=E('div','wres'); row.appendChild(it.res); it.row=row; list.appendChild(row); });
+    umlautBar(box,()=>last||items[0].inp);
+    const btn=doneBtn(box,()=>{ let right=0;
+      items.forEach(it=>{ const got=norm(it.inp.value), ok=got===it.want; if(ok)right++; it.inp.readOnly=true;
+        it.row.classList.add(ok?'good':'bad');
+        if(!ok){ let why=''; if(got&&got.toLowerCase()===it.want.toLowerCase()) why=opts.caseHint||' (Groß- und Kleinschreibung beachten)';
+          else if(opts.sentence&&got&&got.replace(/\.$/,'')===it.want.replace(/\.$/,'')) why=' (Punkt am Ende vergessen?)';
+          it.res.innerHTML=`<span class="wgot">${diffHTML(got,it.want)}</span> <span class="wwant">richtig: <b>${it.want}</b>${why}</span>`; }
+        else it.res.innerHTML='<span class="wok">✓</span>'; });
+      finish({ok:right===items.length,frac:right/items.length,explain:opts.explain?opts.explain():''});
+    },'Prüfen');
+    setTimeout(()=>{ if(!window.matchMedia('(max-width:820px)').matches) items[0].inp.focus(); },50);
+  }};
+}
+/* Personalform zu einem Pronomen schreiben */
+function gWForm(){
+  const vs=pickVerbs(3); const ps=shuffle([0,1,2,3,4,5]).slice(0,3);
+  const items=vs.map((v,k)=>{const p=ps[k]; return {label:`<span class="pr">${PRON[p]}</span> <span class="inf">(${v.i})</span>`,want:vForms(v)[p],ph:'Verb schreiben'};});
+  return writeTask('Schreibe das Verb in der richtigen <b>Personalform</b>.',DTIP.form,items,{caseHint:' (Verben schreibt man klein)'});
+}
+/* alle sechs Personalformen */
+function gWAll(){
+  const v=pickVerbs(1,x=>vSimple(x)||!!x.f)[0], fs=vForms(v);
+  const items=PRON.map((p,k)=>({label:`<span class="pr">${p}</span>`,want:fs[k]}));
+  return writeTask(`Schreibe <strong>${v.i}</strong> in allen <b>Personalformen</b>.`,DTIP.form,items,{caseHint:' (Verben schreibt man klein)',
+    explain:()=>`<span class="split">${PRON.map((p,k)=>p+' '+fs[k]).join(' · ')}</span>`});
+}
+/* Verb in einen Satz einsetzen */
+function gWSent(){
+  const vs=pickVerbs(2,vSentence), ss=vs.map(makeSentence);
+  const items=ss.map(st=>({label:`<span class="wsubj">${st.subj}</span>`,want:st.form,ph:'',after:`${st.comp}. <span class="inf">(${st.v.i})</span>`}));
+  return writeTask('Setze das Verb richtig ein. <b>Schreibe</b> es in die Lücke.',DTIP.form,items,{caseHint:' (Verben schreibt man klein)',
+    explain:()=>ss.map(s=>`<span class="split">${s.subj} <u>${s.form}</u> ${s.comp}.</span>`).join('')});
+}
+/* Wortstamm schreiben */
+function gWStamm(){
+  const vs=pickVerbs(3,vSimple);
+  const items=vs.map(v=>{const p=rnd(0,5),f=vForms(v)[p];return {label:`Wortstamm von <b class="bigw">${f}</b>`,want:vStem(v),f};});
+  return writeTask('Schreibe den <b>Wortstamm</b> auf. Lass die Endung weg.',DTIP.stamm,items,{
+    explain:()=>items.map(it=>`<span class="split">${it.f} = <span class="stem">${it.want}</span> + <b class="endc">${it.f.slice(it.want.length)}</b></span>`).join('')});
+}
+/* Satz richtig abschreiben */
+function gWSatz(){
+  const vs=pickVerbs(2,vSentence), ss=vs.map(makeSentence);
+  const items=ss.map(st=>{const right=st.words.join(' ')+'.'; const w=st.words.slice(); w[0]=w[0][0].toLowerCase()+w[0].slice(1);
+    return {label:`<span class="wrongs">${w.join(' ')}</span>`,want:right,ph:'Satz richtig schreiben'};});
+  return writeTask('Schreibe den Satz <b>richtig</b> ab: großer Anfang und Punkt am Ende.',DTIP.punkt,items,{wide:true,sentence:true});
+}
+
+const DE_GENS={verben:[gGrid,gSent],formen:[gFill,gForms,gWSent,gWAll],stamm:[gStamm,gWStamm],punkt:[gPunkt,gWSatz],sort:[()=>gSort(false),()=>gSort(true)],
+  schreib:[gWForm,gWSent,gWAll,gWStamm,gWSatz],
+  mix:[gGrid,gSent,gFill,gForms,gStamm,gPunkt,()=>gSort(false),()=>gSort(true),gWForm,gWSent,gWAll,gWStamm,gWSatz]};
 function deNext(){
   clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; updateStatus();
   const gens=DE_GENS[S.mode]; const gen=S.mode==='mix'?gens[rnd(0,gens.length-1)]:gens[S.task%gens.length];
@@ -1087,7 +1196,7 @@ function endGame(){
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel',verben:'Verben finden',formen:'Personalformen',stamm:'Wortstamm & Endung',punkt:'Punkt & Großschreibung',sort:'ABC sortieren',mix:'Test-Training'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel',verben:'Verben finden',formen:'Personalformen',stamm:'Wortstamm & Endung',punkt:'Punkt & Großschreibung',sort:'ABC sortieren',schreib:'Selbst schreiben',mix:'Test-Training'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
