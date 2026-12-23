@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lineare Funktionen üben</title>
+<meta name="claude:search" content="Übungs-App Mathematik Klasse 9: proportionale, antiproportionale Zuordnungen und lineare Funktionen mit Zufallsaufgaben, Tipps und Lösungsweg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#121a24);--card:light-dark(#fff,#1b2634);--ink:light-dark(#1f2933,#e8eef4);--mut:light-dark(#52606d,#a9b7c6);--nav:light-dark(#1f3a5f,#a9cbf0);--line:light-dark(#c6d1dc,#3a4a5d);--soft:light-dark(#e6eef5,#26364a);--m:light-dark(#b83d08,#ff9a66);--b:light-dark(#177044,#6fd3a0);--bad:light-dark(#a8125f,#ff8fc4);--btn:light-dark(#1f3a5f,#a9cbf0);--btnt:light-dark(#fff,#10202f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:32px;line-height:1.15;margin:8px 0;color:var(--nav);text-wrap:balance}h2{font-size:22px;margin:28px 0 10px;color:var(--nav)}
+p{margin:8px 0}.mut{color:var(--mut)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--nav)}:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+button.pri{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mod{text-align:left;display:flex;flex-direction:column;gap:2px;padding:12px 16px}.mod b{font-size:19px}.mod span{font-size:15px;color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:auto;width:100%}.bar i{display:block;height:100%;background:var(--b)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.q{font-size:21px;line-height:1.45}
+.fig{background:#fff;border-radius:10px;padding:6px;margin:14px auto;max-width:430px}.fig svg{display:block;width:100%;height:auto}.fig.klick{cursor:crosshair;touch-action:manipulation}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.f{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+input[type=text]{width:88px;height:46px;font-size:20px;text-align:center;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg)}
+input.ok{border-color:var(--b);box-shadow:0 0 0 2px var(--b)}input.no{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.opt{min-width:110px}.opt[aria-pressed=true]{background:var(--soft);border-color:var(--nav);box-shadow:inset 0 0 0 1px var(--nav);font-weight:700}
+.scroll{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border:1px solid var(--line);padding:6px 10px;text-align:center;min-width:52px;height:50px}th{background:var(--soft);text-align:left}td input[type=text]{width:72px}
+.box{border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--soft)}.box.good{box-shadow:inset 0 0 0 2px var(--b)}.box.bad{box-shadow:inset 0 0 0 2px var(--bad)}
+.box p{margin:4px 0}.m{color:var(--m);font-weight:700}.b{color:var(--b);font-weight:700}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em;margin:0 2px}.fr i{font-style:normal;padding:0 3px}.fr i+i{border-top:1.5px solid currentColor}
+.sl{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;margin:8px 0}.sl input{width:100%;height:44px}
+.eq{font-size:28px;text-align:center;margin:6px 0}
+@media(max-width:480px){.card{padding:14px}h1{font-size:27px}.q{font-size:19px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// SVG-Baukasten (Koordinatensysteme, Pfeilbilder) – Node und Browser
+const COL={nav:'#1F3A5F',m:'#C8440B',b:'#1B7F4F',sol:'#B3146B',grid:'#C9D2DC',ax:'#26323F',l:['#1F3A5F','#B3146B','#1B7F4F','#C8440B','#6A4FB3']};
+const fz=(n,d=2)=>{let r=Math.round(n*10**d)/10**d;if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function graph(o,sol){
+  const U=40,[x0,x1,sx=1]=o.x,[y0,y1,sy=1]=o.y,L=Math.max(30,x0<0?14:(o.yw||44)),R=o.xl&&o.xl!=='x'?22:30,Tp=30,B=y0<0?14:(o.xl&&o.xl!=='x'?52:34);
+  const nx=Math.round((x1-x0)/sx),ny=Math.round((y1-y0)/sy),W=L+nx*U+R,H=Tp+ny*U+B;
+  const X=x=>L+(x-x0)/sx*U,Y=y=>Tp+(y1-y)/sy*U,f=o.fs||15;
+  let s='',id='c'+(graph.n=(graph.n||0)+1);
+  for(let i=0;i<=nx;i++)s+=`<line x1="${L+i*U}" y1="${Tp}" x2="${L+i*U}" y2="${Tp+ny*U}" stroke="${COL.grid}"/>`;
+  for(let i=0;i<=ny;i++)s+=`<line x1="${L}" y1="${Tp+i*U}" x2="${L+nx*U}" y2="${Tp+i*U}" stroke="${COL.grid}"/>`;
+  const oy=Y(Math.max(y0,Math.min(y1,0))),ox=X(Math.max(x0,Math.min(x1,0)));
+  s+=`<path d="M${L-4} ${oy}H${W-R+16}M${ox} ${Tp+ny*U+4}V${Tp-16}" stroke="${COL.ax}" stroke-width="2" fill="none"/><path d="M${W-R+24} ${oy}l-10 -5v10zM${ox} ${Tp-24}l-5 10h10z" fill="${COL.ax}"/>`;
+  const t=(x,y,v,a='middle',c=COL.ax,z=f,w='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" fill="${c}" ${w} style="paint-order:stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${esc(v)}</text>`;
+  const ex=o.xe||1,ey=o.ye||1;let lab='';
+  for(let i=0;i<=nx;i++){const v=x0+i*sx;if(Math.abs(v)<1e-9||i%ex)continue;lab+=`<path d="M${X(v)} ${oy-4}v8" stroke="${COL.ax}" stroke-width="2"/>`+t(X(v),oy+19,fz(v))}
+  for(let i=0;i<=ny;i++){const v=y0+i*sy;if(Math.abs(v)<1e-9||i%ey)continue;lab+=`<path d="M${ox-4} ${Y(v)}h8" stroke="${COL.ax}" stroke-width="2"/>`+t(ox-8,Y(v)+5,fz(v),'end')}
+  lab+=t(ox-7,oy+17,'0','end');
+  const it='font-weight="700"';
+  if(o.xl&&o.xl!=='x')lab+=t(W-R+20,Tp+ny*U+44,o.xl,'end',COL.ax,f,it);else lab+=t(W-R+18,oy-10,'x','middle',COL.ax,f+2,it);
+  lab+=t(ox+10,Tp-13,o.yl||'y','start',COL.ax,o.yl?f:f+2,it);
+  let d='',top='';
+  const all=k=>[...(o[k]||[]),...(sol&&o.sol&&o.sol[k]||[]).map(z=>Array.isArray(z)?Object.assign([...z],{s:1}):({c:COL.sol,...z}))];
+  all('fill').forEach(p=>d+=`<polygon points="${p.p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="${p.c||COL.m}" opacity=".15"/>`);
+  all('lines').forEach((l,i)=>{const a=l.from??x0,b=l.to??x1;const g=x=>l.m*x+l.b,c=l.c||COL.l[i%5];d+=`<line x1="${X(a)}" y1="${Y(g(a))}" x2="${X(b)}" y2="${Y(g(b))}" stroke="${c}" stroke-width="3" ${l.dash?'stroke-dasharray="8 6"':''}/>`;
+    if(l.t){let lx=l.at;if(lx===undefined){lx=b;const v=g(b);if(v>y1)lx=(y1-l.b)/l.m;if(v<y0)lx=(y0-l.b)/l.m;lx-=.6*sx}top+=t(X(lx)+(l.dx??-14),Y(g(lx))+(l.dy??-6),l.t,'middle',c,f+2,it)}});
+  all('vert').forEach(l=>d+=`<line x1="${X(l.x)}" y1="${Y(y1)}" x2="${X(l.x)}" y2="${Y(y0)}" stroke="${l.c||COL.l[0]}" stroke-width="3"/>`);
+  all('fn').forEach((l,i)=>{let p='';const a=l.from??x0,b=l.to??x1;for(let k=0;k<=160;k++){const x=a+(b-a)*k/160,y=l.f(x);if(!isFinite(y)||y>y1+4*sy||y<y0-4*sy){continue}p+=(p?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}d+=`<path d="${p}" fill="none" stroke="${l.c||COL.l[i%5]}" stroke-width="3"/>`});
+  all('par').forEach(l=>{let p='';for(let k=0;k<=160;k++){const q=l.f(k/160);p+=(p?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)}d+=`<path d="${p}" fill="none" stroke="${l.c||COL.l[0]}" stroke-width="3"/>`});
+  all('poly').forEach(l=>d+=`<polyline points="${l.p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="${l.c||COL.l[0]}" stroke-width="3" stroke-linejoin="round"/>`);
+  all('tri').forEach(q=>{const c1=COL.nav,a=[X(q.x),Y(q.y)],b=[X(q.x+q.dx),Y(q.y)],c=[X(q.x+q.dx),Y(q.y+q.dy)],s1=q.dx>0?1:-1,s2=q.dy>0?1:-1;
+    d+=`<polygon points="${a} ${b} ${c}" fill="${COL.m}" opacity=".15"/><path d="M${a}L${b}" stroke="${c1}" stroke-width="3"/><path d="M${b[0]} ${b[1]}l${-9*s1} -5v10z" fill="${c1}"/><path d="M${b}L${c}" stroke="${COL.m}" stroke-width="3"/><path d="M${c[0]} ${c[1]}l-5 ${9*s2}h10z" fill="${COL.m}"/>`;
+    if(q.t!==0){top+=t((a[0]+b[0])/2,a[1]+(s2>0?18:-8),(q.dx>0?'+':'')+fz(q.dx),'middle',c1,f+1,it)+t(b[0]+8,(b[1]+c[1])/2+5,(q.dy>0?'+':'')+fz(q.dy),'start',COL.m,f+1,it)}});
+  all('pts').forEach(p=>{const c=p[3]||(p.s?COL.sol:COL.ax),x=X(p[0]),y=Y(p[1]);top+=`<path d="M${x-6} ${y-6}l12 12M${x-6} ${y+6}l12 -12" stroke="${c}" stroke-width="3"/>`+(p[2]?t(x+9,y-8,p[2],'start',c,f+2,it):'')});
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Carlito,Calibri,Arial,sans-serif"><defs><clipPath id="${id}"><rect x="${L-3}" y="${Tp-3}" width="${nx*U+6}" height="${ny*U+6}"/></clipPath></defs>${o.nobg?'':`<rect width="${W}" height="${H}" fill="#fff"/>`}${s}${lab}<g clip-path="url(#${id})">${d}</g>${top}</svg>`,W,H,U,X,Y,L,Tp};
+}
+function pfeil(o){const n=Math.max(o.l.length,o.r.length),H=n*36+50,W=o.w||340,yl=i=>25+(H-50)*(i+.5)/o.l.length,yr=i=>25+(H-50)*(i+.5)/o.r.length;
+  let s=`<rect width="${W}" height="${H}" fill="#fff"/><ellipse cx="75" cy="${H/2}" rx="68" ry="${H/2-6}" fill="#E3EDF3" stroke="${COL.nav}" stroke-width="2"/><ellipse cx="${W-75}" cy="${H/2}" rx="68" ry="${H/2-6}" fill="#E3EDF3" stroke="${COL.nav}" stroke-width="2"/>`;
+  o.a.forEach(([i,j])=>{const x1=118,y1=yl(i),x2=W-126,y2=yr(j),an=Math.atan2(y2-y1,x2-x1);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COL.m}" stroke-width="2.5"/><path d="M0 0l-11 -5v10z" transform="translate(${x2} ${y2}) rotate(${an*180/Math.PI})" fill="${COL.m}"/>`});
+  o.l.forEach((v,i)=>s+=`<text x="70" y="${yl(i)+5}" text-anchor="middle" font-size="16">${esc(v)}</text>`);o.r.forEach((v,i)=>s+=`<text x="${W-70}" y="${yr(i)+5}" text-anchor="middle" font-size="16">${esc(v)}</text>`);
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Carlito,Calibri,Arial,sans-serif">${s}</svg>`,W,H,U:40}}
+
+
+(()=>{
+'use strict';
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),nz=(a,b)=>{let v;do v=R(a,b);while(!v);return v};
+const F=n=>fz(n,2),eur=n=>n.toFixed(2).replace('.',',').replace(',00','')+' €',sg=n=>n<0?' − '+F(-n):' + '+F(n),kl=n=>n<0?`(${F(n)})`:F(n);
+const fr=(n,d)=>d===1?F(n):`${n<0?'−':''}<span class="fr" role="img" aria-label="${Math.abs(n)} durch ${d}"><i>${Math.abs(n)}</i><i>${d}</i></span>`;
+// Gerade: n/d Steigung, b
+const G=(n,d,b)=>{const g=gcd(n,d)||1;return{n:n/g,d:d/g,m:n/d,b}};
+const eq=(g,col)=>{const M=g.m===0?'':(g.d===1&&Math.abs(g.n)===1?(g.n<0?'−':''):fr(g.n,g.d));const mm=g.m===0?'':(col&&M?`<span class="m">${M}</span>`:M)+'x';const B=g.b===0&&g.m!==0?'':(g.m===0?F(g.b):sg(g.b));return 'y = '+mm+(col&&B?`<span class="b">${B}</span>`:B)};
+const eqD=(m,b)=>'y = '+(m===1?'':m===-1?'−':F(m))+'x'+(b?sg(b):'');
+const rg=(lv)=>{let n=nz(lv?-4:1,4),d=lv>1?R(1,4):1;return G(n,d,lv?R(-4,4):R(0,4))};
+const ax=(r=5)=>({x:[-r,r],y:[-r,r]}),svg=o=>graph({fs:17,...o}),ln=(g,o={})=>({m:g.m,b:g.b,c:COL.nav,...o});
+const einsetz=(g,x)=>{const p=g.m*x;return `${fr(g.n,g.d)} · ${kl(x)}${sg(g.b)} = ${F(p)}${sg(g.b)} = <b>${F(p+g.b)}</b>`};
+const num=(l,s,u='')=>({l,s,u});
+const tab=(h1,h2,xs,ys,hid)=>({h1,h2,xs,ys,hid});
+const SIT=[['Menge Äpfel → Preis','p'],['Anzahl gleicher Kinokarten → Preis','p'],['Arbeitszeit → Lohn bei festem Stundenlohn','p'],['Liter Benzin → Preis','p'],['Anzahl gleicher Schritte → Weg','p'],['Anzahl der Personen → Gesamtgewicht gleicher Pakete, jeder trägt eins','p'],['Anzahl der Pumpen → Zeit zum Leerpumpen','a'],['Geschwindigkeit → Fahrzeit für 100 km','a'],['Anzahl der Personen → Anteil am Lottogewinn','a'],['Anzahl der Maler → Dauer der Arbeit','a'],['Anzahl der Tiere → Tage, die der Futtervorrat reicht','a'],['Länge eines Rechtecks → Breite, wenn die Fläche 24 cm² bleibt','a'],['Alter → Körpergröße','k'],['Schuhgröße → Mathenote','k'],['Strecke → Taxipreis mit Grundgebühr','k'],['Uhrzeit → Temperatur','k'],['Monate → Kosten im Studio mit Aufnahmegebühr','k']];
+const FS=[['Schüler → Geburtstag',1,'Jede Person hat genau einen Geburtstag.'],['Geburtstag → Schüler',0,'An einem Tag können mehrere Geburtstag haben.'],['Zahl → das Dreifache der Zahl',1,'Es gibt nur ein Ergebnis.'],['Person → Telefonnummer',0,'Manche Personen haben mehrere Nummern.'],['Uhrzeit → Temperatur an einem Ort',1,'Zu jeder Uhrzeit gibt es genau eine Temperatur.'],['Temperatur → Uhrzeit',0,'Dieselbe Temperatur kann mehrmals am Tag vorkommen.'],['Artikelnummer im Laden → Preis',1,'Jede Nummer hat genau einen Preis.'],['Preis → Artikel im Laden',0,'Mehrere Artikel können gleich viel kosten.'],['Buchstabe → Wort, das so beginnt',0,'Zu jedem Buchstaben gibt es viele Wörter.'],['Seitenlänge → Flächeninhalt eines Quadrats',1,'Jede Seitenlänge ergibt genau eine Fläche.']];
+const STO=[
+ ()=>{const m=R(2,6),b=R(2,9);return{m,b,t:`Kirmes: ${b} € Eintritt, jede Fahrt kostet ${m} €.`,x:'Fahrten',y:'Preis in €',u:'€',qy:x=>`Was kosten ${x} Fahrten zusammen mit dem Eintritt?`,qx:y=>`Du zahlst insgesamt ${y} €. Wie viele Fahrten waren das?`}},
+ ()=>{const m=pick([10,15,20,25]),b=pick([20,30,40,50]);return{m,b,t:`Fitnessstudio: einmalig ${b} € Aufnahme, dann ${m} € pro Monat.`,x:'Monate',y:'Kosten in €',u:'€',qy:x=>`Was hast du nach ${x} Monaten insgesamt bezahlt?`,qx:y=>`Nach wie vielen Monaten hast du ${y} € bezahlt?`}},
+ ()=>{const m=-R(1,3),k=R(5,8),b=-m*k*1+R(0,1)*0;return{m,b,max:k,t:`Eine Kerze ist ${b} cm hoch. Sie brennt pro Stunde ${-m} cm ab.`,x:'Stunden',y:'Höhe in cm',u:'cm',qy:x=>`Wie hoch ist die Kerze nach ${x} ${x===1?'Stunde':'Stunden'}?`,qx:y=>y===0?'Nach wie vielen Stunden ist sie abgebrannt?':`Nach wie vielen Stunden ist sie noch ${y} cm hoch?`}},
+ ()=>{const m=-pick([4,5,8,10]),k=R(6,12),b=-m*k;return{m,b,max:k,t:`In einer Regentonne sind ${b} Liter. Pro Minute laufen ${-m} Liter heraus.`,x:'Minuten',y:'Liter',u:'l',qy:x=>`Wie viele Liter sind nach ${x} ${x===1?'Minute':'Minuten'} noch drin?`,qx:y=>y===0?'Nach wie vielen Minuten ist die Tonne leer?':`Nach wie vielen Minuten sind noch ${y} Liter drin?`}},
+ ()=>{const m=pick([5,10,15,20]),b=pick([20,35,50,80]);return{m,b,t:`Im Sparschwein sind ${b} €. Jede Woche kommen ${m} € dazu.`,x:'Wochen',y:'Geld in €',u:'€',qy:x=>`Wie viel Geld ist nach ${x} ${x===1?'Woche':'Wochen'} drin?`,qx:y=>`Nach wie vielen Wochen sind ${y} € drin?`}},
+ ()=>{const m=pick([.5,1,1.5]),b=R(5,9);return{m,b,t:`Eine Pizza kostet ${b} €. Jeder Extra-Belag kostet ${eur(m)}.`,x:'Beläge',y:'Preis in €',u:'€',qy:x=>`Was kostet die Pizza mit ${x} ${x===1?'Belag':'Belägen'}?`,qx:y=>`Deine Pizza kostet ${eur(y)}. Wie viele Beläge sind darauf?`}},
+ ()=>{const m=pick([.2,.25,.3]),b=R(1,2);return{m,b,big:1,t:`E-Scooter: Entsperren ${b} €, jede Minute ${eur(m)}.`,x:'Minuten',y:'Preis in €',u:'€',qy:x=>`Was kostet eine Fahrt von ${x} Minuten?`,qx:y=>`Eine Fahrt kostet ${eur(y)}. Wie viele Minuten hat sie gedauert?`}},
+ ()=>{const m=pick([2,3,4]),b=R(5,20);return{m,b,t:`Es liegen schon ${b} cm Schnee. Pro Stunde kommen ${m} cm dazu.`,x:'Stunden',y:'Höhe in cm',u:'cm',qy:x=>`Wie hoch liegt der Schnee nach ${x} ${x===1?'Stunde':'Stunden'}?`,qx:y=>`Nach wie vielen Stunden sind es ${y} cm?`}}];
+const xv=s=>s.big?pick([10,20,30,40]):R(1,s.max?s.max-1:8);
+const JN=['ja','nein'];
+const M=[
+{id:'kt',k:'1',t:'Koordinaten-Treffer',d:'Punkte ablesen und setzen',gen(lv){const a=lv?-5:0,x=R(a,5),y=R(a,5),o=lv?ax():{x:[0,6],y:[0,6]};
+ const tip=['Die erste Zahl ist x: nach rechts (+) oder links (−).','Die zweite Zahl ist y: nach oben (+) oder unten (−).'],weg=[`Gehe ${x<0?-x+' nach links':x+' nach rechts'}, dann ${y<0?-y+' nach unten':y+' nach oben'}: P(${F(x)}|${F(y)}).`];
+ return R(0,1)?{q:'Lies die Koordinaten von P ab.',g:{...o,pts:[[x,y,'P']]},f:[num('x =',x),num('y =',y)],tip,weg}:{q:`Setze den Punkt P(${F(x)}|${F(y)}).`,klick:1,g:o,ck:p=>p[0][0]===x&&p[0][1]===y,sg:{pts:[[x,y,'P',COL.sol]]},cs:[[x,y]],tip,weg}}},
+{id:'zu',k:'2, 4',t:'Welche Zuordnung?',d:'proportional, antiproportional oder keins',gen(lv){const O=['proportional','antiproportional','keins von beiden'],tip=['Frage dich: Was passiert bei doppelt so viel?','doppelt → doppelt: proportional. doppelt → halb: antiproportional.'];
+ if(R(0,1)){const s=pick(SIT),i='pak'.indexOf(s[1]);return{q:`Welche Zuordnung ist das?<br><b>${s[0]}</b>`,o:O,s:i,tip,weg:[['Doppelt so viel gehört zu doppelt so viel.','Doppelt so viel gehört zur Hälfte.','Weder verdoppelt noch halbiert sich der zweite Wert zuverlässig.'][i]]}}
+ const i=R(0,2);let xs,ys,w;if(i===0){const k=pick([1.5,2,2.5,3,4]);xs=[1,2,4,5];ys=xs.map(x=>x*k);w=`y : x ist immer ${F(k)}.`}else if(i===1){const k=pick([20,40,60,100]);xs=[1,2,4,5];ys=xs.map(x=>k/x);w=`x · y ist immer ${k}.`}else{const k=R(2,4),b=R(1,4);xs=[1,2,4,5];ys=xs.map(x=>x*k+b);w=`y : x ist nicht gleich: ${F(ys[0])} : 1 = ${F(ys[0])}, aber ${F(ys[1])} : 2 = ${F(ys[1]/2)}. Auch x · y ist nicht gleich.`}
+ return{q:'Welche Zuordnung zeigt die Tabelle?',tab:tab('x','y',xs,ys,[]),o:O,s:i,tip:['Rechne in jeder Spalte y : x. Immer gleich? Dann proportional.','Rechne in jeder Spalte x · y. Immer gleich? Dann antiproportional.'],weg:[w]}}},
+{id:'tt',k:'2, 3, 4',t:'Tabellen-Trainer',d:'proportional und antiproportional rechnen',gen(lv){const p=R(0,1);let xs,k,ys,gi;if(p){k=lv?pick([1.2,1.5,2.5,3.5,.8]):R(2,9);xs=lv>1?[2,3,5,8]:[1,2,3,5];ys=xs.map(x=>+(x*k).toFixed(4))}else{k=pick(lv?[60,120,240]:[12,24,36]);xs=lv?[2,3,4,6]:[1,2,3,6];ys=xs.map(x=>k/x)}gi=lv>1?R(0,3):R(0,1);
+ return{q:`Die Zuordnung ist <b>${p?'proportional':'antiproportional'}</b>. Fülle die Lücken.`,tab:tab('x','y',xs,ys,[0,1,2,3].filter(i=>i!==gi)),tip:p?['Rechne zuerst aus, welches y zu x = 1 gehört.',`${F(ys[gi])} : ${xs[gi]} = ${F(k)}`]:['Rechne zuerst das Produkt x · y aus. Es bleibt immer gleich.',`${xs[gi]} · ${F(ys[gi])} = ${k}`],weg:[p?`Zu 1 gehört ${F(k)}. Also: y = ${F(k)} · x.`:`Das Produkt ist ${k}. Also: y = ${k} : x.`]}}},
+{id:'fo',k:'5',t:'Funktion oder nicht?',d:'Pfeilbild, Tabelle, Graph und Alltag',gen(lv){const tip=['Hat ein x zwei verschiedene y? Dann ist es keine Funktion.','Am Graphen: Schiebe ein senkrechtes Lineal darüber. Trifft es zweimal?'],w=R(0,3);
+ if(w===0){const s=pick(FS);return{q:`Ist das eine Funktion?<br><b>${s[0]}</b>`,o:JN,s:s[1]?0:1,tip:tip.slice(0,1),weg:[s[2]]}}
+ if(w===1){const ja=R(0,1),x=shuf([1,2,3,4,5,6]).slice(0,4),y=x.map(()=>R(1,9));if(ja)y[1]=y[0];else{x[3]=x[0];y[3]=y[0]+1}return{q:'Ist das eine Funktion?',tab:tab('x','y',x,y,[]),o:JN,s:ja?0:1,tip:tip.slice(0,1),weg:[ja?'Kein x kommt doppelt vor. Gleiche y-Werte sind erlaubt.':`x = ${x[0]} hat zwei y-Werte: ${y[0]} und ${y[3]}.`]}}
+ if(w===2){const ja=R(0,1),a=ja?[[0,R(0,2)],[1,R(0,2)],[2,R(0,2)]]:[[0,0],[1,1],[1,2],[2,2]];return{q:'Zeigt das Pfeilbild eine Funktion?',pf:{l:['1','2','3'],r:['A','B','C'],a},o:JN,s:ja?0:1,tip:['Zähle die Pfeile, die links bei jedem x weggehen.'],weg:[ja?'Von jedem x geht genau ein Pfeil weg.':'Von x = 2 gehen zwei Pfeile weg.']}}
+ const v=R(0,4),g=[{lines:[{m:nz(-2,2),b:R(-2,2),c:COL.nav}]},{fn:[{f:x=>.5*x*x-3,c:COL.nav}]},{fn:[{f:x=>2*Math.sin(x),c:COL.nav}]},{par:[{f:t=>[3*Math.cos(6.2832*t),3*Math.sin(6.2832*t)]}]},{vert:[{x:nz(-3,3)}]}][v];return{q:'Zeigt der Graph eine Funktion?',g:{...ax(),...g},o:JN,s:v<3?0:1,tip:tip.slice(1),weg:[v<3?'Ein senkrechtes Lineal trifft den Graphen nie zweimal.':'Ein senkrechtes Lineal trifft den Graphen an mehreren Stellen gleichzeitig.']}}},
+{id:'sa',k:'6',t:'Startwert und Änderung',d:'aus Texten und Tabellen herausfinden',gen(lv){const s=pick(STO)();if(lv&&R(0,1)){const m=nz(-6,6),b=R(5,40),xs=[0,1,2,3,4];return{q:'Finde Startwert und Änderung pro Schritt.',tab:tab('x','y',xs,xs.map(x=>m*x+b),[]),f:[num('Startwert',b),num('Änderung',m)],tip:['Der Startwert steht bei x = 0.','Wird y kleiner? Dann ist die Änderung negativ.'],weg:[`Bei x = 0 steht ${b}. In jedem Schritt: ${m>0?'+':''}${F(m)}. Gleichung: ${eqD(m,b)}`]}}
+ return{q:s.t+'<br>Trage ein.',f:[num('Startwert',s.b),num('Änderung',s.m)],tip:['Startwert: Was gilt ganz am Anfang, bei x = 0?','Änderung: Achte auf „pro“ und „jede“. Wird es weniger, schreibe ein Minus davor.'],weg:[`Startwert ${F(s.b)}, Änderung ${F(s.m)}. Gleichung: ${eqD(s.m,s.b)}`]}}},
+{id:'wt',k:'7',t:'Wertetabellen',d:'einsetzen und ausrechnen',gen(lv){const g=lv>1?G(pick([-3,-1,1,3,5]),2,R(-4,4)):rg(lv),xs=lv>1?[-4,-2,0,2]:lv?[-2,-1,0,3]:[0,1,2,4],ys=xs.map(x=>g.m*x+g.b);return{q:`Berechne die Tabelle zu <b>${eq(g)}</b>.`,tab:tab('x','y',xs,ys,[0,1,2,3]),tip:['Setze x ein. Erst mal, dann plus oder minus.',`Beispiel für x = ${F(xs[1])}: ${einsetz(g,xs[1])}`],weg:xs.map(x=>`x = ${F(x)}: ${einsetz(g,x)}`)}}},
+{id:'li',k:'8',t:'Linear oder nicht?',d:'auf gleiche Schritte achten',gen(lv){const ja=R(0,1),m=nz(-4,5),b=R(0,12),xs=lv?pick([[0,1,2,4,6],[0,2,4,5,6],[1,2,4,5,8]]):[0,1,2,3,4];let ys=xs.map(x=>m*x+b);if(!ja){const t=R(0,1);ys=t&&!lv?xs.map(x=>2**x+b):ys.map((y,i)=>i>2?y+nz(1,3)*(m>0?1:-1):y)}
+ return{q:'Gehört diese Tabelle zu einer linearen Funktion?',tab:tab('x','y',xs,ys,[]),o:JN,s:ja?0:1,tip:['Schreibe die Schritte zwischen den y-Werten auf.','Prüfe auch die x-Schritte: Ist x um 2 gewachsen, muss sich y doppelt so stark ändern.'],weg:[ja?`Pro 1er-Schritt ändert sich y immer um ${F(m)}. ${eqD(m,b)}`:'Die Änderung pro 1er-Schritt ist nicht überall gleich: '+xs.slice(1).map((x,i)=>F((ys[i+1]-ys[i])/(x-xs[i]))).join('; ')]}}},
+{id:'pp',k:'8',t:'Punktprobe',d:'Liegt der Punkt auf der Geraden?',gen(lv){const g=rg(Math.min(lv,1)),x=lv?nz(-4,6):R(1,6),y=g.m*x+g.b,ja=R(0,1),z=ja?y:y+nz(-3,3);return{q:`Liegt <b>P(${F(x)}|${F(z)})</b> auf der Geraden <b>${eq(g)}</b>?`,f:[num(`Setze x = ${F(x)} ein: y =`,y)],o:JN,s:ja?0:1,tip:['Setze nur den x-Wert ein und rechne y aus.',`Vergleiche mit dem y-Wert von P: ${F(z)}`],weg:[einsetz(g,x),ja?'Das ist der y-Wert von P. P liegt auf der Geraden.':`P hat aber den y-Wert ${F(z)}. P liegt nicht auf der Geraden.`]}}},
+{id:'lab',k:'9, 11',t:'Labor',d:'Schieberegler für m und b',lab:1,gen(lv){const b=R(-4,4),m=nz(-3,3);const A=[
+ {q:`Stelle eine Gerade ein, die <b>fällt</b> und die y-Achse bei <b>${b}</b> schneidet.`.replace('>-','>−'),ok:(p,q)=>p<0&&q===b,e:[-1,b]},{q:`Stelle eine <b>waagerechte</b> Gerade durch (0|${F(b)}) ein.`,ok:(p,q)=>p===0&&q===b,e:[0,b]},{q:`Stelle eine Gerade ein, die <b>steiler</b> als y = 2x steigt und durch (0|${F(b)}) geht.`,ok:(p,q)=>p>2&&q===b,e:[3,b]},{q:`Stelle eine Gerade ein, die <b>parallel</b> zu ${eqD(m,0)} ist und bei ${F(b)} die y-Achse schneidet.`,ok:(p,q)=>p===m&&q===b,e:[m,b]},{q:'Stelle eine Gerade ein, die <b>flacher</b> als y = x ist, aber trotzdem <b>steigt</b>.',ok:(p)=>p>0&&p<1,e:[.5,0]},{q:`Stelle eine Gerade durch die Punkte <b>(0|${F(b)})</b> und <b>(1|${F(b+m)})</b> ein.`,ok:(p,q)=>p===m&&q===b,e:[m,b]}];const a=pick(A);
+ return{q:a.q,lab:1,ok:a.ok,e:a.e,tip:['m dreht die Gerade: positiv steigt, negativ fällt.','b schiebt die Gerade nach oben oder unten.'],weg:[`Zum Beispiel m = ${F(a.e[0])} und b = ${F(a.e[1])}.`]}}},
+{id:'sf',k:'9',t:'Steigt oder fällt?',d:'an Gleichung und Graph erkennen',gen(lv){const O=['steigt','fällt','waagerecht'];if(lv&&R(0,1)){let a=pick([.2,.5,1,1.5,2,3,4]),c;do c=pick([.2,.5,1,1.5,2,3,4]);while(c===a);const u=a*pick([1,-1]),v=c*pick([1,-1]);const e=[eqD(u,R(-5,5)),eqD(v,R(-5,5))];return{q:'Welche Gerade ist <b>steiler</b>?',o:e,s:a>c?0:1,tip:['Schau nur auf die Zahl vor dem x.','Das Vorzeichen sagt, ob sie steigt oder fällt. Für die Steilheit zählt nur der Betrag.'],weg:[`${F(Math.max(a,c))} ist weiter von 0 weg als ${F(Math.min(a,c))}.`]}}
+ const m=R(0,6)?nz(-4,4)/(lv>1?2:1):0,g=G(m*2,2,nz(-4,4)),i=m>0?0:m<0?1:2;if(R(0,1))return{q:'Steigt oder fällt die Gerade?',g:{...ax(),lines:[ln(g)]},o:O,s:i,tip:['Lies immer von links nach rechts.'],weg:['Von links nach rechts gelesen: Die Gerade '+(i===2?'ist waagerecht':O[i])+'.']};
+ const swap=R(0,1)&&m;return{q:`Steigt oder fällt die Gerade <b>${swap?`y = ${F(g.b)} ${m<0?'−':'+'} ${Math.abs(m)===1?'':F(Math.abs(m))}x`:eqD0(m,g.b)}</b>?`,o:O,s:i,tip:['Welche Zahl gehört zum x? Nur diese zählt.'],weg:[`m = ${F(m)}, das ist ${m>0?'positiv. Die Gerade steigt.':m<0?'negativ. Die Gerade fällt.':'null. Die Gerade ist waagerecht.'}`]}}},
+{id:'sd',k:'10',t:'Steigungsdreieck',d:'m am Graphen bestimmen',gen(lv){let dx=lv?R(1,4):R(1,2),dy=nz(lv?-4:1,4);const x0=R(-3,0),y0=dy>0?R(-4,4-dy):R(-4-dy,4),g=G(dy,dx,y0-dy/dx*x0);return{q:'Bestimme die Steigung m.',g:{...ax(),lines:[ln(g)],pts:[[x0,y0,''],[x0+dx,y0+dy,'']],tri:lv<2?[{x:x0,y:y0,dx,dy,t:0}]:[]},sg:{tri:[{x:x0,y:y0,dx,dy}]},f:[num('m =',dy/dx)],tip:['Zähle vom linken Punkt aus: erst nach rechts, dann nach oben (+) oder unten (−).','Hoch durch rechts! Einen Bruch gibst du so ein: 3/4'],weg:[`${dx} nach rechts, ${Math.abs(dy)} nach ${dy>0?'oben':'unten'}: m = ${dy<0?'−':''}${Math.abs(dy)} : ${dx} = ${fr(g.n,g.d)}`]}}},
+{id:'mb',k:'11',t:'m und b ablesen',d:'aus der Gleichung',gen(lv){const g=lv>1?G(nz(-5,5),R(1,4),R(-9,9)):G(nz(lv?-9:1,9),1,lv?R(-9,9):R(1,9));const sw=lv&&g.b&&R(0,2)===0,M=(g.d===1&&Math.abs(g.n)===1?'':fr(Math.abs(g.n),g.d));return{q:`Lies ab: <b>${sw?`y = ${F(g.b)} ${g.n<0?'−':'+'} ${M}x`:eq(g)}</b>`,f:[num('m =',g.m),num('b =',g.b)],tip:['m ist die Zahl vor dem x. Steht dort nichts, ist es 1 (oder −1).','b ist die Zahl ohne x. Das Vorzeichen gehört dazu. Fehlt sie, ist b = 0.'],weg:[eq(g,1),`<span class="m">m = ${fr(g.n,g.d)}</span>, <span class="b">b = ${F(g.b)}</span>`]}}},
+{id:'gz',k:'12',t:'Geraden zeichnen',d:'mit zwei Punkten',gen(lv){let g;do g=rg(lv);while(Math.abs(g.b)>4||Math.abs(g.b+g.n)>5||g.d>5);return{q:`Zeichne <b>${eq(g)}</b>. Setze zwei Punkte.`,klick:2,g:ax(),ck:p=>p.length===2&&(p[0][0]!==p[1][0])&&p.every(([x,y])=>Math.abs(g.m*x+g.b-y)<1e-9),cs:[[0,g.b],[g.d,g.b+g.n]],sg:{lines:[ln(g,{c:COL.sol})],tri:[{x:0,y:g.b,dx:g.d,dy:g.n}]},tip:[`Starte bei b auf der y-Achse: (0|${F(g.b)}).`,`Dann ${g.d} nach rechts und ${Math.abs(g.n)} nach ${g.n>0?'oben':'unten'}.`],weg:[`b = ${F(g.b)}, m = ${fr(g.n,g.d)}. Punkte: (0|${F(g.b)}) und (${g.d}|${F(g.b+g.n)})`]}}},
+{id:'gg',k:'13',t:'Gleichung zum Graphen',d:'erst b, dann m',gen(lv){let g;do g=rg(lv);while(Math.abs(g.b+g.n)>5);return{q:'Wie heißt die Gleichung?',g:{...ax(),lines:[ln(g)]},eqf:1,f:[num('m',g.m),num('b',g.b)],sg:{tri:[{x:0,y:g.b,dx:g.d,dy:g.n}],pts:[[0,g.b,'',COL.b]]},tip:['Lies zuerst b ab: Wo schneidet die Gerade die y-Achse?','Zeichne in Gedanken ein Steigungsdreieck: hoch durch rechts.'],weg:[`b = ${F(g.b)}. Dann ${g.d} rechts und ${Math.abs(g.n)} ${g.n>0?'hoch':'runter'}: m = ${fr(g.n,g.d)}`,eq(g,1)]}}},
+{id:'st',k:'14',t:'Sachaufgaben',d:'Gleichung aufstellen und rechnen',gen(lv){const s=pick(STO)(),x=xv(s),y=+(s.m*x+s.b).toFixed(2),e=[num('m',s.m),num('b',s.b)],T=['Startwert b: Was gilt am Anfang?','Änderung m: Achte auf „pro“ und „jede“. Weniger heißt minus.'],w=`${eqD(s.m,s.b)}`;
+ if(lv<1||R(0,2)===0)return{q:`${s.t}<br>Stelle die Gleichung auf. (x: ${s.x}, y: ${s.y})`,eqf:1,f:e,tip:T,weg:[w]};
+ if(lv<2||R(0,1))return{q:`${s.t}<br><b>${s.qy(x)}</b>`,f:[num('Antwort:',y,s.u)],tip:['Stelle zuerst die Gleichung auf: '+w,`Setze x = ${x} ein.`],weg:[w,`${F(s.m)} · ${x}${sg(s.b)} = ${F(y)} ${s.u}`]};
+ return{q:`${s.t}<br><b>${s.qx(y)}</b>`,f:[num('Antwort:',x,s.x)],tip:['Gesucht ist x. Rechne rückwärts: zuerst den Startwert abziehen.','Dann durch die Änderung teilen.'],weg:[w,`(${F(y)} − ${F(s.b)}) : ${kl(s.m)} = ${F(+(y-s.b).toFixed(2))} : ${kl(s.m)} = ${x}`]}}},
+{id:'td',k:'15',t:'Tarif-Duell',d:'Angebote vergleichen',gen(lv){const xs=R(2,8),d=R(1,4),m2=R(1,5),m1=m2+d,b1=lv>1?R(1,6):0,b2=b1+d*xs,A=b1?`A: ${b1} € Grundpreis und ${m1} € pro Stück`:`A: ${m1} € pro Stück, kein Grundpreis`,B=`B: ${b2} € Grundpreis und ${m2} € pro Stück`,ym=Math.ceil((m1*(xs+3)+b1)/10),st=ym<=1?1:ym<=2?2:ym<=5?5:10,g={x:[0,xs+3],y:[0,10*st,st],yl:'Preis in €',xl:'Stück',lines:[{m:m1,b:b1,c:COL.nav,t:'A'},{m:m2,b:b2,c:COL.m,t:'B',at:1,dy:-12,dx:0}]};
+ if(R(0,1))return{q:`${A}<br>${B}<br><b>Bei welcher Anzahl kosten beide gleich viel?</b>`,...(lv<2?{g}:{sg:0}),f:[num('x =',xs)],tip:['Am Schnittpunkt treffen sich beide Geraden.','Oder rechne beide Preise für 1, 2, 3 … aus, bis sie gleich sind.'],weg:[`Unterschied im Grundpreis: ${b2-b1} €. Unterschied pro Stück: ${d} €. ${b2-b1} : ${d} = ${xs}`,`Beide kosten dann ${m1*xs+b1} €.`]};
+ let x;do x=R(1,xs+4);while(x===xs);const a=m1*x+b1,c=m2*x+b2;return{q:`${A}<br>${B}<br><b>Welches Angebot ist bei ${x} Stück billiger?</b>`,f:[num('A kostet',a,'€'),num('B kostet',c,'€')],o:['A','B'],s:a<c?0:1,tip:['Rechne: Preis pro Stück mal Anzahl plus Grundpreis.'],weg:[`A: ${m1} · ${x} + ${b1} = ${a} €`,`B: ${m2} · ${x} + ${b2} = ${c} €`]}}}
+];
+const eqD0=(m,b)=>m===0?'y = '+F(b):eqD(m,b);
+const GRP=[['Wiederholung: Zuordnungen',['kt','zu','tt']],['Funktionen verstehen',['fo','sa','wt','li','pp']],['Steigung und Gleichung',['lab','sf','sd','mb','gz','gg']],['Anwenden',['st','td']]];
+const KEY='lineare-funktionen-v1',ZIEL=10;let st={ok:{},best:0};try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const app=document.getElementById('app'),$=(s,r=app)=>r.querySelector(s),$$=(s,r=app)=>[...r.querySelectorAll(s)];
+const parse=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s|€/g,'').replace(',','.').replace(/^\+/,'');let m;if(m=s.match(/^(-?\d+(?:\.\d+)?)[\/:](-?\d+(?:\.\d+)?)$/))return +m[2]?m[1]/m[2]:NaN;return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const eqn=(a,b)=>Math.abs(a-b)<.0051&&(Math.abs(a-b)<1e-6||!Number.isInteger(b*100));
+let cur=null,ex=null;
+const lvl=id=>Math.min(2,Math.floor((st.ok[id]||0)/4));
+function home(foc){cur=null;ex=null;const sum=M.reduce((a,m)=>a+Math.min(ZIEL,st.ok[m.id]||0),0);
+ app.innerHTML=`<h1 tabindex="-1">Lineare Funktionen üben</h1><p class="mut">Wähle eine Übung. Nach ${ZIEL} richtigen Aufgaben ist der Balken voll, und die Aufgaben werden dabei schwerer. Dein Stand bleibt nur auf diesem Gerät.</p>
+ ${GRP.map(([t,a])=>`<h2>${t}</h2><div class="grid">${a.map(id=>{const m=M.find(q=>q.id===id),n=Math.min(ZIEL,st.ok[id]||0);return`<button class="mod" data-m="${id}"><b>${m.t}</b><span>${m.d}</span><span>Heft Kapitel ${m.k} · ${n} von ${ZIEL}</span><div class="bar"><i style="width:${n/ZIEL*100}%"></i></div></button>`}).join('')}</div>`).join('')}
+ <h2>Vor der Klassenarbeit</h2><div class="grid"><button class="mod" data-ex><b>Prüfungstraining</b><span>10 gemischte Aufgaben ohne Tipps, danach eine Auswertung</span><span>${st.best?`Dein bestes Ergebnis: ${st.best} von 10`:'Noch nicht probiert'}</span></button></div>
+ ${sum?`<p style="margin-top:32px"><button data-reset>Fortschritt löschen</button></p>`:''}`;
+ $$('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));$('[data-ex]').onclick=()=>{ex={i:0,ok:0,bad:[],l:shuf(M.filter(m=>!m.lab)).slice(0,10)};start(ex.l[0].id)};
+ const r=$('[data-reset]');if(r)r.onclick=()=>{if(r.dataset.s){st={ok:{},best:0};save();home(1)}else{r.dataset.s=1;r.textContent='Wirklich alles löschen? Noch einmal tippen'}};
+ if(foc)$('h1').focus({preventScroll:true});scrollTo(0,0)}
+function start(id){const m=M.find(q=>q.id===id);const lv=ex?pick([1,2]):lvl(id);cur={m,lv,t:m.gen(lv),tp:0,done:0,sel:-1,p:[],lab:[1,0],miss:0};draw(1)}
+const figHtml=(t,sol)=>{if(t.pf)return`<div class="fig">${pfeil(t.pf).svg}</div>`;if(t.lab){const[m,b]=cur.lab;return`<div class="fig">${svg({...ax(),lines:[{m,b,c:COL.nav}],tri:m?[{x:0,y:b,dx:1,dy:m}]:[],pts:[[0,b,'',COL.b]]}).svg}</div>`}
+ if(!t.g)return'';const o={...t.g};if(sol&&t.sg)for(const k in t.sg)o[k]=[...(k==='tri'?[]:o[k]||[]),...t.sg[k]];if(t.klick){o.pts=[...(o.pts||[]),...cur.p.map(p=>[...p,'',COL.m])];if(cur.p.length===2&&cur.p[0][0]!==cur.p[1][0]){const[a,b]=cur.p,m=(b[1]-a[1])/(b[0]-a[0]);o.lines=[{m,b:a[1]-m*a[0],c:COL.nav},...(o.lines||[])]}}
+ cur.S=svg(o);return`<div class="fig ${t.klick&&!cur.done?'klick':''}" ${t.klick&&!cur.done?'tabindex="0" role="application" aria-label="Koordinatensystem. Mit den Pfeiltasten bewegen, mit Enter Punkt setzen."':''}>${cur.S.svg}</div>${t.klick&&!cur.done?`<p class="mut" id="wo">Tippe auf ein Gitterkreuz.</p>`:''}`};
+function wireFig(){const t=cur.t,f=$('.fig.klick');if(!f)return;const[x0,x1]=t.g.x,[y0,y1]=t.g.y;let c=cur.c||[0,0];
+ const put=(x,y)=>{if(cur.done||x<x0||x>x1||y<y0||y>y1)return;const i=cur.p.findIndex(p=>p[0]===x&&p[1]===y);if(i>=0)cur.p.splice(i,1);else{if(cur.p.length>=t.klick)cur.p.shift();cur.p.push([x,y])}cur.c=[x,y];refig()};
+ f.onclick=e=>{const s=f.querySelector('svg'),r=s.getBoundingClientRect(),q=cur.S.W/r.width,px=(e.clientX-r.left)*q,py=(e.clientY-r.top)*q;put(Math.round((px-cur.S.L)/40)+x0,y1-Math.round((py-cur.S.Tp)/40))};
+ f.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();c=[Math.max(x0,Math.min(x1,c[0]+k[0])),Math.max(y0,Math.min(y1,c[1]+k[1]))];cur.c=c;$('#wo').textContent=`Position (${F(c[0])}|${F(c[1])}), Enter setzt den Punkt.`}else if(e.key==='Enter'||e.key===' '){e.preventDefault();put(c[0],c[1]);$('.fig.klick').focus()}}}
+function refig(sol){$('#fig').innerHTML=figHtml(cur.t,sol);wireFig();if(cur.t.klick&&!cur.done&&cur.p.length)$('#wo').textContent='Gesetzt: '+cur.p.map(p=>`(${F(p[0])}|${F(p[1])})`).join(' und ')+'. Noch einmal tippen löscht den Punkt.'}
+function draw(foc){const{m,t}=cur,inp=(i,l)=>`<input type="text" inputmode="text" autocomplete="off" data-i="${i}" aria-label="${l}">`;let k=0;const S=cur.S0=[];
+ const tb=t.tab?`<div class="scroll"><table><tr><th>${t.tab.h1}</th>${t.tab.xs.map(x=>`<td>${F(x)}</td>`).join('')}</tr><tr><th>${t.tab.h2}</th>${t.tab.ys.map((y,i)=>t.tab.hid.includes(i)?(S.push(y),`<td>${inp(k++,'y zu x = '+F(t.tab.xs[i]))}</td>`):`<td>${F(y)}</td>`).join('')}</tr></table></div>`:'';
+ const ff=(t.f||[]).map(q=>{S.push(q.s);return q});const fh=t.eqf?`<div class="row q"><span class="f">y = ${inp(k++,'m')} · x + ${inp(k++,'b')}</span></div>${ff[1].s<0||ff[0].s<0||R(0,1)?'<p class="mut">Negative Zahlen gibst du mit Minus ein, Brüche so: 3/4</p>':''}`:ff.length?`<div class="row q">${ff.map(q=>`<label class="f">${q.l} ${inp(k++,q.l)} ${q.u}</label>`).join('')}</div>`:'';
+ const oh=t.o?`<div class="row" role="group" aria-label="Antwort wählen">${t.o.map((o,i)=>`<button class="opt" aria-pressed="false" data-o="${i}">${o}</button>`).join('')}</div>`:'';
+ const lh=t.lab?`<div class="eq" id="leq"></div><div class="sl"><label for="sm" class="m">m = <span id="vm"></span></label><input id="sm" type="range" min="-4" max="4" step="0.5" value="1"></div><div class="sl"><label for="sb" class="b">b = <span id="vb"></span></label><input id="sb" type="range" min="-5" max="5" step="1" value="0"></div>`:'';
+ const n=Math.min(ZIEL,st.ok[m.id]||0);
+ app.innerHTML=`<div class="top"><button data-home>Zur Übersicht</button><span class="mut">${ex?`Aufgabe ${ex.i+1} von 10`:`Stufe ${cur.lv+1} · ${n} von ${ZIEL} geschafft`}</span></div><h1 tabindex="-1">${ex?'Prüfungstraining':m.t}</h1>
+ <div class="card"><div class="q">${t.q}</div><div id="fig"></div>${tb}${lh}${fh}${oh}<div id="fb" aria-live="polite"></div><div class="row"><button class="pri" data-go>Prüfen</button>${ex?'':'<button data-tip>Tipp</button><button data-sol>Lösung zeigen</button>'}</div></div>`;
+ refig();if(t.lab){const up=()=>{cur.lab=[+$('#sm').value,+$('#sb').value];$('#vm').textContent=F(cur.lab[0]);$('#vb').textContent=F(cur.lab[1]);$('#leq').innerHTML=eq(G(cur.lab[0]*2,2,cur.lab[1]),1).replace(/<span class="fr".*?<i>(\d+)<\/i><i>2<\/i><\/span>/,(_,a)=>F(a/2));refig()};$('#sm').oninput=$('#sb').oninput=up;up()}
+ $('[data-home]').onclick=()=>home(1);$('[data-go]').onclick=go;$$('.opt').forEach(b=>b.onclick=()=>{if(cur.done)return;cur.sel=+b.dataset.o;$$('.opt').forEach(q=>q.setAttribute('aria-pressed',q===b))});
+ $$('input[type=text]').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter'){const a=$$('input[type=text]'),n=a[a.indexOf(i)+1];n&&!n.value?n.focus():go()}};i.oninput=()=>i.classList.remove('ok','no')});
+ const tp=$('[data-tip]');if(tp)tp.onclick=()=>{const T=t.tip;cur.tp=Math.min(T.length,cur.tp+1);fb('',`<p><b>Tipp:</b></p>`+T.slice(0,cur.tp).map(x=>`<p>${x}</p>`).join(''));if(cur.tp>=T.length)tp.disabled=true};
+ const so=$('[data-sol]');if(so)so.onclick=()=>finish(0,'So geht es:');
+ if(foc){$('h1').focus({preventScroll:true});scrollTo(0,0)}}
+const fb=(c,h)=>{$('#fb').innerHTML=`<div class="box ${c}">${h}</div>`};
+function go(){if(cur.done)return next();const t=cur.t,I=$$('input[type=text]');
+ const leer=I.some(i=>!i.value.trim())||(t.o&&cur.sel<0)||(t.klick&&cur.p.length<t.klick);
+ if(leer)return fb('',`<p>${t.klick?`Setze noch ${t.klick-cur.p.length===1?'einen Punkt':'zwei Punkte'}.`:'Da fehlt noch etwas. Fülle alles aus.'}</p>`);
+ const v=I.map(i=>parse(i.value));if(v.some(isNaN)){I[v.findIndex(isNaN)].focus();return fb('','<p>Eine Eingabe ist keine Zahl. Erlaubt sind zum Beispiel 4, −3, 0,5 oder 3/4.</p>')}
+ const R1=v.map((x,i)=>eqn(x,cur.S0[i]));let ok=R1.every(Boolean)&&(!t.o||cur.sel===t.s)&&(!t.klick||t.ck(cur.p))&&(!t.lab||t.ok(...cur.lab));
+ if(ex)return finish(ok,ok?'Richtig!':'Leider falsch.');I.forEach((i,k)=>{i.classList.toggle('ok',R1[k]);i.classList.toggle('no',!R1[k])});
+ if(ok)return finish(1,cur.miss?'Richtig! Gut verbessert.':pick(['Richtig!','Stimmt genau!','Richtig, weiter so!']));
+ cur.miss++;const teil=I.length>1&&R1.some(Boolean)&&!R1.every(Boolean);let h=teil?'Ein Teil stimmt schon. Schau dir die rot umrandeten Felder an.':'Noch nicht richtig. Versuche es noch einmal.';
+ if(t.eqf&&eqn(v[0],cur.S0[1])&&eqn(v[1],cur.S0[0]))h='Du hast m und b vertauscht.';else if(cur.m.id==='sd'&&v[0]&&eqn(1/v[0],cur.S0[0]))h='Fast: Rechne hoch durch rechts, nicht umgekehrt.';else if(I.length===1&&v[0]&&eqn(-v[0],cur.S0[0]))h='Fast: Prüfe das Vorzeichen.';
+ fb('bad',`<p><b>${h}</b></p>`+(cur.miss>1?`<p>Tipp: ${t.tip[Math.min(cur.miss-2,t.tip.length-1)]}</p>`:''))}
+function finish(ok,h){const t=cur.t,m=cur.m;cur.done=1;if(ok&&!ex){st.ok[m.id]=(st.ok[m.id]||0)+1;save()}if(ex){if(ok)ex.ok++;else ex.bad.push(m)}
+ const ant=[t.o?`Antwort: <b>${t.o[t.s]}</b>`:''].filter(Boolean);
+ fb(ok?'good':ex?'bad':'',`<p><b>${h}</b></p>`+[...t.weg,...ant].map(x=>`<p>${x}</p>`).join('')+(ok&&!ex&&st.ok[m.id]===ZIEL?'<p><b>Der Balken ist voll. Du kannst weiter üben oder eine neue Übung wählen.</b></p>':''));
+ if(!ok){$$('input[type=text]').forEach((i,k)=>{if(!ex||!eqn(parse(i.value),cur.S0[k])){if(!ex)i.value=F(cur.S0[k])}});if(t.klick)cur.p=[];if(t.lab){cur.lab=t.e;$('#sm').value=t.e[0];$('#sb').value=t.e[1];$('#sm').oninput()}}
+ $$('input,.opt').forEach(i=>i.disabled=true);refig(1);$('[data-tip]')?.remove();$('[data-sol]')?.remove();const g=$('[data-go]');g.textContent=ex&&ex.i===9?'Zur Auswertung':'Nächste Aufgabe';g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'})}
+function next(){if(!ex)return start(cur.m.id);ex.i++;if(ex.i<10)return start(ex.l[ex.i].id);const n=ex.ok,bad=ex.bad;st.best=Math.max(st.best||0,n);save();ex=null;
+ app.innerHTML=`<h1 tabindex="-1">Deine Auswertung</h1><div class="card"><p class="q"><b>${n} von 10</b> Aufgaben waren richtig.</p><p>${n>8?'Sehr stark. Du bist gut vorbereitet.':n>5?'Gut. Übe die Themen unten noch einmal gezielt.':'Nimm dir die Themen unten nacheinander vor. Nutze dabei die Tipps.'}</p>${bad.length?`<h2>Das solltest du üben</h2><div class="grid">${bad.map(m=>`<button class="mod" data-m="${m.id}"><b>${m.t}</b><span>Heft Kapitel ${m.k}</span></button>`).join('')}</div>`:''}<div class="row"><button class="pri" data-home>Zur Übersicht</button></div></div>`;
+ $('[data-home]').onclick=()=>home(1);$$('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));$('h1').focus({preventScroll:true});scrollTo(0,0)}
+if(location.hash==='#test')window.LF={M,get cur(){return cur},eqn,parse};
+home();
+})();
+</script>
+</body>
+</html>
