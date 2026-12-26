@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Blitzblick 100</title>
+<meta name="claude:search" content="Ein buntes Lernspiel für Grundschulkinder mit Mathe, Deutsch und Sachkunde. Kinder üben am Hunderterfeld und Zahlenstrahl, trainieren Alphabet, Verben und Rechtschreibung und entdecken in gezeichneten Bildern die Erde mit Vulkanen, Ozeanen, Wetter und Tieren. Mit Quiz, Vorlesen und Rangliste.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Andika:wght@400;700&display=swap">
@@ -263,6 +264,53 @@ p{margin:0;line-height:1.5}
 .wok{color:var(--ok);font-weight:800;font-size:1.2rem}
 .ubar{display:flex;gap:6px;flex-wrap:wrap}
 
+/* Sachkunde */
+.sk{gap:12px}
+.skscene{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.skscene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.skhot{all:unset;position:absolute;transform:translate(-50%,-50%);cursor:pointer;font-size:clamp(20px,7cqw,44px);line-height:1;padding:2px;border-radius:12px;transition:transform .12s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));-webkit-tap-highlight-color:transparent}
+.skhot:hover,.skhot:focus-visible{transform:translate(-50%,-50%) scale(1.15)}
+.skhot:focus-visible{outline:3px solid var(--sun)}
+.skhot.chip{font:800 clamp(10px,2.6cqw,15px) var(--body);color:#1F2B47;background:rgba(255,255,255,.92);padding:3px 7px;border-radius:999px;white-space:nowrap;filter:none;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.skhot.chip.q{font-size:clamp(12px,3cqw,18px);min-width:1.4em;text-align:center}
+.skhot.found::after{content:"✓";position:absolute;right:-6px;top:-6px;font:900 11px var(--body);color:#fff;background:var(--ok);border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;filter:none}
+.skhot.cur{outline:3px solid var(--sun);outline-offset:2px}
+.skhot.good{outline:4px solid var(--ok);outline-offset:2px;background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.skhot.bad{outline:4px solid var(--bad);outline-offset:2px;opacity:.75}
+.skhot.pulse{animation:skpulse .8s ease-in-out 3}
+@keyframes skpulse{50%{transform:translate(-50%,-50%) scale(1.35)}}
+.skh{margin:0;font:700 1.25rem var(--display)}
+.sknav{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sknav .skh{text-align:center;flex:1}
+button.sm{padding:6px 12px;font-size:.95rem}
+.skcount{margin:0;font-weight:800;color:var(--muted)}
+.skinfo{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-family:var(--body);font-size:1.08rem;line-height:1.5;min-height:4em}
+.skinfo p{margin:.3em 0 0}
+.skih{display:flex;align-items:center;gap:10px;font-size:1.2rem}
+.skih .ie{font-size:2rem}
+.skih button{margin-left:auto}
+.skall{font-weight:800;color:var(--ok)}
+.skpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.skcard{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--paper);box-sizing:border-box}
+.skcard:hover,.skcard:focus-visible{border-color:var(--blue)}
+.skcard .ic{font-size:2rem}
+.skcard .tt{font:700 1rem var(--display);color:var(--ink)}
+.skcard .pr{font:700 .82rem var(--body);color:var(--muted)}
+.skcard.done{border-color:var(--ok)}
+.skq{font:700 1.25rem var(--display);line-height:1.35}
+.skq .hint{font:600 .9rem var(--body);color:var(--muted)}
+.skbig{font-size:5rem;text-align:center;line-height:1.1}
+.skclue{margin:0;font-size:1.15rem;line-height:1.5;background:var(--paper);border:2px dashed var(--line);border-radius:12px;padding:10px 12px}
+.skopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.skopt{all:unset;cursor:pointer;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:700 1.05rem var(--body);text-align:center;line-height:1.3}
+.skopt:hover,.skopt:focus-visible{border-color:var(--blue)}
+.skopt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--paper))}
+.skopt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--paper))}
+.skmsg{margin:0;font-weight:800;color:var(--muted);min-height:1.4em}
+.skread{align-self:flex-start}
+.skchaps{flex-wrap:wrap}
+@media (max-width:520px){.skopts{grid-template-columns:1fr}}
+
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
 .stars svg{width:64px;height:64px}
@@ -330,9 +378,11 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <div class="seg subjects" id="subjects">
         <button data-subj="mathe" aria-pressed="true">Mathe</button>
         <button data-subj="deutsch" aria-pressed="false">Deutsch</button>
+        <button data-subj="sachkunde" aria-pressed="false">Sachkunde</button>
       </div>
     </div>
     <p class="muted" id="introMathe" style="margin-top:8px">Am Hunderterfeld: nicht zählen, sondern auf Zehnerreihen und Fünfer schauen. Am Zahlenstrahl: Zahlen finden, Nachbarn nennen und springen.</p>
+    <p class="muted" id="introSach" style="margin-top:8px" hidden>Unsere Erde: Sonne, Erdschichten, Vulkane, Ozeane, Wetter, Pole, Tropen, Wüsten und mehr. Tippe in die Bilder, hör zu und teste dein Wissen.</p>
     <p class="muted" id="introDeutsch" style="margin-top:8px" hidden>ABC-Spiel, Verben, Personalformen, Satzzeichen und Sortieren. Jede Runde bringt neue Wörter.</p>
     <div class="modes" id="modes">
       <button class="mode" data-mode="blitz" aria-pressed="true">
@@ -400,6 +450,21 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <span class="d">Verben, Personalformen, Wortstämme und ganze Sätze selbst eintippen.</span>
         <span class="best" data-best="schreib">Rekord 0</span>
       </button>
+      <button class="mode" data-mode="entdecken" data-subj="sachkunde" aria-pressed="false" hidden>
+        <span class="t">🌍 Weltreise: entdecken</span>
+        <span class="d">15 Bilder-Seiten. Tippe auf Tiere und Dinge und hör zu, was sie dir erzählen.</span>
+        <span class="best" id="skFoundLbl">0 entdeckt</span>
+      </button>
+      <button class="mode" data-mode="kapitel" data-subj="sachkunde" aria-pressed="false" hidden>
+        <span class="t">📖 Kapitel-Abfrage</span>
+        <span class="d">Gemischte Fragen zu einem Kapitel: suchen, raten, richtig oder falsch. Immer wieder neue Fragen.</span>
+        <span class="best" data-best="kapitel">Rekord 0</span>
+      </button>
+      <button class="mode" data-mode="gesamt" data-subj="sachkunde" aria-pressed="false" hidden>
+        <span class="t">🏆 Gesamt-Quiz</span>
+        <span class="d">Fragen aus allen Kapiteln, endlos gemischt. Bist du ein echter Erd-Forscher?</span>
+        <span class="best" data-best="gesamt">Rekord 0</span>
+      </button>
       <button class="mode" data-mode="mix" data-subj="deutsch" aria-pressed="false" hidden>
         <span class="t">Test-Training (alles gemischt)</span>
         <span class="d">Alle Aufgaben aus der Lernzielkontrolle bunt gemischt, jedes Mal neue Wörter.</span>
@@ -407,6 +472,17 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       </button>
     </div>
     <div class="row" style="margin-top:16px;gap:18px;justify-content:space-between">
+      <div class="row" id="skChapSet" hidden>
+        <span class="label">Kapitel</span>
+        <div class="seg skchaps" id="skChaps"></div>
+      </div>
+      <div class="row" id="skVoiceSet" hidden>
+        <span class="label">Vorlesen</span>
+        <div class="seg" id="skVoice">
+          <button data-v="1" aria-pressed="true">🔊 an</button>
+          <button data-v="0" aria-pressed="false">aus</button>
+        </div>
+      </div>
       <div class="row" id="abcSet" hidden>
         <span class="label">Alphabet beim Antworten</span>
         <div class="seg" id="abcHelp">
@@ -459,6 +535,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <div class="progress"><i id="prog"></i></div>
       <div class="stage">
       <div class="de" id="de" hidden></div>
+      <div class="de sk" id="sk" hidden></div>
       <div class="abc" id="abc" hidden>
         <div id="abcRows" class="abcrows"></div>
         <div class="cover" id="abcCover">
@@ -524,6 +601,7 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
       <li>Beim <b>Rechnen am Zahlenstrahl</b> zeigt ein Bogen den Sprung. Geht die Aufgabe über einen Zehner, zeigt die Auflösung zwei Sprünge: erst bis zum Zehner, dann weiter (37 + 5 = 37 + 3 + 2). Auch hier folgen Vorgänger und Nachfolger des Ergebnisses.</li>
       <li>Bei <b>Zahlen ablesen</b> wechseln sich zwei Arten ab: ein Ausschnitt mit einem Strich pro Zahl und der ganze Zahlenstrahl. Bei 0 bis 100 hat der ganze Zahlenstrahl nur Fünfer- und Zehnerstriche.</li>
       <li><b>Deutsch, ABC-Spiel</b> (Lernplan: „Tippe auf den Buchstaben“, „Nenne Vorgänger und Nachfolger“): Das Alphabet steht in den vier Gruppen wie im ABC-Lied. Nach dem Antippen wird es abgedeckt, Vorgänger, Nachfolger und Zeile kommen aus dem Kopf. Zum Einstieg können Sie „sichtbar“ wählen.</li>
+      <li><b>Sachkunde, Unsere Erde:</b> In der <b>Weltreise</b> tippt Ihr Kind in 15 selbst gezeichneten Bildern auf Tiere und Dinge und hört eine Erklärung. Das Vorlesen nutzt die Sprachausgabe des Geräts und lässt sich abschalten. Die <b>Kapitel-Abfrage</b> und das <b>Gesamt-Quiz</b> mischen Suchbilder, „Was ist das?“, „Wer oder was ist gemeint?“, „Stimmt das?“ und Wissensfragen. Eine bereits gestellte Frage kommt erst wieder, wenn alle anderen dran waren.</li>
       <li><b>Selbst schreiben:</b> Ihr Kind tippt Verben, Personalformen, Wortstämme und ganze Sätze selbst ein (Autokorrektur aus). Fehler werden buchstabengenau rot markiert. Groß- und Kleinschreibung zählt. Die Knöpfe ä, ö, ü, ß helfen auf Tastaturen ohne Umlaute.</li>
       <li><b>Deutsch, Verben &amp; Co.</b> (nach der Lernzielkontrolle Kapitel 2): Verben finden, Verben einsetzen, Personalformen mit Wortstamm und Endung, Punkte und Satzanfänge, Sortieren nach dem ersten und zweiten Buchstaben. Die Aufgaben werden jedes Mal neu aus über 80 Verben und 200 Nomen gebaut, zuletzt benutzte Wörter kommen erst später wieder.</li>
       <li>Steuerung mit Tastatur: Zahlen tippen, <kbd>Enter</kbd> für OK, <kbd>Rücktaste</kbd> zum Löschen.</li>
@@ -579,13 +657,13 @@ const sfx={
 
 /* ---------- Menü ---------- */
 function pick(group,attr,btn){ group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn)); return btn.dataset[attr]; }
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){S.mode=pick($('modes'),'mode',b);$('abcSet').hidden=S.mode!=='abc';renderLB('lbMenu');}});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){S.mode=pick($('modes'),'mode',b);$('abcSet').hidden=S.mode!=='abc';skModeUI();renderLB('lbMenu');}});
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.range=+pick($('ranges'),'range',b);renderLB('lbMenu');}});
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S.startMs=+pick($('speeds'),'ms',b);});
 function refreshMenu(){
-  ['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
+  ['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix','kapitel','gesamt'].forEach(m=>document.querySelector(`[data-best="${m}"]`).textContent='Rekord '+store.get('hi_'+m,0));
   $('totalStars').textContent=store.get('stars',0);
-  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix'].map(m=>store.get('hi_'+m,0)));
+  $('hiChip').textContent=Math.max(...['blitz','legen','rest','strahl','rechnen','ablesen','abc','verben','formen','stamm','punkt','sort','schreib','mix','kapitel','gesamt'].map(m=>store.get('hi_'+m,0)));
 }
 function show(id){ ['menu','who','game','end'].forEach(s=>$(s).hidden=s!==id); $('lbMenuBox').hidden=id!=='menu'; if(id==='menu')renderLB('lbMenu'); window.scrollTo({top:0}); }
 
@@ -599,10 +677,10 @@ const usesBlitz=m=>m==='blitz'||m==='rest';
 function startGame(){
   clearTimers();
   Object.assign(S,{task:0,score:0,streak:0,correct:0,ms:S.startMs,phase:'idle',last:-1});
-  const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc', de=isDE(S.mode);
+  const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc', de=isDE(S.mode), sk=isSK(S.mode);
   board().classList.toggle('legen',legen);
-  board().hidden=strahl||abc||de; $('strahl').hidden=!strahl; $('abc').hidden=!abc; $('de').hidden=!de; $('de').innerHTML='';
-  $('keys').hidden=legen||abc||de; $('answer').hidden=legen||abc||de; $('legenBtns').hidden=!legen; $('choices').hidden=true;
+  board().hidden=strahl||abc||de||sk; $('strahl').hidden=!strahl; $('abc').hidden=!abc; $('de').hidden=!de; $('de').innerHTML=''; $('sk').hidden=!sk; $('sk').innerHTML='';
+  $('keys').hidden=legen||abc||de||sk; $('answer').hidden=legen||abc||de||sk; $('legenBtns').hidden=!legen; $('choices').hidden=true;
   dots.forEach(d=>d.tabIndex=legen?0:-1);
   $('speedLbl').parentElement.hidden=!usesBlitz(S.mode);
   show('game'); updateStatus();
@@ -626,6 +704,7 @@ function newNumber(){
   S.last=n; return n;
 }
 function updateStatus(){
+  if(S.mode==='entdecken'){ $('taskLbl').textContent='🌍 Weltreise'; $('streakLbl').innerHTML=''; $('scoreLbl').textContent=skFoundCount()+' / '+SK_TOTAL_ITEMS+' entdeckt'; $('prog').style.width=(skFoundCount()/SK_TOTAL_ITEMS*100)+'%'; return; }
   $('taskLbl').textContent=`Aufgabe ${Math.min(S.task+1,TOTAL)} von ${TOTAL}`;
   $('scoreLbl').textContent=S.score;
   $('streakLbl').innerHTML=S.streak>=2?`<span class="flame">🔥 ${S.streak}er-Serie</span> ·`:'';
@@ -741,6 +820,7 @@ function makeTask(){
 }
 function nextTask(){
   if(isDE(S.mode)){ deNext(); return; }
+  if(isSK(S.mode)){ skNext(); return; }
   clearTimers(); $('fb').hidden=true; $('steps').innerHTML=''; S.input=''; $('answer').textContent=''; labelsOn(false);
   S.T=makeTask(); S.n=S.T.n; S.si=0; S.results=[]; updateStatus();
   if(S.mode==='abc'){ abcReset(); S.phase='answer'; S.t0=performance.now(); $('prompt').innerHTML=S.T.steps[0].q; abcStep(); return; }
@@ -771,6 +851,7 @@ function typeKey(k){
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)typeKey(b.dataset.k||b.textContent);});
 document.addEventListener('keydown',e=>{
   if($('game').hidden)return;
+  if(isSK(S.mode)){ if(e.key==='Enter'&&S.phase==='feedback'){ e.preventDefault(); const nb=$('nextBtn'); if(nb)nb.click(); } return; }
   if(isDE(S.mode)){ if(e.key==='Enter'&&S.phase==='feedback'){ e.preventDefault(); const nb=$('nextBtn'); if(nb)nb.click(); } return; }
   if(S.mode==='abc'){ if(S.phase==='answer'&&e.key.length===1){ const st=S.T.steps[S.si], K=e.key.toUpperCase();
       if(st.kind==='tap'&&ABC.includes(K))abcTap(K); else if(st.opts&&st.opts.includes(K))chooseOpt(K); }
@@ -866,7 +947,7 @@ ABC_ROWS.forEach((r,i)=>{ const row=document.createElement('div'); row.className
     b.addEventListener('click',()=>abcTap(l)); row.appendChild(b); ltrBtns[l]=b; });
   $('abcRows').appendChild(row); });
 S.abcCover=true;
-function lbRange(){ return isDE(S.mode)?0:S.mode==='abc'?(S.abcCover?2:1):S.range; }
+function lbRange(){ return S.mode==='kapitel'?S.skChap+1:(isDE(S.mode)||isSK(S.mode))?0:S.mode==='abc'?(S.abcCover?2:1):S.range; }
 function abcReset(){ Object.values(ltrBtns).forEach(b=>b.className='ltr'); document.querySelectorAll('.abcrow').forEach(r=>r.classList.remove('hl')); $('abcCover').classList.remove('down'); }
 function abcTap(l){
   if(S.mode!=='abc'||S.phase!=='answer')return; const st=S.T.steps[S.si]; if(st.kind!=='tap')return;
@@ -894,6 +975,475 @@ function abcReveal(){
   document.querySelector(`.abcrow[data-row="${rowOf(l)}"]`).classList.add('hl');
 }
 /* Fächer im Menü */
+/* ================= SACHKUNDE: Unsere Erde ================= */
+/* Item: [emoji, Name mit Artikel, x, y, Text]  (x 0-160, y 0-100). Emoji '' = Beschriftung auf der Zeichnung */
+const SK_PAGES=[
+{id:'sonne',t:'Unser Planet Erde',i:'🌍',bg:'#0b1640',intro:'Die Erde reist um die Sonne. Tippe auf alles, was du entdeckst!',
+svg:`<defs><radialGradient id="g_sun"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient></defs>
+<rect width="160" height="100" fill="#0b1640"/>${[[8,8],[150,6],[70,10],[120,95],[150,40],[90,90],[30,95],[60,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".7" fill="#fff"/>`).join('')}
+<circle cx="18" cy="50" r="30" fill="url(#g_sun)"/><circle cx="18" cy="50" r="16" fill="#ffd23f"/>
+<ellipse cx="100" cy="50" rx="50" ry="24" fill="none" stroke="#8fb3ff" stroke-width=".6" stroke-dasharray="2 2"/>
+<circle cx="135" cy="32" r="8" fill="#2f7de1"/><path d="M130 28q3-3 6 0t4 5q-3 4-7 2t-3-7z" fill="#3fbf5f"/><path d="M129 25q6-5 12 0" stroke="#5dff9a" stroke-width="1.4" fill="none" opacity=".9"/>
+<circle cx="147" cy="24" r="2.6" fill="#d9d4c4"/>
+<circle cx="64" cy="86" r="8" fill="#2f7de1"/><rect x="56" y="84.5" width="16" height="3" fill="#e5484d" opacity=".85"/><rect x="56" y="81" width="16" height="3" fill="#f5c542" opacity=".8"/><rect x="56" y="88" width="16" height="3" fill="#f5c542" opacity=".8"/>`,
+it:[['','die Sonne',18,50,'Die Sonne ist ein Stern, eine riesige Kugel aus glühendem Gas. Sie schenkt der Erde Licht und Wärme. Ohne die Sonne wäre es auf der Erde dunkel und eiskalt.'],
+['','die Erde',135,40,'Die Erde dreht sich an einem Tag einmal um sich selbst. So entstehen Tag und Nacht. Für eine ganze Runde um die Sonne braucht sie ein Jahr.'],
+['','der Mond',147,18,'Der Mond kreist in ungefähr einem Monat einmal um die Erde. Er leuchtet nicht selbst. Er wird von der Sonne angestrahlt.'],
+['','das Polarlicht',125,20,'Die Sonne schickt winzige Teilchen ins All, den Sonnenwind. Treffen sie über den Polen auf die Luft, leuchtet der Himmel grün, blau und rot.'],
+['🌷','der Frühling',100,24,'Die Erdachse ist schief. Deshalb bekommt jeder Teil der Erde im Laufe des Jahres mal mehr und mal weniger Sonne. So entstehen die Jahreszeiten, zuerst der Frühling.'],
+['🏖️','der Sommer',152,58,'Im Sommer ist unsere Hälfte der Erde zur Sonne geneigt. Die Sonne steht hoch, die Tage sind lang und es ist warm.'],
+['🍂','der Herbst',100,76,'Im Herbst werden die Tage kürzer. Die Sonne steht tiefer und es wird kühler. Viele Bäume verlieren ihre Blätter.'],
+['⛄','der Winter',50,40,'Im Winter ist unsere Hälfte der Erde von der Sonne weggeneigt. Die Sonnenstrahlen kommen schräg an, es ist kalt und früh dunkel.'],
+['🧲','das Magnetfeld',150,82,'Die Erde ist wie ein riesiger Magnet. Ihr Magnetfeld schützt uns vor dem Sonnenwind. Deshalb zeigt eine Kompassnadel nach Norden.'],
+['🪐','die Planeten',60,12,'Um die Sonne kreisen acht Planeten. Die Erde ist der dritte Planet von der Sonne aus. Der größte Planet heißt Jupiter.'],
+['','die Klimazonen',64,72,'Am Äquator ist es das ganze Jahr heiß. An den Polen ist es immer kalt. Dazwischen liegt die gemäßigte Zone, in der wir wohnen.']],
+q:[['Wie lange braucht die Erde für eine Runde um die Sonne?','ein Jahr',['einen Tag','einen Monat','eine Woche']],
+['Was ist die Sonne?','ein Stern',['ein Planet','ein Mond','eine Wolke']],
+['Warum gibt es Tag und Nacht?','Die Erde dreht sich um sich selbst.',['Die Sonne geht aus.','Der Mond verdeckt die Sonne.','Die Wolken werden dunkel.']],
+['Der wievielte Planet von der Sonne aus ist die Erde?','der dritte',['der erste','der fünfte','der achte']],
+['Wo ist es das ganze Jahr über heiß?','am Äquator',['am Nordpol','am Südpol','auf hohen Bergen']]]},
+
+{id:'schichten',t:'Von innen nach außen',i:'🧅',bg:'#1b3e7a',intro:'Die Erde ist aus Schichten aufgebaut, innen und außen. Erkunde sie!',
+svg:`<rect width="160" height="100" fill="#06102e"/><rect y="20" width="160" height="22" fill="#0d2459"/><rect y="42" width="160" height="16" fill="#1a3d86"/><rect y="58" width="160" height="16" fill="#3466b8"/><rect y="74" width="160" height="26" fill="#7fb6f0"/>
+<circle cx="45" cy="104" r="48" fill="#5a8f3a"/><circle cx="45" cy="104" r="45" fill="#8a5a33"/><circle cx="45" cy="104" r="42" fill="#e2622a"/><circle cx="45" cy="104" r="27" fill="#f6a72d"/><circle cx="45" cy="104" r="13" fill="#ffe36b"/>
+<g fill="#fff" opacity=".9"><ellipse cx="100" cy="88" rx="6" ry="2.5"/><ellipse cx="104" cy="86" rx="4" ry="2.5"/></g>`,
+it:[['','die Erdkruste',45,58,'Die Erdkruste ist die feste Schale, auf der wir leben. Im Vergleich zur ganzen Erde ist sie so dünn wie die Schale eines Apfels.'],
+['','der Erdmantel',45,70,'Im Erdmantel ist das Gestein so heiß, dass es sich ganz langsam bewegt, wie zäher Brei. Er ist die dickste Schicht der Erde.'],
+['','der äußere Erdkern',45,83,'Der äußere Erdkern besteht aus flüssigem Metall, vor allem aus Eisen. Weil es sich bewegt, entsteht das Magnetfeld der Erde.'],
+['','der innere Erdkern',45,96,'Der innere Erdkern ist eine feste Kugel aus Eisen und Nickel. Dort ist es ungefähr so heiß wie an der Oberfläche der Sonne.'],
+['','die Troposphäre',132,94,'In der untersten Luftschicht findet das Wetter statt. Hier gibt es Wolken, Regen, Schnee und Wind.'],
+['✈️','das Flugzeug',148,76,'Große Flugzeuge fliegen in ungefähr zehn Kilometern Höhe. Dort ist es eiskalt, ungefähr minus 50 Grad.'],
+['','die Stratosphäre',132,66,'In der Stratosphäre liegt die Ozonschicht. Sie schützt uns vor zu starken Sonnenstrahlen.'],
+['🎈','der Wetterballon',100,64,'Ein Wetterballon steigt bis in die Stratosphäre. Unterwegs misst er Temperatur, Luftdruck und Wind.'],
+['','die Mesosphäre',132,50,'In der Mesosphäre verglühen die meisten Sternschnuppen. Das sind kleine Steinchen aus dem All.'],
+['☄️','die Sternschnuppe',104,47,'Eine Sternschnuppe ist kein Stern. Es ist ein Staubkorn oder Steinchen aus dem All, das in der Luft verglüht und kurz leuchtet.'],
+['','die Thermosphäre',132,32,'In der Thermosphäre leuchten Polarlichter. Hier fliegt auch die Raumstation ISS um die Erde.'],
+['🛰️','die Raumstation',100,30,'In der Raumstation ISS wohnen Astronauten. Sie fliegt in etwa 90 Minuten einmal um die ganze Erde.'],
+['','die Exosphäre',132,10,'Die Exosphäre ist die äußerste Schicht. Hier wird die Luft so dünn, dass sie langsam in den Weltraum übergeht.']],
+q:[['Welche Schicht ist ganz innen?','der innere Erdkern',['die Erdkruste','der Erdmantel','die Troposphäre']],
+['In welcher Luftschicht findet das Wetter statt?','in der Troposphäre',['in der Exosphäre','in der Mesosphäre','im Erdkern']],
+['Wo leben wir Menschen?','auf der Erdkruste',['im Erdmantel','im Erdkern','in der Stratosphäre']],
+['Was schützt uns in der Stratosphäre vor zu starken Sonnenstrahlen?','die Ozonschicht',['die Wolken','der Mond','die Erdkruste']],
+['Woraus besteht der Erdkern vor allem?','aus Eisen',['aus Wasser','aus Holz','aus Sand']]]},
+
+{id:'platten',t:'Veränderungen der Erdkruste',i:'🏔️',bg:'#1f5a3a',intro:'Die Erdkruste ist in Platten zerbrochen, die sich bewegen. Dabei entstehen Gebirge!',
+svg:`<rect width="160" height="100" fill="#10304a"/><rect y="55" width="160" height="45" fill="#2f8f4f"/>
+${[15,32,49].map((x,i)=>`<circle cx="${x}" cy="14" r="7" fill="#2f7de1"/><path d="M${x-4} ${12-i} q4 -3 ${3+i} ${1+i}t1 6q-4 2 -6 -2z" fill="#4fc36a"/>`).join('')}
+<rect x="40" y="62" width="110" height="30" fill="#ee7a2a"/><polygon points="40,62 85,62 110,82 104,86 82,68 40,68" fill="#7a5233"/><polygon points="85,60 150,60 150,70 110,70" fill="#a07448"/>
+<polygon points="105,60 120,30 133,60" fill="#8c95a6"/><polygon points="116,38 120,30 124,38" fill="#fff"/><polygon points="122,60 138,38 150,60" fill="#7a8396"/><polygon points="135,43 138,38 141,43" fill="#fff"/>
+<rect x="8" y="62" width="16" height="30" fill="#8a6a45"/><rect x="8" y="68" width="16" height="5" fill="#c9a774"/><rect x="8" y="79" width="16" height="5" fill="#5d4a33"/>
+<path d="M70 88a8 5 0 1 1 16 0" fill="none" stroke="#ffe36b" stroke-width="1.2"/>`,
+it:[['','Pangäa',32,25,'Vor ungefähr 250 Millionen Jahren hingen alle Kontinente zusammen. Diesen Riesenkontinent nennt man Pangäa. Später ist er in Stücke zerbrochen.'],
+['','die Erdplatten',60,66,'Die Erdkruste besteht aus großen Platten. Sie wandern jedes Jahr ein paar Zentimeter, ungefähr so schnell, wie deine Fingernägel wachsen.'],
+['🏔️','der Mount Everest',120,24,'Wenn zwei Platten zusammenstoßen, falten sie Gebirge auf. So ist der Mount Everest entstanden. Mit fast 8850 Metern ist er der höchste Berg der Erde.'],
+['','die Subduktion',98,78,'Schiebt sich eine Platte unter eine andere, nennt man das Subduktion. An solchen Stellen gibt es oft Vulkane und Erdbeben.'],
+['','die Konvektion',78,92,'Heißes Gestein im Erdmantel steigt auf, kühlt ab und sinkt wieder nach unten. Diese langsame Strömung schiebt die Platten an.'],
+['','die Gesteinsschichten',16,95,'Gestein lagert sich Schicht für Schicht ab. Die unteren Schichten sind am ältesten. Darin findet man manchmal Versteinerungen.'],
+['📈','der Seismograf',150,85,'Ein Seismograf misst, wie stark die Erde bebt. Er zeichnet das Zittern als Zickzack-Linie auf.'],
+['🏚️','das Erdbeben',148,52,'Wenn sich Platten ruckartig verschieben, bebt die Erde. Starke Erdbeben können Häuser einstürzen lassen.'],
+['🧑‍🔬','der Forscher Alfred Wegener',72,22,'Alfred Wegener hatte vor über 100 Jahren die Idee, dass die Kontinente wandern. Erst viel später konnte man beweisen, dass er recht hatte.']],
+q:[['Wie hieß der Riesenkontinent, als alle Länder zusammenhingen?','Pangäa',['Atlantis','Australien','Hawaii']],
+['Wie ist der Mount Everest entstanden?','Zwei Erdplatten sind zusammengestoßen.',['Ein Vulkan ist ausgebrochen.','Menschen haben ihn aufgeschüttet.','Ein Meteorit ist eingeschlagen.']],
+['Wie schnell wandern die Erdplatten?','ein paar Zentimeter im Jahr',['einen Kilometer am Tag','gar nicht','so schnell wie ein Auto']],
+['Welches Gerät misst Erdbeben?','der Seismograf',['das Thermometer','der Kompass','das Fernrohr']],
+['Welche Gesteinsschichten sind am ältesten?','die unteren',['die oberen','die mittleren','alle sind gleich alt']]]},
+
+{id:'leben',t:'Wunder des Lebens',i:'🦖',bg:'#4b2a7a',intro:'Eine Zeitreise vom ersten winzigen Leben bis zu uns Menschen. Folge dem Weg!',
+svg:`<rect width="160" height="100" fill="#3a2366"/><path d="M8 86H150Q156 86 156 72V70Q156 56 142 56H18Q6 56 6 44V40Q6 28 18 28H150" fill="none" stroke="#f3d77a" stroke-width="9" stroke-linecap="round"/><path d="M8 86H150Q156 86 156 72V70Q156 56 142 56H18Q6 56 6 44V40Q6 28 18 28H150" fill="none" stroke="#7fd0a0" stroke-width="1" stroke-dasharray="3 3"/>`,
+it:[['🦠','das Präkambrium',14,82,'Ganz am Anfang gab es nur winzige Lebewesen im Meer. Sie waren so klein, dass man sie nicht sehen konnte.'],
+['🦐','das Kambrium',40,82,'Im Kambrium wimmelte es im Meer plötzlich von Tieren mit harten Panzern, zum Beispiel von Trilobiten.'],
+['🐚','das Ordovizium',66,82,'Im Ordovizium lebten im Meer Seesterne, Muscheln und Tintenfische mit einem Gehäuse.'],
+['🦂','das Silur',92,82,'Im Silur wuchsen die ersten Pflanzen an Land. Bald krabbelten auch die ersten Tiere, wie Skorpione, aus dem Wasser.'],
+['🐟','das Devon',120,82,'Das Devon heißt Zeitalter der Fische. Manche Fische bekamen kräftige Flossen und wurden zu den ersten Landtieren.'],
+['🌿','das Karbon',146,70,'Im Karbon wuchsen riesige Farnwälder. Aus ihnen ist später Kohle geworden. Libellen waren so groß wie Tauben.'],
+['🦎','das Perm',122,52,'Im Perm eroberten Reptilien das Land. Am Ende starben durch gewaltige Vulkanausbrüche die meisten Tiere aus.'],
+['🐊','die Trias',94,52,'In der Trias entstanden die ersten Dinosaurier und die Vorfahren der Krokodile.'],
+['🦕','der Jura',66,52,'Im Jura lebten riesige Langhals-Dinosaurier. Sie fraßen Pflanzen und waren so lang wie drei Busse.'],
+['🦖','die Kreide',38,52,'In der Kreidezeit lebte der Tyrannosaurus rex. Am Ende schlug ein riesiger Asteroid ein und die Dinosaurier starben aus. Nur die Vögel stammen von ihnen ab.'],
+['🐒','das Paläogen',14,36,'Nach den Dinosauriern breiteten sich die Säugetiere aus. Es gab die ersten Affen und Pferde, noch ganz klein.'],
+['🦈','das Neogen',50,24,'Im Neogen lebte der Riesenhai Megalodon. Er war viel größer als jeder Hai heute.'],
+['🦣','das Quartär',90,24,'Im Quartär gab es Eiszeiten. Mammuts mit dickem Fell zogen über das Land.'],
+['🧑','der Mensch',130,24,'Der Mensch ist im Vergleich zur Erde noch sehr jung. Wäre die Erdgeschichte ein Tag, gäbe es uns erst seit wenigen Sekunden.']],
+q:[['Wer stammt von den Dinosauriern ab?','die Vögel',['die Fische','die Katzen','die Schnecken']],
+['Wo begann das Leben auf der Erde?','im Wasser',['in der Wüste','in der Luft','auf hohen Bergen']],
+['Wodurch starben die Dinosaurier wahrscheinlich aus?','durch einen großen Asteroiden',['durch eine Flut','durch zu viel Regen','durch die Menschen']],
+['Welches Tier lebte in der Eiszeit?','das Mammut',['der Tyrannosaurus rex','der Trilobit','der Megalodon']],
+['Woraus ist Kohle entstanden?','aus uralten Farnwäldern',['aus Lava','aus Muscheln','aus Schnee']]]},
+
+{id:'pole',t:'Kalte Pole',i:'🐧',bg:'#8fc9f2',intro:'Am Nordpol und am Südpol ist es eisig kalt. Trotzdem leben dort viele Tiere.',
+svg:`<rect width="160" height="100" fill="#9fd3f5"/><polygon points="0,45 25,22 45,40 70,18 95,42 95,55 0,55" fill="#c9d8e8"/><rect y="38" width="95" height="20" fill="#7cb55a"/>
+<polygon points="0,58 100,52 110,62 100,100 0,100" fill="#f3f8fd"/><rect x="100" y="60" width="60" height="40" fill="#2f86c9"/>
+<polygon points="110,62 118,42 126,48 132,62" fill="#fff"/><polygon points="108,62 134,62 128,82 114,82" fill="#bfe3f7" opacity=".8"/>`,
+it:[['🐻‍❄️','der Eisbär',70,64,'Eisbären leben in der Arktis am Nordpol. Unter ihrem weißen Fell ist ihre Haut schwarz. So speichern sie die Wärme der Sonne.'],
+['🐧','der Pinguin',20,82,'Pinguine leben in der Antarktis am Südpol. Sie können nicht fliegen, aber sehr gut schwimmen. Eisbären und Pinguine treffen sich nie.'],
+['🦭','die Robbe',140,88,'Robben haben eine dicke Speckschicht. Sie hält sie im eiskalten Wasser warm.'],
+['🐋','der Buckelwal',148,70,'Buckelwale schwimmen im Sommer in die kalten Meere, weil es dort viel Futter gibt. Sie singen lange Lieder.'],
+['','der Eisberg',121,52,'Von einem Eisberg schaut nur ein kleiner Teil aus dem Wasser. Der größte Teil ist unter Wasser versteckt. Eisberge bestehen aus Süßwasser.'],
+['🦊','der Polarfuchs',90,72,'Der Polarfuchs hat im Winter ein weißes Fell. So ist er im Schnee gut getarnt. Im Sommer wird sein Fell braun.'],
+['🐇','der Schneehase',45,66,'Auch der Schneehase wird im Winter weiß. Seine großen, behaarten Pfoten sind wie Schneeschuhe.'],
+['🚢','das Forschungsschiff',150,55,'Mit Forschungsschiffen fahren Wissenschaftler ins Eis. Sie messen, wie sich das Eis und das Klima verändern.'],
+['🦌','das Rentier',30,44,'Rentiere leben in der Tundra. Dort ist der Boden fast immer gefroren und es wachsen keine Bäume, nur Moose und Flechten.'],
+['🦬','der Bison',78,45,'Bisons leben in der gemäßigten Zone. Dort gibt es warme Sommer und kalte Winter.'],
+['🦅','der Adler',58,12,'Adler sehen viel besser als wir Menschen. Von hoch oben entdecken sie sogar kleine Mäuse.'],
+['🪼','die Qualle',120,92,'Manche Quallen leben sogar im eiskalten Polarmeer. Sie bestehen fast nur aus Wasser.']],
+q:[['Wo leben Eisbären?','in der Arktis am Nordpol',['in der Antarktis am Südpol','in der Wüste','im Regenwald']],
+['Wo leben Pinguine?','in der Antarktis am Südpol',['in der Arktis am Nordpol','im Wald','in der Savanne']],
+['Welche Farbe hat die Haut des Eisbären?','schwarz',['weiß','rosa','gelb']],
+['Wie viel von einem Eisberg sieht man über dem Wasser?','nur einen kleinen Teil',['den ganzen Eisberg','genau die Hälfte','gar nichts']],
+['Was hält Robben im kalten Wasser warm?','eine dicke Speckschicht',['ein Pullover','warmes Wasser','ihre Federn']]]},
+
+{id:'tropen',t:'Heiße Tropen',i:'🦜',bg:'#2f8f3a',intro:'Rund um den Äquator ist es heiß. Im Regenwald regnet es viel, in der Savanne ist es trocken.',
+svg:`<rect width="160" height="100" fill="#9fd8f5"/><rect width="80" height="100" fill="#1f7a34"/><polygon points="20,30 38,4 56,30" fill="#dde6ee"/><polygon points="31,14 38,4 45,14" fill="#fff"/><polygon points="20,30 56,30 60,40 16,40" fill="#3c9a46"/>
+${[[10,45],[30,50],[60,48],[70,30],[8,25]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#2e9a3f"/>`).join('')}
+<rect x="80" y="55" width="80" height="45" fill="#e8c95a"/><path d="M0 85Q40 78 80 88T160 92V100H0z" fill="#3fa0d8"/><circle cx="118" cy="38" r="10" fill="#6da343"/><rect x="116" y="42" width="4" height="15" fill="#7a5233"/>
+<polygon points="88,92 95,76 102,92" fill="#c8954f"/>`,
+it:[['🦜','der Papagei',14,14,'Papageien leben im Regenwald. Mit ihrem kräftigen Schnabel knacken sie harte Nüsse.'],
+['🐒','der Affe',44,30,'Affen klettern geschickt durch die Baumkronen. Viele halten sich sogar mit dem Schwanz fest.'],
+['🦥','das Faultier',62,40,'Das Faultier hängt fast den ganzen Tag kopfüber im Baum und schläft. Es bewegt sich ganz langsam.'],
+['🐍','die Anakonda',10,62,'Die Anakonda ist eine der größten Schlangen der Welt. Sie schwimmt gern im Fluss.'],
+['🐆','der Jaguar',34,64,'Der Jaguar ist die größte Raubkatze im Regenwald. Anders als die meisten Katzen schwimmt er gern.'],
+['🦋','der Schmetterling',26,40,'Im Regenwald leben die buntesten Schmetterlinge der Welt. Manche sind so groß wie deine Hand.'],
+['🐸','der Pfeilgiftfrosch',16,94,'Der Pfeilgiftfrosch ist winzig klein und knallbunt. Seine Farben warnen: Vorsicht, ich bin giftig!'],
+['🐬','der Flussdelfin',56,90,'Im Amazonas lebt ein Delfin im Süßwasser. Er ist rosa!'],
+['🐘','der Elefant',100,64,'Afrikanische Elefanten sind die größten Landtiere der Welt. Mit dem Rüssel trinken, riechen und greifen sie.'],
+['🦓','das Zebra',130,64,'Jedes Zebra hat ein eigenes Streifenmuster, wie ein Fingerabdruck.'],
+['🦒','die Giraffe',150,46,'Die Giraffe ist das größte Tier der Welt. Mit ihrem langen Hals frisst sie Blätter ganz oben aus den Bäumen.'],
+['🦁','der Löwe',142,84,'Löwen leben in Gruppen in der Savanne. Meist gehen die Löwinnen auf die Jagd.'],
+['🌳','der Affenbrotbaum',118,30,'Der Affenbrotbaum speichert in seinem dicken Stamm viel Wasser. So übersteht er die lange Trockenzeit.'],
+['','der Termitenhügel',95,84,'Termiten bauen riesige Hügel aus Erde und Spucke. Darin leben Millionen Termiten zusammen.'],
+['','die Höhenstufen',38,34,'Im Gebirge wird es weiter oben immer kälter. Unten wächst Regenwald, weiter oben Wiesen, und ganz oben liegt Schnee, sogar am Äquator.']],
+q:[['Wo ist es das ganze Jahr warm und es regnet sehr viel?','im Regenwald',['in der Savanne','in der Wüste','in der Arktis']],
+['Welches Tier ist das größte Landtier der Welt?','der Elefant',['die Giraffe','der Löwe','das Zebra']],
+['Warum ist der Pfeilgiftfrosch so bunt?','Die Farben warnen: Ich bin giftig!',['Er will sich verstecken.','Er hat sich angemalt.','Er ist gerade geboren.']],
+['Was ist besonders am Flussdelfin im Amazonas?','Er ist rosa.',['Er kann fliegen.','Er lebt im Baum.','Er ist grün.']],
+['Wie übersteht der Affenbrotbaum die Trockenzeit?','Er speichert Wasser im Stamm.',['Er holt Wasser aus dem Meer.','Er schläft unter der Erde.','Er braucht kein Wasser.']]]},
+
+{id:'wetter',t:'Wetter und Klima',i:'⛅',bg:'#3a78c9',intro:'Sonne, Regen, Wind und Gewitter. Wetterforscher messen alles ganz genau.',
+svg:`<defs><linearGradient id="g_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5fb0"/><stop offset="1" stop-color="#9bd0ff"/></linearGradient></defs><rect width="160" height="100" fill="url(#g_sky)"/><rect y="82" width="160" height="18" fill="#3e9a4a"/>
+<path d="M18 12q8-4 16 0M22 16q8-4 16 0" stroke="#fff" stroke-width="1" fill="none"/><path d="M60 26a12 12 0 0 1 24 0" fill="none" stroke="#e5484d" stroke-width="2"/><path d="M62 26a10 10 0 0 1 20 0" fill="none" stroke="#f5c542" stroke-width="2"/><path d="M64 26a8 8 0 0 1 16 0" fill="none" stroke="#3fbf5f" stroke-width="2"/><path d="M66 26a6 6 0 0 1 12 0" fill="none" stroke="#2f7de1" stroke-width="2"/>
+<rect x="6" y="70" width="22" height="14" fill="#e7eef5"/><text x="10" y="80" font-size="7" fill="#d33" font-weight="700">H</text><text x="19" y="80" font-size="7" fill="#26a" font-weight="700">T</text>`,
+it:[['','die Federwolken',30,8,'Federwolken schweben ganz hoch oben. Sie bestehen aus winzigen Eiskristallen.'],
+['☁️','die Haufenwolke',30,40,'Haufenwolken sehen aus wie Watte und schweben tief. Werden sie groß und dunkel, kann es regnen.'],
+['','der Regenbogen',72,18,'Scheint die Sonne in Regentropfen, wird ihr Licht in Farben zerlegt: Rot, Orange, Gelb, Grün, Blau und Violett.'],
+['🌡️','das Thermometer',55,74,'Mit dem Thermometer misst man die Temperatur, also wie warm oder kalt es ist.'],
+['🎈','der Wetterballon',88,44,'Wetterballons steigen hoch in den Himmel und funken ihre Messwerte zur Erde.'],
+['🌧️','der Regen',105,60,'Regen entsteht, wenn sich in einer Wolke viele winzige Tröpfchen zu dicken Tropfen verbinden. Dann werden sie zu schwer und fallen.'],
+['🎏','der Windsack',150,62,'Am Windsack sieht man, woher der Wind weht und wie stark er ist.'],
+['⚡','das Gewitter',118,28,'Bei einem Gewitter blitzt und donnert es. Zähle nach dem Blitz die Sekunden bis zum Donner. Je kürzer, desto näher ist das Gewitter.'],
+['🌪️','der Tornado',140,32,'Ein Tornado ist ein Wirbelsturm, der wie ein Rüssel aus einer Gewitterwolke kommt. Er kann Dächer abdecken.'],
+['🌀','der Hurrikan',146,10,'Ein Hurrikan ist ein riesiger Wirbelsturm über dem warmen Meer. In der Mitte, im Auge, ist es ganz ruhig.'],
+['🧊','der Hagel',100,12,'Hagelkörner sind Eiskugeln. Sie entstehen in hohen Gewitterwolken, wo es eiskalt ist.'],
+['','die Wetterkarte',17,90,'Auf der Wetterkarte steht H für ein Hoch mit meist schönem Wetter und T für ein Tief mit Wolken und Regen.'],
+['🌬️','die Windstärke',128,90,'Die Windstärke wird von 0 bis 12 gezählt. Bei 0 ist es windstill, bei 12 tobt ein Orkan.'],
+['📆','das Klima',80,92,'Wetter ist, wie es heute draußen ist. Klima ist das Wetter, über viele Jahre zusammengerechnet.']],
+q:[['Was misst ein Thermometer?','die Temperatur',['den Wind','den Regen','die Zeit']],
+['Was ist der Unterschied zwischen Wetter und Klima?','Klima ist das Wetter über viele Jahre.',['Es gibt keinen Unterschied.','Klima gibt es nur im Sommer.','Wetter gibt es nur nachts.']],
+['Was bedeutet H auf der Wetterkarte?','ein Hoch, meist schönes Wetter',['Hagel','ein Tief mit Regen','Hitze über 40 Grad']],
+['Wann entsteht ein Regenbogen?','wenn die Sonne in Regentropfen scheint',['nur nachts','wenn es schneit','wenn der Wind weht']],
+['Wie heißt die höchste Windstärke?','Orkan',['Windstille','Brise','Nebel']]]},
+
+{id:'ozean',t:'Reichtum der Ozeane',i:'🐠',bg:'#1c6fa8',intro:'Der größte Teil der Erde ist von Wasser bedeckt. Tauche hinab bis in die dunkle Tiefsee!',
+svg:`<defs><linearGradient id="g_sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc0e6"/><stop offset=".5" stop-color="#1a5f9e"/><stop offset="1" stop-color="#071a3a"/></linearGradient></defs><rect width="160" height="14" fill="#bfe6ff"/><rect y="14" width="160" height="86" fill="url(#g_sea)"/>
+<path d="M0 75Q20 60 40 72T70 100H0z" fill="#d98a5a"/><path d="M90 100Q105 70 120 100z" fill="#2a2a3a"/>${[[8,80,'#ff6b8b'],[18,86,'#ffb347'],[28,82,'#c86bff'],[12,92,'#ff8f5a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}
+<g fill="#cfe9ff" opacity=".7">${[[52,48],[55,52],[58,47],[50,53]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".8"/>`).join('')}</g>`,
+it:[['🪸','das Korallenriff',16,72,'Korallen sehen aus wie Pflanzen, sind aber winzige Tiere. Gemeinsam bauen sie riesige Riffe, in denen viele Fische wohnen.'],
+['🐢','die Meeresschildkröte',42,62,'Meeresschildkröten legen ihre Eier am Strand ab. Viele Jahre später kommen sie zum Eierlegen an denselben Strand zurück.'],
+['🐠','der Clownfisch',28,62,'Der Clownfisch wohnt in einer Seeanemone. Ihre Nesseln schützen ihn, ihm selbst tun sie nichts.'],
+['🐬','der Delfin',95,22,'Delfine sind keine Fische, sondern Säugetiere. Sie müssen zum Atmen auftauchen.'],
+['🦈','der Hammerhai',130,30,'Der Hammerhai hat einen Kopf wie ein Hammer. Damit kann er Beute im Sand aufspüren.'],
+['🐋','der Pottwal',108,52,'Der Pottwal taucht tiefer als fast jedes andere Tier, über tausend Meter. Dort jagt er Riesenkalmare.'],
+['🦑','der Riesenkalmar',134,60,'Der Riesenkalmar hat die größten Augen aller Tiere. Sie sind so groß wie ein Fußball.'],
+['🪼','die Qualle',72,38,'Quallen haben kein Gehirn und kein Herz. Sie treiben mit der Strömung durchs Meer.'],
+['','das Plankton',54,56,'Plankton sind winzige Lebewesen, die im Wasser schweben. Sie sind Futter für viele Tiere, sogar für riesige Wale.'],
+['💡','der Anglerfisch',118,84,'In der Tiefsee ist es stockdunkel. Der Anglerfisch hat eine leuchtende Angel am Kopf und lockt damit Beute an.'],
+['🚢','das Containerschiff',60,7,'Containerschiffe bringen Waren über die Ozeane, zum Beispiel Spielzeug, Kleidung und Bananen.'],
+['🦀','die Krabbe',100,93,'Sogar am tiefsten Meeresgrund leben Tiere, zum Beispiel Krabben an heißen Quellen.'],
+['🌊','die Meeresströmung',148,20,'Meeresströmungen sind wie riesige Flüsse im Meer. Sie verbinden alle Ozeane und bringen warmes und kaltes Wasser um die ganze Welt.']],
+q:[['Wie viel von der Erde ist von Wasser bedeckt?','der größte Teil',['nur ganz wenig','genau die Hälfte','gar nichts']],
+['Sind Delfine Fische?','Nein, sie sind Säugetiere.',['Ja, sie sind Fische.','Nein, sie sind Vögel.','Nein, sie sind Reptilien.']],
+['Wie ist es in der Tiefsee?','stockdunkel und kalt',['hell und warm','trocken','laut und sonnig']],
+['Was sind Korallen?','winzige Tiere',['Steine','Pflanzen','Pilze']],
+['Wovon ernähren sich manche riesigen Wale?','von winzigem Plankton',['von Bananen','von Sand','von Steinen']]]},
+
+{id:'vulkan',t:'Feuer aus der Tiefe',i:'🌋',bg:'#5a3420',intro:'Wo sich die Erdkruste öffnet, kommt glühend heißes Gestein nach oben.',
+svg:`<rect width="160" height="100" fill="#a7c0d4"/><rect y="45" width="160" height="55" fill="#6e7b4a"/><polygon points="10,100 42,28 58,28 90,100" fill="#5b4033"/><rect x="47" y="30" width="6" height="58" fill="#ff5a1f"/><ellipse cx="50" cy="92" rx="22" ry="8" fill="#ff7a1f"/>
+<ellipse cx="50" cy="12" rx="22" ry="10" fill="#555"/><ellipse cx="42" cy="18" rx="10" ry="7" fill="#666"/><path d="M58 40Q75 55 72 75T95 92" stroke="#ff6a1f" stroke-width="4" fill="none"/>
+<path d="M140 45v-22" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><ellipse cx="140" cy="47" rx="10" ry="3" fill="#5ec8e0"/><path d="M100 30q12-8 24 0z" fill="#8a7a6a"/>`,
+it:[['','die Magmakammer',50,92,'Tief unter dem Vulkan liegt die Magmakammer. Dort sammelt sich flüssiges, glühendes Gestein, das Magma.'],
+['','der Schlot',50,62,'Durch den Schlot drückt sich das Magma nach oben, wie Zahnpasta aus der Tube.'],
+['','der Krater',50,30,'Der Krater ist die Öffnung oben am Vulkan. Hier kommt die Lava heraus.'],
+['','die Lava',78,72,'Wenn das Magma aus dem Vulkan fließt, heißt es Lava. Sie ist über 1000 Grad heiß.'],
+['','die Aschewolke',50,8,'Bei einem Ausbruch schießt eine riesige Wolke aus Asche und Gas in den Himmel. Dann dürfen manchmal keine Flugzeuge fliegen.'],
+['⛲','der Geysir',140,32,'Ein Geysir ist eine heiße Quelle, die immer wieder eine Wasserfontäne in die Luft spritzt. Das Wasser wird unter der Erde von Magma erhitzt.'],
+['🪨','der Bimsstein',18,52,'Bimsstein ist Gestein aus einem Vulkan. Er ist voller Luftlöcher und so leicht, dass er auf dem Wasser schwimmt.'],
+['🧑‍🚒','die Vulkanforscherin',100,62,'Vulkanforscher tragen Schutzanzüge. Sie messen, ob ein Vulkan bald ausbrechen könnte.'],
+['','der Schildvulkan',112,22,'Ein Schildvulkan ist breit und flach. Seine flüssige Lava fließt weit, bevor sie hart wird.'],
+['🔥','der Feuerring',140,84,'Rund um den Pazifischen Ozean liegen besonders viele Vulkane. Diese Kette nennt man den Pazifischen Feuerring.']],
+q:[['Wie heißt das glühende Gestein, wenn es aus dem Vulkan fließt?','Lava',['Magma','Asche','Sand']],
+['Wie heißt die Öffnung oben am Vulkan?','der Krater',['der Keller','die Magmakammer','der Gipfelstein']],
+['Welcher Stein kann auf dem Wasser schwimmen?','der Bimsstein',['der Granit','der Marmor','der Diamant']],
+['Was ist ein Geysir?','eine heiße Quelle, die Wasser hochspritzt',['ein kleiner Vulkan aus Eis','ein Tier','ein Wirbelsturm']],
+['Wo liegen besonders viele Vulkane?','rund um den Pazifischen Ozean',['in Deutschland','am Nordpol','in der Wüste Gobi']]]},
+
+{id:'wald',t:'Leben im Wald',i:'🌳',bg:'#2f7a34',intro:'Im Wald hängt alles zusammen: Bäume, Tiere, Pilze und der Boden.',
+svg:`<rect width="160" height="100" fill="#a8dcf5"/><rect y="64" width="160" height="12" fill="#4f9a3a"/><rect y="76" width="160" height="24" fill="#6b4a2f"/><rect x="34" y="30" width="10" height="46" fill="#7a5233"/><circle cx="39" cy="26" r="22" fill="#3f9a45"/><circle cx="110" cy="40" r="12" fill="#2f8a3f"/><rect x="108" y="48" width="4" height="18" fill="#7a5233"/>
+<circle cx="62" cy="68" r="6" fill="#d9b07a"/><circle cx="62" cy="68" r="4" fill="none" stroke="#9a6a3a" stroke-width=".6"/><circle cx="62" cy="68" r="2" fill="none" stroke="#9a6a3a" stroke-width=".6"/><polygon points="114,66 122,58 130,66" fill="#b08550"/><ellipse cx="140" cy="92" rx="10" ry="5" fill="#4a3220"/><path d="M80 80q10 8 22 2t20 6" stroke="#f0e3c0" stroke-width=".6" fill="none"/>`,
+it:[['','die Eiche',39,44,'Eichen können über 1000 Jahre alt werden. Ein einziger großer Baum ist Zuhause für Hunderte Tierarten.'],
+['☀️','die Fotosynthese',14,10,'Blätter machen aus Sonnenlicht, Wasser und Kohlendioxid Zucker als Nahrung. Dabei geben sie Sauerstoff ab, den wir zum Atmen brauchen.'],
+['','die Jahresringe',62,60,'Jedes Jahr wächst ein Baum um einen Ring. Zählst du die Ringe im Baumstumpf, weißt du, wie alt der Baum war.'],
+['🍄','der Pilz',92,72,'Was wir als Pilz sehen, ist nur ein kleiner Teil. Unter der Erde wachsen lange, feine Pilzfäden.'],
+['','das Pilzgeflecht',100,88,'Pilzfäden verbinden die Wurzeln der Bäume wie ein Netz. So können sich Bäume gegenseitig mit Nahrung helfen.'],
+['🐜','die Ameise',122,62,'In einem Ameisenhaufen leben Hunderttausende Ameisen. Sie halten den Wald sauber und können viel mehr tragen, als sie selbst wiegen.'],
+['🦊','der Fuchs',140,92,'Der Fuchs wohnt in einer Höhle unter der Erde, dem Fuchsbau. Er jagt vor allem Mäuse.'],
+['🐿️','das Eichhörnchen',58,18,'Eichhörnchen vergraben im Herbst Nüsse und Eicheln als Vorrat. Die vergessenen keimen zu neuen Bäumen.'],
+['🐦','der Specht',30,40,'Der Specht hämmert mit seinem Schnabel Löcher in Bäume. So findet er Käfer und baut seine Bruthöhle.'],
+['🐗','das Wildschwein',96,60,'Wildschweine wühlen mit ihrer Schnauze im Boden nach Wurzeln, Würmern und Eicheln.'],
+['🪱','der Regenwurm',24,88,'Regenwürmer fressen abgestorbene Blätter und machen daraus fruchtbare Erde.'],
+['🌰','die Eichel',48,70,'Die Eichel ist die Frucht der Eiche. Aus ihr kann ein neuer Baum wachsen.'],
+['♻️','der Kohlenstoffkreislauf',140,12,'Pflanzen nehmen Kohlendioxid aus der Luft auf. Tiere fressen Pflanzen, und was abstirbt, wird im Boden zu neuer Erde. So geht im Wald nichts verloren.']],
+q:[['Was geben Bäume bei der Fotosynthese ab?','Sauerstoff',['Rauch','Sand','Zucker an die Luft']],
+['Woran erkennt man das Alter eines Baumes?','an den Jahresringen',['an der Farbe der Blätter','an der Zahl der Äste','an der Rinde']],
+['Was machen Regenwürmer aus alten Blättern?','fruchtbare Erde',['Honig','Steine','Holz']],
+['Wo wohnt der Fuchs?','im Fuchsbau unter der Erde',['im Nest auf dem Baum','im Teich','im Ameisenhaufen']],
+['Was brauchen Blätter für die Fotosynthese?','Sonnenlicht, Wasser und Kohlendioxid',['nur Wind','Schnee und Eis','Dunkelheit']]]},
+
+{id:'hoehle',t:'Unter der Erde',i:'🦇',bg:'#3a2f2a',intro:'In Höhlen wachsen Tropfsteine, glitzern Kristalle und wohnen seltsame Tiere.',
+svg:`<rect width="160" height="100" fill="#2a211c"/><path d="M0 0H160V14Q140 22 120 14T80 16T40 12T0 16z" fill="#4a3a30"/><path d="M0 100H160V86Q130 80 100 88T40 84T0 88z" fill="#4a3a30"/>
+${[30,40,52,85,96].map((x,i)=>`<polygon points="${x-3},14 ${x+3},14 ${x},${30+i*3}" fill="#c9b79c"/>`).join('')}${[62,72,128].map((x,i)=>`<polygon points="${x-4},88 ${x+4},88 ${x},${70-i*2}" fill="#c9b79c"/>`).join('')}
+<path d="M98 14Q96 50 100 86h5Q103 50 104 14z" fill="#d8c8aa"/><ellipse cx="45" cy="94" rx="18" ry="4" fill="#2f86c9" opacity=".8"/><polygon points="140,92 146,70 150,92" fill="#e9f4ff" opacity=".85"/><polygon points="132,92 137,78 142,92" fill="#cfe8ff" opacity=".85"/><rect x="6" y="32" width="18" height="16" fill="#c9a77a"/>`,
+it:[['','der Stalaktit',40,26,'Stalaktiten hängen von der Decke. Merke: Stalak-T-iten hängen von der Decke herab, wie ein T am Dach.'],
+['','der Stalagmit',66,76,'Stalagmiten wachsen vom Boden nach oben. Merke: Stalag-M-iten stehen wie ein M auf dem Boden.'],
+['','der Stalagnat',101,50,'Wachsen ein Stalaktit und ein Stalagmit zusammen, entsteht eine Säule. Sie heißt Stalagnat.'],
+['💧','der Tropfen',88,40,'Tropfsteine wachsen sehr langsam. Jeder Wassertropfen hinterlässt ein winziges bisschen Kalk. Für einen Zentimeter braucht es viele Jahre.'],
+['🦇','die Fledermaus',132,26,'Fledermäuse schlafen in Höhlen kopfüber. Im Dunkeln finden sie ihren Weg mit Rufen und ihrem Echo.'],
+['💎','die Kristalle',142,82,'In manchen Höhlen wachsen riesige Kristalle. Es gibt eine Höhle mit Kristallen, die länger sind als ein Bus.'],
+['✋','die Höhlenmalerei',15,40,'Schon vor vielen tausend Jahren haben Menschen in Höhlen Bilder an die Wände gemalt, zum Beispiel Tiere und Hände.'],
+['🧗','der Höhlenforscher',116,30,'Höhlenforscher seilen sich in tiefe Schächte ab. Mit einer Stirnlampe sehen sie im Dunkeln.'],
+['🕷️','die Höhlenspinne',66,22,'Tiere, die immer in Höhlen leben, sind oft blass und manche haben gar keine Augen, weil es dort immer dunkel ist.'],
+['','der Grottenolm',45,93,'Der Grottenolm ist ein blinder, weißer Lurch. Er lebt in Höhlenwasser und kann über 100 Jahre alt werden.'],
+['⛺','das Zelt',150,50,'Manche Höhlen sind so groß, dass Forscher darin tagelang zelten. Es gibt Höhlen mit eigenen Flüssen und sogar Wäldern.'],
+['🔄','der Gesteinskreislauf',12,78,'Gestein verändert sich: Es schmilzt zu Magma, erstarrt, wird zerbröselt zu Sand und wird wieder zu neuem Gestein. Das dauert Millionen Jahre.']],
+q:[['Was hängt von der Höhlendecke herab?','der Stalaktit',['der Stalagmit','der Grottenolm','das Zelt']],
+['Was wächst vom Boden nach oben?','der Stalagmit',['der Stalaktit','die Fledermaus','die Wolke']],
+['Wie heißt die Säule, wenn Stalaktit und Stalagmit zusammenwachsen?','Stalagnat',['Stalakmat','Kristall','Schlot']],
+['Wie finden Fledermäuse im Dunkeln ihren Weg?','mit Rufen und dem Echo',['mit einer Taschenlampe','mit einer Landkarte','gar nicht']],
+['Wie entstehen die meisten Höhlen?','Wasser löst langsam das Gestein auf.',['Menschen graben sie.','Tiere beißen sie aus.','Der Wind bläst sie hinein.']]]},
+
+{id:'wasser',t:'Von der Quelle bis zum Meer',i:'💧',bg:'#2f8fc9',intro:'Wasser ist immer unterwegs: Es regnet, fließt, verdunstet und regnet wieder.',
+svg:`<rect width="160" height="100" fill="#b5e0fa"/><polygon points="0,55 20,10 38,40 55,15 75,55" fill="#8c86b0"/><polygon points="15,22 20,10 25,22" fill="#fff"/><polygon points="50,26 55,15 60,26" fill="#fff"/>
+<rect y="55" width="160" height="35" fill="#6fb84a"/><rect y="90" width="160" height="10" fill="#7a5a3a"/><path d="M0 95H160" stroke="#5ec8e0" stroke-width="2" stroke-dasharray="4 2"/>
+<path d="M30 40Q40 60 30 70T60 75T90 72T125 80" stroke="#3fa0e0" stroke-width="4" fill="none"/><path d="M120 55H160V90H110Q115 70 120 55z" fill="#1f86d0"/><rect x="74" y="44" width="14" height="8" fill="#ccc"/>
+<g fill="#fff"><ellipse cx="50" cy="8" rx="12" ry="5"/><ellipse cx="90" cy="14" rx="10" ry="5"/></g><path d="M44 14v6M50 14v6M56 14v6" stroke="#4aa3e6" stroke-width="1"/><path d="M132 50q2-6 0-12M140 50q2-6 0-12" stroke="#fff" stroke-width="1" fill="none"/>`,
+it:[['❄️','der Gletscher',20,18,'Ein Gletscher ist ein riesiger Eisstrom in den Bergen. Wenn er schmilzt, fließt sein Wasser ins Tal.'],
+['','die Quelle',32,40,'An der Quelle kommt Wasser aus dem Boden. Hier beginnt ein Bach.'],
+['','der Fluss',64,70,'Aus vielen Bächen wird ein Fluss. Er fließt immer bergab, bis ins Meer.'],
+['','die Flussschleife',96,74,'Im flachen Land fließt ein Fluss in großen Schleifen. Man nennt sie Mäander.'],
+['','das Grundwasser',40,95,'Regenwasser versickert im Boden und sammelt sich tief unten als Grundwasser. Daraus gewinnen wir viel von unserem Trinkwasser.'],
+['🌊','das Meer',142,74,'Alle Flüsse fließen am Ende ins Meer. Meerwasser ist salzig.'],
+['☀️','die Verdunstung',136,30,'Die Sonne wärmt das Wasser. Es verdunstet und steigt als unsichtbarer Wasserdampf in die Luft.'],
+['☁️','die Wolke',90,10,'Oben in der kalten Luft wird der Wasserdampf wieder zu winzigen Tröpfchen. So entsteht eine Wolke.'],
+['🌧️','der Regen',50,22,'Aus der Wolke fällt Regen oder Schnee auf die Erde. Und der Kreislauf beginnt von vorn.'],
+['','der Staudamm',81,42,'Ein Staudamm hält das Wasser in einem See zurück. Mit der Kraft des Wassers kann man Strom erzeugen.'],
+['🏭','die Kläranlage',104,60,'In der Kläranlage wird schmutziges Abwasser gereinigt, bevor es zurück in den Fluss fließt.'],
+['🦅','der Seeadler',150,8,'Der Seeadler jagt Fische. Er ist einer der größten Vögel in Deutschland.'],
+['🛶','das Kajak',116,84,'Auf Flüssen kann man mit dem Kajak paddeln. Flussabwärts geht es leichter, weil das Wasser mitzieht.']],
+q:[['Was passiert, wenn die Sonne Wasser erwärmt?','Es verdunstet.',['Es wird zu Eis.','Es wird salzig.','Es verschwindet für immer.']],
+['Wohin fließen alle Flüsse am Ende?','ins Meer',['auf den Berg','in die Wolken','in die Wüste']],
+['In welchen drei Formen gibt es Wasser?','flüssig, fest als Eis, gasförmig als Dampf',['nur flüssig','heiß, kalt und warm','rot, blau und grün']],
+['Wie heißt das Wasser tief im Boden?','Grundwasser',['Meerwasser','Regenbogen','Gletscher']],
+['Wo wird schmutziges Wasser gereinigt?','in der Kläranlage',['im Staudamm','in der Wolke','im Gletscher']]]},
+
+{id:'wueste',t:'Trockene Welten',i:'🌵',bg:'#e0a83a',intro:'In der Wüste regnet es fast nie. Nur Spezialisten können hier leben.',
+svg:`<rect width="160" height="100" fill="#8fd0f5"/><path d="M0 40Q30 20 60 38T120 30T160 36V100H0z" fill="#f2c25a"/><path d="M0 60Q40 48 80 62T160 58V100H0z" fill="#eab44a"/>
+<path d="M5 30Q20 14 38 30z" fill="#c8552f"/><ellipse cx="60" cy="40" rx="10" ry="3" fill="#4fb5e0"/><rect x="100" y="16" width="22" height="16" rx="2" fill="#eef6ff"/>`,
+it:[['🌵','der Kaktus',14,62,'Der Kaktus speichert Wasser in seinem dicken Stamm. Statt Blättern hat er Stacheln, so verliert er kaum Wasser.'],
+['🐫','das Kamel',76,46,'Ein Kamel kann tagelang ohne Wasser auskommen. In seinen Höckern speichert es Fett, kein Wasser.'],
+['🦊','der Wüstenfuchs',32,84,'Der Wüstenfuchs heißt Fennek. Über seine riesigen Ohren gibt er Wärme ab und hört Beute unter dem Sand.'],
+['🦂','der Skorpion',96,86,'Der Skorpion versteckt sich tagsüber unter Steinen und jagt nachts, wenn es kühler ist.'],
+['🌴','die Oase',60,30,'In einer Oase gibt es Wasser aus dem Boden. Dort wachsen Dattelpalmen mitten in der Wüste.'],
+['🐍','die Klapperschlange',140,86,'Die Klapperschlange warnt mit der Rassel am Schwanzende: Komm mir nicht zu nahe!'],
+['🦘','das Känguru',36,38,'In den trockenen Gebieten Australiens leben Kängurus. Sie springen mit ihren starken Beinen weite Strecken.'],
+['','der rote Felsen',20,22,'Mitten in Australien steht ein riesiger roter Felsen, der Uluru. Für die Ureinwohner ist er heilig.'],
+['','die Eiswüste',111,24,'Eine Wüste muss nicht heiß sein. Die Antarktis ist die größte Wüste der Welt, weil dort kaum Schnee fällt.'],
+['🌙','die Wüstennacht',140,12,'Am Tag ist es in der Wüste glühend heiß, aber in der Nacht wird es oft eiskalt.'],
+['🌸','die Wüstenblumen',120,64,'Wenn es doch einmal regnet, blüht die Wüste innerhalb weniger Tage bunt auf.']],
+q:[['Was speichert ein Kamel in seinen Höckern?','Fett',['Wasser','Sand','Milch']],
+['Was ist die größte Wüste der Welt?','die Antarktis',['die Sahara','die Gobi','der Regenwald']],
+['Wie ist es nachts in der Wüste?','oft eiskalt',['noch heißer als am Tag','immer regnerisch','genauso heiß wie am Tag']],
+['Warum hat der Kaktus Stacheln statt Blätter?','So verliert er kaum Wasser.',['Damit er schöner aussieht.','Damit er schneller wächst.','Um Vögel anzulocken.']],
+['Wozu hat der Wüstenfuchs so große Ohren?','um Wärme abzugeben und gut zu hören',['zum Fliegen','zum Graben','zum Schwimmen']]]},
+
+{id:'insel',t:'Inseln aus Feuer',i:'🌺',bg:'#2f8fd0',intro:'Feuer, Wasser, Wind und Erde haben zusammen Vulkaninseln mitten im Meer geformt.',
+svg:`<rect width="160" height="100" fill="#2f8fd0"/><path d="M20 70Q10 45 40 35T80 30T120 40T145 65Q120 85 80 80T20 70z" fill="#6aa84f"/><path d="M40 60Q50 35 62 38T75 60z" fill="#7a6a5a"/><ellipse cx="58" cy="40" rx="5" ry="2" fill="#ff6a1f"/>
+${[[15,10],[28,6],[40,12]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="2" fill="#5a8f3a"/>`).join('')}<path d="M100 40a14 14 0 0 1 28 0" fill="none" stroke="#e5484d" stroke-width="2"/><path d="M102 40a12 12 0 0 1 24 0" fill="none" stroke="#f5c542" stroke-width="2"/><path d="M104 40a10 10 0 0 1 20 0" fill="none" stroke="#3fbf5f" stroke-width="2"/><path d="M106 40a8 8 0 0 1 16 0" fill="none" stroke="#2f7de1" stroke-width="2"/>
+<ellipse cx="40" cy="62" rx="5" ry="3" fill="#2a1f1a"/>`,
+it:[['🌋','der Inselvulkan',58,30,'Diese Inseln sind Vulkane, die vom Meeresboden bis über das Wasser gewachsen sind. Einige sind noch heute aktiv.'],
+['','die Inselkette',28,16,'Unter den Inseln liegt ein heißer Fleck im Erdmantel. Die Erdplatte wandert darüber hinweg, und so entsteht eine Insel nach der anderen.'],
+['','der Regenbogen',114,26,'Auf den Inseln regnet es oft kurz, und gleich danach scheint die Sonne. Deshalb sieht man dort sehr viele Regenbögen.'],
+['🐋','der Wal',100,88,'Im Winter kommen Buckelwale in das warme Wasser bei den Inseln. Dort bekommen sie ihre Babys.'],
+['🐬','der Delfin',150,74,'Delfine springen gern aus dem Wasser und drehen sich dabei sogar in der Luft.'],
+['🦭','die Mönchsrobbe',16,86,'Die Mönchsrobbe ist sehr selten. Sie ruht sich gern am warmen Strand aus.'],
+['🌊','die Welle',10,40,'Der Wind schiebt das Meer zu hohen Wellen auf. Auf ihnen kann man surfen.'],
+['🌴','die Palme',132,50,'Kokosnüsse können schwimmen. Die Meeresströmung trägt sie zu neuen Inseln, wo sie zu Palmen wachsen.'],
+['🔭','die Sternwarte',84,22,'Auf dem höchsten Inselberg stehen große Fernrohre. Dort oben ist die Luft so klar, dass man die Sterne besonders gut sieht.'],
+['⛵','das Auslegerkanu',140,12,'Mit großen Auslegerkanus sind Seefahrer vor langer Zeit über das weite Meer gesegelt. Sie orientierten sich an den Sternen.'],
+['','der Lavatunnel',40,67,'Wenn außen die Lava hart wird, fließt sie innen noch weiter. Zurück bleibt ein langer Tunnel aus Stein.'],
+['🦇','die Fledermaus',96,54,'Die Fledermaus ist das einzige Säugetier, das ganz von allein auf die Inseln gekommen ist. Sie ist über das Meer geflogen.'],
+['🌺','die Hibiskusblüte',76,66,'Auf der fruchtbaren Vulkanerde wachsen leuchtende Blumen. Daraus flechten die Menschen Blumenketten.']],
+q:[['Wie sind die Vulkaninseln entstanden?','Vulkane sind aus dem Meer gewachsen.',['Menschen haben sie gebaut.','Sie sind vom Himmel gefallen.','Sie sind aus Eis.']],
+['Warum sieht man auf den Inseln so viele Regenbögen?','Es regnet kurz und gleich scheint die Sonne.',['Dort gibt es keine Sonne.','Es regnet nie.','Die Menschen malen sie an.']],
+['Wie kommen Kokospalmen auf neue Inseln?','Kokosnüsse schwimmen übers Meer.',['Vögel tragen ganze Palmen.','Sie wachsen aus Lava.','Der Schnee bringt sie.']],
+['Woran orientierten sich die alten Seefahrer?','an den Sternen',['an Straßenschildern','an einem Handy','an Bäumen']]]},
+
+{id:'zukunft',t:'Technik für die Zukunft',i:'🔬',bg:'#2f9a6a',intro:'Forschende auf der ganzen Welt erfinden Technik, damit wir unseren Planeten schützen.',
+svg:`<rect width="160" height="100" fill="#bde8ff"/><rect y="70" width="160" height="30" fill="#5fb85a"/><rect x="30" y="34" width="20" height="36" fill="#dfe8ef"/>${[38,46,54,62].map(y=>`<rect x="30" y="${y}" width="20" height="2" fill="#4fb35a"/>`).join('')}
+<rect x="88" y="62" width="30" height="8" fill="#2c4a8a"/><rect x="90" y="63" width="6" height="3" fill="#5f8fe0"/><rect x="98" y="63" width="6" height="3" fill="#5f8fe0"/><rect x="106" y="63" width="6" height="3" fill="#5f8fe0"/>
+<path d="M140 70V40" stroke="#fff" stroke-width="1.5"/><path d="M140 40l-8-5M140 40l8-5M140 40v9" stroke="#fff" stroke-width="1.2"/><rect x="62" y="40" width="16" height="30" fill="#f0f0f0"/>${[44,50,56,62].map(y=>`<rect x="63" y="${y}" width="14" height="3" fill="#6fbf4f"/>`).join('')}`,
+it:[['🚚','der Wasserstoff-Lastwagen',14,82,'Dieser Lastwagen fährt mit Wasserstoff. Aus seinem Auspuff kommt nur Wasserdampf statt Abgasen.'],
+['🚲','das E-Bike',48,84,'Ein E-Bike hat einen kleinen Elektromotor, der beim Treten hilft. So fahren mehr Menschen Rad statt Auto.'],
+['','das Solarkraftwerk',103,58,'Solarzellen machen aus Sonnenlicht Strom. Das ist saubere Energie, die nie ausgeht.'],
+['','das Windrad',140,34,'Ein Windrad nutzt die Kraft des Windes und macht daraus Strom.'],
+['🥬','die senkrechte Farm',70,34,'In Hochhäusern kann man Salat in vielen Etagen übereinander anbauen. Das spart Platz und Wasser.'],
+['🚰','die Entsalzungsanlage',130,82,'Eine Entsalzungsanlage macht aus salzigem Meerwasser Trinkwasser. Das hilft in Ländern, in denen es kaum regnet.'],
+['🛰️','der Wettersatellit',120,10,'Satelliten beobachten die Erde aus dem All. Sie zeigen, wie sich Wetter, Eis und Wälder verändern.'],
+['🧬','die DNA',18,14,'In jeder Zelle steckt ein Bauplan, die DNA. Forschende lernen daraus, wie Pflanzen und Tiere funktionieren.'],
+['🔬','das Labor',90,20,'Im Labor untersuchen Forschende winzige Lebewesen. Manche Bakterien können sogar Plastik zersetzen.'],
+['🏢','das grüne Haus',40,26,'Auf den Dächern und Wänden mancher Häuser wachsen Pflanzen. Sie kühlen die Stadt im Sommer und machen die Luft sauberer.'],
+['⚛️','die Kernfusion',84,88,'Forschende versuchen, die Energie der Sonne nachzubauen. Das nennt man Kernfusion. Das ist sehr schwierig.'],
+['♻️','das Recycling',150,58,'Beim Recycling wird aus altem Müll etwas Neues gemacht, zum Beispiel aus alten Flaschen neue Flaschen.']],
+q:[['Was kommt aus dem Auspuff eines Wasserstoff-Lastwagens?','nur Wasserdampf',['schwarzer Rauch','Benzin','Sand']],
+['Woraus machen Solarzellen Strom?','aus Sonnenlicht',['aus Kohle','aus Wasser','aus Schnee']],
+['Was bedeutet Recycling?','Aus altem Müll wird etwas Neues gemacht.',['Müll wird ins Meer gekippt.','Man fährt viel Fahrrad.','Man pflanzt Bäume.']],
+['Was macht eine Entsalzungsanlage?','Sie macht aus Meerwasser Trinkwasser.',['Sie macht Salz aus Sand.','Sie macht Regen.','Sie macht Strom aus Wind.']],
+['Was nutzt ein Windrad, um Strom zu machen?','den Wind',['die Sonne','das Meer','das Feuer']]]}
+];
+const SK_MODES=['entdecken','kapitel','gesamt'];
+const isSK=m=>SK_MODES.includes(m);
+const SK_PLURAL=new Set(['die Planeten','die Klimazonen','die Federwolken','die Erdplatten','die Gesteinsschichten','die Jahresringe','die Höhenstufen','die Kristalle','die Wüstenblumen']);
+const skName=n=>n.replace(/^(der|die|das) /,'');
+const skItem=(p,i)=>{const [e,n,x,y,t]=SK_PAGES[p].it[i];return {p,i,e,n,x,y,t};};
+/* Vorlesen */
+let skVoiceOn=store.get('skVoice',1)===1, skVoiceObj=null;
+function skSpeak(txt){ if(!skVoiceOn)return; try{ const ss=window.speechSynthesis; if(!ss)return; ss.cancel();
+  if(!skVoiceObj){ const vs=ss.getVoices(); skVoiceObj=vs.find(v=>/^de/i.test(v.lang)&&/female|anna|petra|helena|katja/i.test(v.name))||vs.find(v=>/^de/i.test(v.lang))||null; }
+  const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,'')); u.lang='de-DE'; u.rate=.95; u.pitch=1.05; if(skVoiceObj)u.voice=skVoiceObj; ss.speak(u); }catch(e){} }
+function skHush(){ try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){} }
+/* Szene zeichnen */
+function skScene(p,opt={}){
+  const pg=SK_PAGES[p]; const sc=E('div','skscene'); sc.style.background=pg.bg;
+  sc.innerHTML=`<svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">${pg.svg}</svg>`;
+  const found=opt.found||[];
+  sc.btns=pg.it.map((it,i)=>{ const [e,n,x,y]=it; const b=E('button','skhot'+(e?'':' chip')+(found.includes(i)?' found':''));
+    b.style.left=(x/1.6)+'%'; b.style.top=y+'%';
+    if(opt.quiz){ b.textContent=e||'?'; if(!e)b.classList.add('q'); b.setAttribute('aria-label','Antwort '+(i+1)); }
+    else { if(e){ b.textContent=e; } else b.textContent=skName(n); b.setAttribute('aria-label',skName(n)); b.title=skName(n); }
+    b.addEventListener('click',()=>opt.onTap&&opt.onTap(i,b)); sc.appendChild(b); return b; });
+  return sc;
+}
+/* ---------- Weltreise (Entdecken) ---------- */
+const skFound=()=>store.get('skFound',{});
+const skFoundCount=()=>Object.values(skFound()).reduce((a,l)=>a+l.length,0);
+const SK_TOTAL_ITEMS=SK_PAGES.reduce((a,p)=>a+p.it.length,0);
+function skPicker(){
+  const box=$('sk'); box.innerHTML=''; skHush();
+  $('prompt').innerHTML='Wähle eine <b>Seite</b> für deine Weltreise.';
+  box.appendChild(E('h3','skh','🌍 Weltreise: Unsere Erde'));
+  const g=E('div','skpick'); box.appendChild(g); const f=skFound();
+  SK_PAGES.forEach((pg,i)=>{ const n=(f[pg.id]||[]).length, all=pg.it.length; const b=E('button','skcard'+(n>=all?' done':''));
+    b.innerHTML=`<span class="ic">${pg.i}</span><span class="tt">${i+1}. ${pg.t}</span><span class="pr">${n>=all?'⭐ alles entdeckt':n+' von '+all+' entdeckt'}</span>`;
+    b.addEventListener('click',()=>skPage(i)); g.appendChild(b); });
+  updateStatus();
+}
+function skPage(p){
+  const pg=SK_PAGES[p], box=$('sk'); box.innerHTML=''; S.skPage=p;
+  const nav=E('div','sknav'); const prev=E('button','ghost sm','◀'), next=E('button','ghost sm','▶'), all=E('button','ghost sm','Alle Seiten');
+  prev.setAttribute('aria-label','Vorherige Seite'); next.setAttribute('aria-label','Nächste Seite');
+  prev.addEventListener('click',()=>skPage((p+SK_PAGES.length-1)%SK_PAGES.length)); next.addEventListener('click',()=>skPage((p+1)%SK_PAGES.length)); all.addEventListener('click',skPicker);
+  const ttl=E('h3','skh',`${pg.i} ${pg.t}`); nav.append(prev,ttl,next); box.appendChild(nav);
+  const cnt=E('p','skcount',''); const upd=()=>{const n=(skFound()[pg.id]||[]).length; cnt.textContent=`${n} von ${pg.it.length} entdeckt`+(n>=pg.it.length?' ⭐':'');};
+  const info=E('div','skinfo'); info.innerHTML=`<p class="muted">${pg.intro}</p>`;
+  const sc=skScene(p,{found:skFound()[pg.id]||[],onTap:(i,b)=>{
+    const it=skItem(p,i); const f=skFound(); const l=f[pg.id]||[]; const isNew=!l.includes(i);
+    if(isNew){ l.push(i); f[pg.id]=l; store.set('skFound',f); b.classList.add('found'); beep(660+l.length*20,.08); }
+    sc.btns.forEach(x=>x.classList.toggle('cur',x===b));
+    info.innerHTML=`<div class="skih"><span class="ie">${it.e||'🔎'}</span><b>${skName(it.n)}</b><button class="ghost sm" aria-label="Nochmal vorlesen">🔊</button></div><p>${it.t}</p>`;
+    info.querySelector('button').addEventListener('click',()=>skSpeak(skName(it.n)+'. '+it.t));
+    skSpeak(skName(it.n)+'. '+it.t); upd(); updateStatus();
+    if(isNew&&l.length===pg.it.length){ sfx.good(); confetti(); info.insertAdjacentHTML('beforeend','<p class="skall">⭐ Super! Du hast auf dieser Seite alles entdeckt!</p>'); }
+  }});
+  box.append(sc,cnt,info); box.appendChild(all); upd();
+  $('prompt').innerHTML=`<b>${pg.t}</b><br><span class="muted" style="font-weight:600">${pg.intro}</span>`;
+  skSpeak(pg.t+'. '+pg.intro);
+}
+/* ---------- Fragen ---------- */
+function skBlank(it){ const kw=skName(it.n).split(' ').pop(); const stem=kw.slice(0,Math.max(4,kw.length-2));
+  const re=new RegExp(stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\wäöüß-]*','gi'); const t=it.t.replace(re,'___');
+  return t.toLowerCase().includes(kw.slice(0,5).toLowerCase())?null:t; }
+function skKeys(pages){ const k=[];
+  pages.forEach(p=>{ const pg=SK_PAGES[p];
+    pg.it.forEach((it,i)=>{ k.push(`find|${p}|${i}`); if(it[0])k.push(`what|${p}|${i}`); if(skBlank(skItem(p,i)))k.push(`who|${p}|${i}`); if(skBlank(skItem(p,i)))k.push(`tf|${p}|${i}`); if(pages.length>1)k.push(`chap|${p}|${i}`); });
+    pg.q.forEach((_,j)=>k.push(`mc|${p}|${j}`)); });
+  return k; }
+function skPickKey(pages){
+  const all=skKeys(pages); let rec=store.get('skRecent',[]); let cand=all.filter(k=>!rec.includes(k));
+  if(!cand.length){ const set=new Set(all); rec=rec.filter(k=>!set.has(k)); cand=all; }
+  const last=S.skLastType; let c2=cand.filter(k=>k.split('|')[0]!==last); if(!c2.length)c2=cand;
+  const key=c2[rnd(0,c2.length-1)]; store.set('skRecent',[key,...rec].slice(0,1500)); S.skLastType=key.split('|')[0]; return key; }
+function skOthers(p,i,n,filter=()=>true){ return shuffle(SK_PAGES[p].it.map((_,j)=>j).filter(j=>j!==i&&filter(SK_PAGES[p].it[j]))).slice(0,n); }
+function skOptions(box,opts,right,finish,explain){
+  const g=E('div','skopts'); box.appendChild(g); let done=false;
+  opts.forEach(o=>{ const b=E('button','skopt',o); b.addEventListener('click',()=>{ if(done)return; done=true; const ok=o===right;
+    b.classList.add(ok?'good':'bad'); if(!ok)[...g.children].forEach(x=>{if(x.textContent===right)x.classList.add('good');});
+    finish({ok,frac:ok?1:0,explain}); }); g.appendChild(b); });
+}
+function skQuestion(key){
+  const [type,ps,is]=key.split('|'); const p=+ps, i=+is, pg=SK_PAGES[p];
+  const head=(q)=>{ const h=E('div','skq'); h.innerHTML=q; return h; };
+  if(type==='mc'){ const [q,a,w]=pg.q[i];
+    return {say:q,build(box,finish){ box.appendChild(head(q)); skOptions(box,shuffle([a,...w]),a,finish,`<span class="split">Richtig ist: <b>${a}</b></span>`); }}; }
+  const it=skItem(p,i), nm=skName(it.n);
+  const expl=`<span class="split"><b>${it.e?it.e+' ':''}${nm}:</b> ${it.t}</span>`;
+  if(type==='find'){ const verb=SK_PLURAL.has(it.n)?'sind':'ist'; const q=`Wo ${verb} <b>${it.n}</b>? Tippe darauf.`;
+    return {say:`Wo ${verb} ${it.n}? Tippe darauf.`,build(box,finish){ box.appendChild(head(q)); const msg=E('p','skmsg',''); let tries=0, done=false;
+      const sc=skScene(p,{quiz:true,onTap:(j,b)=>{ if(done)return;
+        if(j===i){ done=true; b.classList.add('good'); finish({ok:tries===0,frac:tries===0?1:.5,explain:expl}); return; }
+        tries++; b.classList.add('bad'); const o=skItem(p,j); msg.innerHTML=`Das ist ${o.n}. ${tries<2?'Versuch es noch einmal!':''}`;
+        if(tries>=2){ done=true; sc.btns[i].classList.add('good','pulse'); finish({ok:false,frac:0,explain:expl}); } }});
+      box.append(sc,msg); }}; }
+  if(type==='what'){ const o=skOthers(p,i,3,x=>x[0]); const opts=shuffle([nm,...o.map(j=>skName(SK_PAGES[p].it[j][1]))]);
+    return {say:'Was ist das?',build(box,finish){ box.appendChild(head(`Was ist das? <span class="hint">(${pg.t})</span>`)); box.appendChild(E('div','skbig',it.e)); skOptions(box,opts,nm,finish,expl); }}; }
+  if(type==='who'){ const bl=skBlank(it); const o=skOthers(p,i,3); const opts=shuffle([nm,...o.map(j=>skName(SK_PAGES[p].it[j][1]))]);
+    return {say:'Wer oder was ist gemeint? '+bl.replace(/___/g,'Lücke'),build(box,finish){ box.appendChild(head('Wer oder was ist gemeint?')); box.appendChild(E('p','skclue',bl)); skOptions(box,opts,nm,finish,expl); }}; }
+  if(type==='tf'){ let truth=Math.random()<.5, txt=skBlank(it);
+    if(!truth){ const o=skOthers(p,i,6).map(j=>skBlank(skItem(p,j))).filter(Boolean); if(o.length) txt=o[0]; else truth=true; }
+    const q=`Stimmt das? Ist mit ___ <b>${it.n}</b> gemeint?`;
+    return {say:`Stimmt das? Ist hier ${it.n} gemeint? ${txt.replace(/___/g,'Lücke')}`,build(box,finish){ box.appendChild(head(q)); box.appendChild(E('p','skclue','„'+txt+'“'));
+      skOptions(box,['Ja, stimmt ✔','Nein ✘'],truth?'Ja, stimmt ✔':'Nein ✘',finish,expl); }}; }
+  if(type==='chap'){ const o=shuffle(SK_PAGES.map((_,j)=>j).filter(j=>j!==p)).slice(0,3); const opts=shuffle([pg.t,...o.map(j=>SK_PAGES[j].t)]);
+    return {say:`Zu welchem Kapitel gehört ${it.n}?`,build(box,finish){ box.appendChild(head(`Zu welchem Kapitel gehört <b>${it.e?it.e+' ':''}${nm}</b>?`)); skOptions(box,opts,pg.t,finish,expl); }}; }
+}
+function skNext(){
+  clearTimers(); $('fb').hidden=true; $('steps').innerHTML='';
+  if(S.mode==='entdecken'){ skPicker(); return; }
+  const pages=S.mode==='kapitel'?[S.skChap]:SK_PAGES.map((_,j)=>j);
+  const key=skPickKey(pages); S.D=skQuestion(key); S.phase='answer'; updateStatus();
+  const box=$('sk'); box.innerHTML=''; box.classList.remove('locked');
+  $('prompt').innerHTML=S.mode==='kapitel'?`${SK_PAGES[S.skChap].i} <b>${SK_PAGES[S.skChap].t}</b>`:'🌍 <b>Gesamt-Quiz</b>: alle Kapitel';
+  S.D.build(box,skFinish);
+  const rd=E('button','ghost sm skread','🔊 Vorlesen'); rd.addEventListener('click',()=>{const v=skVoiceOn;skVoiceOn=true;skSpeak(S.D.say);skVoiceOn=v;}); box.appendChild(rd);
+  skSpeak(S.D.say);
+}
+function skFinish(res){
+  if(S.phase!=='answer')return; S.phase='feedback'; $('sk').classList.add('locked');
+  let gained; if(res.ok){ S.correct++; S.streak++; gained=15+(S.streak>=3?5:0); sfx.good(); } else { S.streak=0; gained=Math.round(res.frac*15/2); sfx.bad(); }
+  S.score+=gained;
+  const fb=$('fb'); fb.hidden=false; fb.className='feedback '+(res.ok?'good':'bad');
+  const praise=['Super!','Klasse!','Richtig!','Forscher-Wissen!','Prima!','Stark!'][rnd(0,5)];
+  fb.innerHTML=`<span class="head">${res.ok?praise+' +'+gained:(res.frac?'Im zweiten Versuch! +'+gained:'Nicht ganz!')}</span>${res.explain||''}`;
+  const nb=E('button','big',S.task+1>=TOTAL?'Ergebnis ansehen':'Weiter'); nb.id='nextBtn'; nb.addEventListener('click',()=>{skHush();advance();}); fb.appendChild(nb);
+  updateStatus(); fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 function setSubject(sub){
   S.subj=sub; store.set('subj',sub);
   $('subjects').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.subj===sub));
@@ -901,10 +1451,16 @@ function setSubject(sub){
   cards.forEach(c=>c.hidden=(c.dataset.subj||'mathe')!==sub);
   const cur=cards.find(c=>c.dataset.mode===S.mode&&!c.hidden)||cards.find(c=>!c.hidden);
   S.mode=pick($('modes'),'mode',cur);
-  $('introMathe').hidden=sub!=='mathe'; $('introDeutsch').hidden=sub!=='deutsch';
+  $('introMathe').hidden=sub!=='mathe'; $('introDeutsch').hidden=sub!=='deutsch'; $('introSach').hidden=sub!=='sachkunde'; $('skVoiceSet').hidden=sub!=='sachkunde'; skModeUI();
   $('rangeSet').hidden=sub!=='mathe'; $('speedSet').hidden=sub!=='mathe'; $('abcSet').hidden=S.mode!=='abc';
   renderLB('lbMenu');
 }
+S.skChap=Math.min(store.get('skChap',0),SK_PAGES.length-1);
+SK_PAGES.forEach((pg,i)=>{const b=document.createElement('button');b.dataset.chap=i;b.setAttribute('aria-pressed',i===S.skChap);b.textContent=pg.i+' '+pg.t;$('skChaps').appendChild(b);});
+$('skChaps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.skChap=+pick($('skChaps'),'chap',b);store.set('skChap',S.skChap);renderLB('lbMenu');});
+$('skVoice').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;skVoiceOn=pick($('skVoice'),'v',b)==='1';store.set('skVoice',skVoiceOn?1:0);if(!skVoiceOn)skHush();});
+document.querySelectorAll('#skVoice button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===skVoiceOn));
+function skModeUI(){ const m=S.mode; $('skChapSet').hidden=m!=='kapitel'; $('lbMenuBox').hidden=m==='entdecken'; $('skFoundLbl').textContent=skFoundCount()+' von '+SK_TOTAL_ITEMS+' entdeckt'; }
 $('subjects').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSubject(b.dataset.subj);});
 $('abcHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.abcCover=pick($('abcHelp'),'help',b)==='2';renderLB('lbMenu');}});
 
@@ -1188,7 +1744,7 @@ function endGame(){
   store.set('stars',store.get('stars',0)+stars);
   $('stars').innerHTML=STAR(stars>=1)+STAR(stars>=2)+STAR(stars>=3);
   $('endScore').textContent=S.score+' Punkte';
-  $('endTitle').textContent=stars===3?(isDE(S.mode)?'Deutsch-Profi!':S.mode==='abc'?'ABC-Profi!':isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
+  $('endTitle').textContent=stars===3?(isSK(S.mode)?'Forscher-Profi!':isDE(S.mode)?'Deutsch-Profi!':S.mode==='abc'?'ABC-Profi!':isStrahl(S.mode)?'Zahlenstrahl-Profi!':'Blitz-Profi!'):stars===2?'Super gemacht!':stars===1?'Gut geübt!':'Weiter üben, du schaffst das!';
   $('endText').innerHTML=`${S.correct} von ${TOTAL} richtig.`+(rec?' <b>Neuer Rekord!</b>':'')+(usesBlitz(S.mode)?` Dein schnellster Blitz: ${fmt(S.ms)}.`:'');
   refreshMenu(); show('end');
   saveScore({name:S.player,score:S.score,correct:S.correct,mode:S.mode,range:lbRange(),ts:Date.now()});
@@ -1196,7 +1752,7 @@ function endGame(){
 }
 
 /* ---------- Spielername ---------- */
-const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel',verben:'Verben finden',formen:'Personalformen',stamm:'Wortstamm & Endung',punkt:'Punkt & Großschreibung',sort:'ABC sortieren',schreib:'Selbst schreiben',mix:'Test-Training'};
+const MODE_NAMES={blitz:'Blitzblick',legen:'Zahl legen',rest:'Profi: Bis 100',strahl:'Zahlenstrahl',rechnen:'Rechnen am Zahlenstrahl',ablesen:'Zahlen ablesen',abc:'ABC-Spiel',entdecken:'Weltreise',kapitel:'Kapitel-Abfrage',gesamt:'Gesamt-Quiz',verben:'Verben finden',formen:'Personalformen',stamm:'Wortstamm & Endung',punkt:'Punkt & Großschreibung',sort:'ABC sortieren',schreib:'Selbst schreiben',mix:'Test-Training'};
 S.player=store.get('player','');
 function cleanName(s){return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);}
 function setPlayer(n){S.player=n;store.set('player',n);$('playerLbl').textContent=n||'–';
@@ -1240,7 +1796,7 @@ function renderLB(id){
   const meIdx=lastEntry&&id==='lbEnd'?rows.findIndex(r=>r.ts===lastEntry.ts&&r.name===lastEntry.name):-1;
   el.innerHTML='';
   const head=document.createElement('div');head.className='lbhead';
-  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]}${isDE(mode)?'':' · '+(mode==='abc'?(range===2?'abgedeckt':'sichtbar'):'bis '+range)}`;
+  const h=document.createElement('h3');h.textContent=`Rangliste · ${MODE_NAMES[mode]}${mode==='kapitel'?' · '+((SK_PAGES[range-1]||{}).t||''):(isDE(mode)||isSK(mode))?'':' · '+(mode==='abc'?(range===2?'abgedeckt':'sichtbar'):'bis '+range)}`;
   const s=document.createElement('span');s.className='src';s.textContent=online?'Online, für alle':'Auf diesem Gerät';
   head.append(h,s);el.appendChild(head);
   if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='Noch keine Einträge. Spiel eine Runde und hol dir Platz 1!';el.appendChild(p);return;}
@@ -1283,7 +1839,7 @@ function confetti(){
 $('startBtn').addEventListener('click',()=>{ S.player?startGame():openWho('start'); });
 $('againBtn').addEventListener('click',startGame);
 $('menuBtn').addEventListener('click',()=>{refreshMenu();show('menu');});
-$('quitBtn').addEventListener('click',()=>{clearTimers();S.phase='idle';refreshMenu();show('menu');});
+$('quitBtn').addEventListener('click',()=>{clearTimers();skHush();skModeUI();S.phase='idle';refreshMenu();show('menu');});
 
 /* Startzustand: Beispielfeld mit 37 zeigen */
 refreshMenu(); fill(37); $('playerLbl').textContent=S.player||'–'; setSubject(store.get('subj','mathe')); openWho('menu');
