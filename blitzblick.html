@@ -31,7 +31,7 @@ html,body{min-height:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:22px 22px;}
-.wrap{max-width:980px;margin:0 auto;padding-block:18px 40px;
+.wrap{max-width:1180px;margin:0 auto;padding-block:18px 40px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:18px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -73,6 +73,10 @@ p{margin:0;line-height:1.5}
 .game{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
 .fieldbox{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.game.wide .fieldbox,.game.wide .side{flex-basis:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media (min-width:700px) and (pointer:coarse){.skhot{font-size:clamp(28px,6.5cqw,56px)}.skhot.chip{font-size:clamp(13px,2.2cqw,19px);padding:5px 10px}.skopt{padding:16px;font-size:1.2rem}.skq{font-size:1.45rem}.skinfo{font-size:1.2rem}.skclue{font-size:1.25rem}}
 .status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-variant-numeric:tabular-nums}
 .progress{height:10px;background:var(--grid);border-radius:99px;overflow:hidden}
 .progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
@@ -266,7 +270,7 @@ p{margin:0;line-height:1.5}
 
 /* Sachkunde */
 .sk{gap:12px}
-.skscene{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.skscene{position:relative;width:min(100%,calc(66vh * 1.6));margin-inline:auto;aspect-ratio:16/10;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .skscene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .skhot{all:unset;position:absolute;transform:translate(-50%,-50%);cursor:pointer;font-size:clamp(20px,7cqw,44px);line-height:1;padding:2px;border-radius:12px;transition:transform .12s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));-webkit-tap-highlight-color:transparent}
 .skhot:hover,.skhot:focus-visible{transform:translate(-50%,-50%) scale(1.15)}
@@ -679,7 +683,7 @@ function startGame(){
   Object.assign(S,{task:0,score:0,streak:0,correct:0,ms:S.startMs,phase:'idle',last:-1});
   const legen=S.mode==='legen', strahl=isStrahl(S.mode), abc=S.mode==='abc', de=isDE(S.mode), sk=isSK(S.mode);
   board().classList.toggle('legen',legen);
-  board().hidden=strahl||abc||de||sk; $('strahl').hidden=!strahl; $('abc').hidden=!abc; $('de').hidden=!de; $('de').innerHTML=''; $('sk').hidden=!sk; $('sk').innerHTML='';
+  board().hidden=strahl||abc||de||sk; $('strahl').hidden=!strahl; $('abc').hidden=!abc; $('de').hidden=!de; $('de').innerHTML=''; $('sk').hidden=!sk; $('sk').innerHTML=''; $('game').classList.toggle('wide',de||sk);
   $('keys').hidden=legen||abc||de||sk; $('answer').hidden=legen||abc||de||sk; $('legenBtns').hidden=!legen; $('choices').hidden=true;
   dots.forEach(d=>d.tabIndex=legen?0:-1);
   $('speedLbl').parentElement.hidden=!usesBlitz(S.mode);
@@ -1327,6 +1331,9 @@ let skVoiceOn=store.get('skVoice',1)===1, skVoiceObj=null;
 function skSpeak(txt){ if(!skVoiceOn)return; try{ const ss=window.speechSynthesis; if(!ss)return; ss.cancel();
   if(!skVoiceObj){ const vs=ss.getVoices(); skVoiceObj=vs.find(v=>/^de/i.test(v.lang)&&/female|anna|petra|helena|katja/i.test(v.name))||vs.find(v=>/^de/i.test(v.lang))||null; }
   const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,'')); u.lang='de-DE'; u.rate=.95; u.pitch=1.05; if(skVoiceObj)u.voice=skVoiceObj; ss.speak(u); }catch(e){} }
+try{ if(window.speechSynthesis){ speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{skVoiceObj=null;}); } }catch(e){}
+let skUnlocked=false; const skUnlock=()=>{ if(skUnlocked)return; skUnlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='de-DE'; speechSynthesis.speak(u); }catch(e){} };
+document.addEventListener('touchend',skUnlock,{once:true,passive:true}); document.addEventListener('click',skUnlock,{once:true});
 function skHush(){ try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){} }
 /* Szene zeichnen */
 function skScene(p,opt={}){
