@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Blitzblick 100</title>
-<meta name="claude:search" content="Ein buntes Lernspiel für Grundschulkinder mit Mathe, Deutsch und Sachkunde. Kinder üben am Hunderterfeld und Zahlenstrahl, trainieren Alphabet, Verben und Rechtschreibung und entdecken in gezeichneten Bildern die Erde mit Vulkanen, Ozeanen, Wetter und Tieren. Mit Quiz, Vorlesen und Rangliste.">
+<meta name="claude:search" content="Ein buntes Lernspiel für Grundschulkinder mit Mathe, Deutsch und Sachkunde. Kinder üben am Hunderterfeld und Zahlenstrahl, trainieren Alphabet, Verben und Rechtschreibung, schreiben mit dem Finger in Schreibschrift und entdecken in gezeichneten Bildern die Erde mit Vulkanen, Ozeanen, Wetter und Tieren. Mit Quiz, Vorlesen und Rangliste.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Andika:wght@400;700&family=Playwrite+DE+SAS&family=Playwrite+DE+VA&family=Playwrite+DE+LA&family=Playwrite+DE+Grund&display=swap">
 <style>
 /* Layout: Rechenheft-Kästchenpapier als Grund; links das Hunderterfeld, rechts das Bedienfeld (auf dem Handy untereinander). Abdeckblatt aus Pappe deckt das Feld nach dem Blitz ab. */
 :root{
@@ -315,6 +315,21 @@ button.sm{padding:6px 12px;font-size:.95rem}
 .skchaps{flex-wrap:wrap}
 @media (max-width:520px){.skopts{grid-template-columns:1fr}}
 
+
+/* Handschrift */
+.pad canvas{display:block;width:100%;height:100%;touch-action:none;border-radius:10px;background:var(--paper)}
+.cpad{width:100%;height:clamp(120px,18vw,170px);border:2px solid var(--line);border-radius:12px}
+.cfield{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.ctools{display:flex;gap:8px}
+.pfield{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbox{width:clamp(48px,7vw,70px);height:clamp(72px,10.5vw,105px);border:2px solid var(--line);border-radius:10px}
+.pread{font:700 1.2rem "Andika",var(--body);min-height:1.4em;color:var(--blue)}
+.pclr{all:unset;cursor:pointer;font-size:.85rem;color:var(--muted);padding:2px 8px;border-radius:8px}
+.wrow.hand{grid-template-columns:minmax(0,1fr)}
+.cmp{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cmodel{font-size:clamp(1.8rem,4.5vw,2.8rem);line-height:1.6;color:var(--blue);padding:2px 10px;border-bottom:2px solid var(--line)}
+.skwarn{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 /* Ende */
 .stars{display:flex;gap:10px;justify-content:center;margin:8px 0}
 .stars svg{width:64px;height:64px}
@@ -485,6 +500,24 @@ details ul{margin:10px 0 0;padding-left:20px;line-height:1.55}
         <div class="seg" id="skVoice">
           <button data-v="1" aria-pressed="true">🔊 an</button>
           <button data-v="0" aria-pressed="false">aus</button>
+        </div>
+        <button class="ghost sm" id="skTest" type="button">Ton testen</button>
+      </div>
+      <div class="row" id="wSet" hidden>
+        <span class="label">Schreiben mit</span>
+        <div class="seg" id="wMode">
+          <button data-w="schreib" aria-pressed="false">✍️ Schreibschrift</button>
+          <button data-w="druck" aria-pressed="false">🔤 Druckbuchstaben</button>
+          <button data-w="tasten" aria-pressed="false">⌨️ Tastatur</button>
+        </div>
+      </div>
+      <div class="row" id="wFontSet" hidden>
+        <span class="label">Schrift der Vorlage</span>
+        <div class="seg" id="wFont">
+          <button data-f="SAS" aria-pressed="false">SAS</button>
+          <button data-f="VA" aria-pressed="false">VA</button>
+          <button data-f="LA" aria-pressed="false">LA</button>
+          <button data-f="Grund" aria-pressed="false">Grundschrift</button>
         </div>
       </div>
       <div class="row" id="abcSet" hidden>
@@ -1328,11 +1361,19 @@ const skName=n=>n.replace(/^(der|die|das) /,'');
 const skItem=(p,i)=>{const [e,n,x,y,t]=SK_PAGES[p].it[i];return {p,i,e,n,x,y,t};};
 /* Vorlesen */
 let skVoiceOn=store.get('skVoice',1)===1, skVoiceObj=null;
-function skSpeak(txt){ if(!skVoiceOn)return; try{ const ss=window.speechSynthesis; if(!ss)return; ss.cancel();
-  if(!skVoiceObj){ const vs=ss.getVoices(); skVoiceObj=vs.find(v=>/^de/i.test(v.lang)&&/female|anna|petra|helena|katja/i.test(v.name))||vs.find(v=>/^de/i.test(v.lang))||null; }
-  const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,'')); u.lang='de-DE'; u.rate=.95; u.pitch=1.05; if(skVoiceObj)u.voice=skVoiceObj; ss.speak(u); }catch(e){} }
-try{ if(window.speechSynthesis){ speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{skVoiceObj=null;}); } }catch(e){}
-let skUnlocked=false; const skUnlock=()=>{ if(skUnlocked)return; skUnlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='de-DE'; speechSynthesis.speak(u); }catch(e){} };
+const skQ=[]; let skTried=false, skHeard=false, skWarnT=null;
+function skPickVoice(){ const vs=window.speechSynthesis.getVoices()||[]; return vs.find(v=>/^de/i.test(v.lang)&&/anna|petra|helena|katja|female/i.test(v.name))||vs.find(v=>/^de/i.test(v.lang))||null; }
+function skSpeak(txt,manual){ if(!skVoiceOn&&!manual)return; try{ const ss=window.speechSynthesis; if(!ss||!window.SpeechSynthesisUtterance){ if(manual)skWarn('Dieses Gerät kann leider nicht vorlesen.'); return; }
+  const go=()=>{ const u=new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g,'')); u.lang='de-DE'; u.rate=.95; u.volume=1;
+    if(!skVoiceObj)skVoiceObj=skPickVoice(); if(skVoiceObj)u.voice=skVoiceObj;
+    u.onstart=()=>{skHeard=true;clearTimeout(skWarnT);skWarn('');}; u.onend=u.onerror=()=>{const i=skQ.indexOf(u);if(i>=0)skQ.splice(i,1);};
+    skQ.push(u); if(skQ.length>5)skQ.shift(); if(ss.paused)ss.resume(); ss.speak(u);
+    if(manual&&!skHeard){ clearTimeout(skWarnT); skWarnT=setTimeout(()=>{ if(!skHeard)skWarn('Kein Ton? Am iPhone den Stummschalter an der Seite ausschalten (kein Orange zu sehen) und lauter stellen.'); },2500); } };
+  if(ss.speaking||ss.pending){ ss.cancel(); setTimeout(go,120); } else go(); }catch(e){} }
+function skWarn(t){ let w=document.getElementById('skWarn'); if(!t){ if(w)w.remove(); return; }
+  if(!w){ w=E('div','skwarn'); w.id='skWarn'; document.body.appendChild(w); } w.textContent='🔇 '+t; }
+try{ if(window.speechSynthesis&&speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',()=>{skVoiceObj=null;}); }catch(e){}
+let skUnlocked=false; const skUnlock=()=>{ if(skUnlocked)return; skUnlocked=true; try{ const u=new SpeechSynthesisUtterance('.'); u.volume=0.01; u.lang='de-DE'; skQ.push(u); speechSynthesis.speak(u); }catch(e){} };
 document.addEventListener('touchend',skUnlock,{once:true,passive:true}); document.addEventListener('click',skUnlock,{once:true});
 function skHush(){ try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){} }
 /* Szene zeichnen */
@@ -1374,7 +1415,7 @@ function skPage(p){
     if(isNew){ l.push(i); f[pg.id]=l; store.set('skFound',f); b.classList.add('found'); beep(660+l.length*20,.08); }
     sc.btns.forEach(x=>x.classList.toggle('cur',x===b));
     info.innerHTML=`<div class="skih"><span class="ie">${it.e||'🔎'}</span><b>${skName(it.n)}</b><button class="ghost sm" aria-label="Nochmal vorlesen">🔊</button></div><p>${it.t}</p>`;
-    info.querySelector('button').addEventListener('click',()=>skSpeak(skName(it.n)+'. '+it.t));
+    info.querySelector('button').addEventListener('click',()=>skSpeak(skName(it.n)+'. '+it.t,true));
     skSpeak(skName(it.n)+'. '+it.t); upd(); updateStatus();
     if(isNew&&l.length===pg.it.length){ sfx.good(); confetti(); info.insertAdjacentHTML('beforeend','<p class="skall">⭐ Super! Du hast auf dieser Seite alles entdeckt!</p>'); }
   }});
@@ -1437,7 +1478,7 @@ function skNext(){
   const box=$('sk'); box.innerHTML=''; box.classList.remove('locked');
   $('prompt').innerHTML=S.mode==='kapitel'?`${SK_PAGES[S.skChap].i} <b>${SK_PAGES[S.skChap].t}</b>`:'🌍 <b>Gesamt-Quiz</b>: alle Kapitel';
   S.D.build(box,skFinish);
-  const rd=E('button','ghost sm skread','🔊 Vorlesen'); rd.addEventListener('click',()=>{const v=skVoiceOn;skVoiceOn=true;skSpeak(S.D.say);skVoiceOn=v;}); box.appendChild(rd);
+  const rd=E('button','ghost sm skread','🔊 Vorlesen'); rd.addEventListener('click',()=>skSpeak(S.D.say,true)); box.appendChild(rd);
   skSpeak(S.D.say);
 }
 function skFinish(res){
@@ -1465,9 +1506,15 @@ function setSubject(sub){
 S.skChap=Math.min(store.get('skChap',0),SK_PAGES.length-1);
 SK_PAGES.forEach((pg,i)=>{const b=document.createElement('button');b.dataset.chap=i;b.setAttribute('aria-pressed',i===S.skChap);b.textContent=pg.i+' '+pg.t;$('skChaps').appendChild(b);});
 $('skChaps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.skChap=+pick($('skChaps'),'chap',b);store.set('skChap',S.skChap);renderLB('lbMenu');});
+$('skTest').addEventListener('click',()=>skSpeak('Hallo! So klinge ich beim Vorlesen.',true));
 $('skVoice').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;skVoiceOn=pick($('skVoice'),'v',b)==='1';store.set('skVoice',skVoiceOn?1:0);if(!skVoiceOn)skHush();});
 document.querySelectorAll('#skVoice button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===skVoiceOn));
-function skModeUI(){ const m=S.mode; $('skChapSet').hidden=m!=='kapitel'; $('lbMenuBox').hidden=m==='entdecken'; $('skFoundLbl').textContent=skFoundCount()+' von '+SK_TOTAL_ITEMS+' entdeckt'; }
+function wUI(){ const de=isDE(S.mode); $('wSet').hidden=!de; $('wFontSet').hidden=!de||WMODE!=='schreib';
+  document.querySelectorAll('#wMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===WMODE));
+  document.querySelectorAll('#wFont button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===WFONT);b.style.fontFamily=`"${WFONTS[b.dataset.f]}",cursive`;}); }
+$('wMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WMODE=b.dataset.w;store.set('wmode',WMODE);wUI();});
+$('wFont').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WFONT=b.dataset.f;store.set('wfont',WFONT);wUI();});
+function skModeUI(){ const m=S.mode; wUI(); $('skChapSet').hidden=m!=='kapitel'; $('lbMenuBox').hidden=m==='entdecken'; $('skFoundLbl').textContent=skFoundCount()+' von '+SK_TOTAL_ITEMS+' entdeckt'; }
 $('subjects').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSubject(b.dataset.subj);});
 $('abcHelp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.abcCover=pick($('abcHelp'),'help',b)==='2';renderLB('lbMenu');}});
 
@@ -1658,7 +1705,168 @@ function umlautBar(box,getInput){ const bar=E('div','ubar'); ['ä','ö','ü','ß
   b.addEventListener('click',()=>{const i=getInput(); if(!i)return; const a=i.selectionStart??i.value.length, z=i.selectionEnd??a; i.value=i.value.slice(0,a)+ch+i.value.slice(z); i.focus(); i.setSelectionRange(a+1,a+1);}); bar.appendChild(b);});
   box.appendChild(bar); }
 /* gemeinsamer Ablauf: Liste von {label(html), want, hint?} -> Eingabefelder */
+/* ---------- Handschrift-Erkennung (Kleinbuchstaben, Punktwolken-Vergleich) ---------- */
+const HW=(()=>{
+  const N=40;
+  const A=(cx,cy,rx,ry,a0,a1)=>{const o=[],n=Math.max(8,Math.round(Math.abs(a1-a0)/12));for(let k=0;k<=n;k++){const t=(a0+(a1-a0)*k/n)*Math.PI/180;o.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)]);}return o;};
+  const L=(...p)=>p;
+  const cat=(...s)=>s.flat();
+  /* Koordinaten: Oberlinie 0, Mittellinie 40, Grundlinie 100, Unterlinie 140 */
+  const O=()=>A(50,70,24,30,0,360);
+  const T={
+    a:[[O(),L([74,42],[74,100])],[[...A(50,70,24,30,-20,-350),[74,42],[74,100]]],[[...A(50,70,22,30,-10,-360),[72,100],[80,100]]]],
+    b:[[L([26,0],[26,100]),A(50,70,24,30,-180,180)],[[[26,0],[26,100],...A(50,72,24,28,180,-180)]]],
+    c:[[A(52,70,24,30,-40,-320)]],
+    d:[[O(),L([74,0],[74,100])],[[...A(50,70,24,30,-10,-360),[74,0],[74,100]]]],
+    e:[[cat(L([27,70],[75,70]),A(51,70,24,30,0,-310))]],
+    f:[[A(62,16,14,14,-20,-180),L([48,16],[48,100]),L([30,42],[68,42])],[[...A(62,16,14,14,-20,-180),[48,100]],L([30,42],[68,42])]],
+    g:[[O(),cat(L([74,42],[74,122]),A(52,122,22,18,0,150))],[[...A(50,68,24,28,-10,-360),[74,42],[74,122],...A(52,122,22,18,0,150)]]],
+    h:[[L([26,0],[26,100]),cat(A(50,66,24,24,-180,0),L([74,66],[74,100]))],[[[26,0],[26,100],...A(50,66,24,24,-180,0),[74,100]]]],
+    i:[[L([50,40],[50,100])]],
+    j:[[cat(L([56,40],[56,124]),A(40,124,16,16,0,150))]],
+    k:[[L([26,0],[26,100]),L([72,40],[28,74],[76,100])],[[[26,0],[26,100]],L([72,40],[28,72]),L([40,66],[76,100])]],
+    l:[[L([50,0],[50,100])]],
+    m:[[L([14,40],[14,100]),cat(A(32,62,18,22,-180,0),L([50,62],[50,100])),cat(A(68,62,18,22,-180,0),L([86,62],[86,100]))],[[[14,40],[14,100],...A(32,62,18,22,-180,0),[50,100],...A(68,62,18,22,-180,0),[86,100]]]],
+    n:[[L([26,40],[26,100]),cat(A(50,66,24,26,-180,0),L([74,66],[74,100]))],[[[26,40],[26,100],...A(50,66,24,26,-180,0),[74,100]]]],
+    o:[[O()]],
+    p:[[L([26,40],[26,140]),A(50,70,24,30,-180,180)],[[[26,140],[26,40],...A(50,70,24,30,180,-180)]]],
+    q:[[O(),L([74,40],[74,140])],[[...A(50,70,24,30,-10,-360),[74,40],[74,140]]]],
+    r:[[L([30,40],[30,100]),A(52,66,22,22,-180,-60)],[[[30,40],[30,100],...A(52,66,22,22,180,300)]]],
+    s:[[cat(A(50,55,20,14,-20,-270),A(50,84,20,15,-90,140))]],
+    t:[[cat(L([50,8],[50,88]),A(62,88,12,12,180,90)),L([28,40],[72,40])]],
+    u:[[cat(L([26,40],[26,74]),A(50,74,24,26,180,0),L([74,74],[74,40])),L([74,40],[74,100])],[[[26,40],[26,74],...A(50,74,24,26,180,0),[74,40],[74,100]]]],
+    v:[[L([24,40],[50,100],[76,40])]],
+    w:[[L([10,40],[30,100],[50,56],[70,100],[90,40])]],
+    x:[[L([26,40],[74,100]),L([74,40],[26,100])]],
+    y:[[L([26,40],[52,100]),L([76,40],[40,140])],[[[26,40],[52,100]],L([76,40],[52,100],[40,140])]],
+    z:[[L([26,40],[74,40],[26,100],[74,100])]],
+    'ß':[[cat(L([26,100],[26,20]),A(46,20,20,18,-180,30),L([62,36],[46,46],[52,48]),A(46,74,26,26,-80,120))]]
+  };
+  const ASC=new Set(['b','d','f','h','k','l','t','ß']), DESC=new Set(['g','j','p','q','y']);
+  function flat(strokes){ return strokes.flatMap((s,i)=>s.map(p=>({x:p[0],y:p[1],id:i}))); }
+  function pathLen(p){let d=0;for(let i=1;i<p.length;i++)if(p[i].id===p[i-1].id)d+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return d;}
+  function resample(pts){ const I=pathLen(pts)/(N-1); let D=0; const out=[{...pts[0]}]; pts=pts.map(p=>({...p}));
+    for(let i=1;i<pts.length;i++){ if(pts[i].id!==pts[i-1].id)continue; const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+      if(D+d>=I&&d>0){ const q={x:pts[i-1].x+((I-D)/d)*(pts[i].x-pts[i-1].x),y:pts[i-1].y+((I-D)/d)*(pts[i].y-pts[i-1].y),id:pts[i].id}; out.push(q); pts.splice(i,0,q); D=0; } else D+=d; }
+    while(out.length<N)out.push({...pts[pts.length-1]}); return out.slice(0,N); }
+  function norm(pts){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; pts.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);});
+    const s=Math.max(x1-x0,y1-y0)||1; let p=pts.map(q=>({x:(q.x-x0)/s,y:(q.y-y0)/s,id:q.id})); const cx=p.reduce((a,q)=>a+q.x,0)/N, cy=p.reduce((a,q)=>a+q.y,0)/N;
+    return p.map(q=>({x:q.x-cx,y:q.y-cy})); }
+  function cloudDist(a,b,start){ const m=new Array(N).fill(false); let sum=0,i=start;
+    do{ let idx=-1,min=1e9; for(let j=0;j<N;j++)if(!m[j]){const d=(a[i].x-b[j].x)**2+(a[i].y-b[j].y)**2; if(d<min){min=d;idx=j;}} m[idx]=true; sum+=(1-((i-start+N)%N)/N)*Math.sqrt(min); i=(i+1)%N; }while(i!==start); return sum; }
+  function match(a,b){ let min=1e9; const step=Math.floor(Math.pow(N,.5)); for(let i=0;i<N;i+=step)min=Math.min(min,cloudDist(a,b,i),cloudDist(b,a,i)); return min; }
+  const TPL=[]; Object.entries(T).forEach(([ch,vars])=>vars.forEach(v=>TPL.push({ch,c:norm(resample(flat(v)))})));
+  /* strokes: [[[x,y],...],...] in Linien-Koordinaten. Ergebnis: [{ch,d}] sortiert */
+  function recognize(strokes){
+    strokes=strokes.filter(s=>s.length);
+    if(!strokes.length)return null;
+    const bb=s=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});return{x0,y0,x1,y1,w:x1-x0,h:y1-y0};};
+    const all=bb(strokes.flat());
+    /* Punkte (für i, j, ä, ö, ü) erkennen: kleine Striche oberhalb der Mittellinie */
+    let dots=0; const body=[];
+    strokes.forEach(s=>{const b=bb(s); if(strokes.length>1&&Math.max(b.w,b.h)<18&&b.y1<52)dots++; else body.push(s);});
+    if(!body.length)return null;
+    const pts=flat(body); if(pathLen(pts)<4) return [{ch:dots?'i':'.',d:0}];
+    const c=norm(resample(pts)); const bbb=bb(body.flat());
+    const asc=bbb.y0<22, desc=bbb.y1>118;
+    const best={};
+    TPL.forEach(t=>{ let d=match(c,t.c); if(ASC.has(t.ch)!==asc)d+=t.ch==='t'?1.2:3.5; if(DESC.has(t.ch)!==desc)d+=3.5;
+      if(best[t.ch]===undefined||d<best[t.ch])best[t.ch]=d; });
+    let res=Object.entries(best).map(([ch,d])=>({ch,d})).sort((a,b)=>a.d-b.d);
+    if(dots){ const um={a:'ä',o:'ö',u:'ü'}; res=res.map(r=>({ch:um[r.ch]||r.ch,d:r.d+(um[r.ch]||r.ch==='i'||r.ch==='j'?0:1.5)})).sort((a,b)=>a.d-b.d); }
+    return res;
+  }
+  return {recognize,T};
+})();
+/* ---------- Mit dem Finger schreiben ---------- */
+const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+let WMODE=store.get('wmode',coarse?'schreib':'tasten'); // schreib | druck | tasten
+let WFONT=store.get('wfont','SAS');
+const WFONTS={SAS:'Playwrite DE SAS',VA:'Playwrite DE VA',LA:'Playwrite DE LA',Grund:'Playwrite DE Grund'};
+/* Zeichenfläche mit Schullinien. Linien-Koordinaten: Oberlinie 0, Mittellinie 40, Grundlinie 100, Unterlinie 140 */
+function drawPad(cls,onChange,onIdle){
+  const wrap=E('div','pad '+cls); const cv=document.createElement('canvas'); wrap.appendChild(cv);
+  const ctx=cv.getContext('2d'); let strokes=[], cur=null, idleT=null, locked=false;
+  const css=()=>getComputedStyle(document.documentElement);
+  function size(){ const r=cv.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; if(!r.width)return; cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); paint(); }
+  const toL=(x,y)=>{const h=cv.getBoundingClientRect().height;return [x/h*150,y/h*150-5];};
+  const fromL=(X,Y)=>{const h=cv.getBoundingClientRect().height;return [X/150*h,(Y+5)/150*h];};
+  function paint(){ const r=cv.getBoundingClientRect(); const w=r.width,h=r.height; ctx.clearRect(0,0,w,h);
+    const y=v=>fromL(0,v)[1];
+    ctx.fillStyle='rgba(120,170,230,.13)'; ctx.fillRect(0,y(40),w,y(100)-y(40));
+    [[0,'.35'],[40,'.6'],[100,'.9'],[140,'.35']].forEach(([v,a])=>{ctx.strokeStyle=`rgba(90,110,150,${a})`;ctx.lineWidth=v===100?1.6:1;ctx.beginPath();ctx.moveTo(0,y(v));ctx.lineTo(w,y(v));ctx.stroke();});
+    ctx.strokeStyle=css().getPropertyValue('--ink')||'#1F2B47'; ctx.lineWidth=Math.max(3,h/34); ctx.lineCap='round'; ctx.lineJoin='round';
+    strokes.forEach(s=>{ctx.beginPath();s.forEach((p,i)=>{const [X,Y]=fromL(p[0],p[1]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}); if(s.length===1){const [X,Y]=fromL(s[0][0],s[0][1]);ctx.lineTo(X+.1,Y);} ctx.stroke();}); }
+  const pos=e=>{const r=cv.getBoundingClientRect();return toL(e.clientX-r.left,e.clientY-r.top);};
+  cv.addEventListener('pointerdown',e=>{ if(locked)return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cur=[pos(e)]; strokes.push(cur); clearTimeout(idleT); paint(); });
+  cv.addEventListener('pointermove',e=>{ if(!cur)return; e.preventDefault(); (e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>cur.push(pos(ev))); paint(); });
+  const up=()=>{ if(!cur)return; cur=null; onChange&&onChange(); clearTimeout(idleT); idleT=setTimeout(()=>onIdle&&onIdle(),650); };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  new ResizeObserver(size).observe(cv);
+  return {el:wrap,cv,get strokes(){return strokes;},clear(){strokes=[];paint();onChange&&onChange();onIdle&&onIdle();},undo(){strokes.pop();paint();onChange&&onChange();onIdle&&onIdle();},lock(){locked=true;},empty:()=>!strokes.length};
+}
+/* Druckbuchstaben: ein Kästchen pro Buchstabe, automatisch erkannt */
+function printField(want){
+  const n=Math.min(14,[...want].length+2); const el=E('div','pfield'); const boxes=[];
+  for(let k=0;k<n;k++){ const col=E('div','pcol'); const rd=E('span','pread','');
+    const b={ch:'',rd}; b.pad=drawPad('pbox',null,()=>{ const res=HW.recognize(b.pad.strokes);
+      if(!res){b.ch='';rd.textContent='';return;} let pick=res[0]; const exp=[...want][k];
+      if(exp){ const e=res.find(r=>r.ch===exp); if(e&&e.d<=pick.d*1.22+.15)pick=e; }
+      b.ch=pick.ch; rd.textContent=pick.ch; });
+    const x=E('button','pclr','✕'); x.setAttribute('aria-label','Kästchen löschen'); x.addEventListener('click',()=>b.pad.clear());
+    col.append(b.pad.el,rd,x); el.appendChild(col); boxes.push(b); }
+  el.getValue=()=>boxes.map(b=>b.ch).join('').replace(/\./g,'');
+  el.lock=()=>boxes.forEach(b=>b.pad.lock());
+  return el;
+}
+/* Schreibschrift: freies Feld, danach Vergleich mit der Vorlage */
+function cursiveField(){
+  const el=E('div','cfield'); const pad=drawPad('cpad'); const tools=E('div','ctools');
+  const u=E('button','ghost sm','↶ zurück'), c=E('button','ghost sm','🗑 löschen');
+  u.addEventListener('click',()=>pad.undo()); c.addEventListener('click',()=>pad.clear()); tools.append(u,c); el.append(pad.el,tools);
+  el.pad=pad; el.lock=()=>{pad.lock(); tools.remove();}; return el;
+}
+const WMODE_HINT={schreib:'Schreibe mit dem Finger in Schreibschrift auf die Linien.',druck:'Schreibe jeden Buchstaben in ein eigenes Kästchen. Unter dem Kästchen siehst du, was die App gelesen hat.'};
+
 function writeTask(q,tip,items,opts={}){
+  if(WMODE!=='tasten') return writeTaskHand(q,tip,items,opts);
+  return writeTaskKeys(q,tip,items,opts);
+}
+function writeTaskHand(q,tip,items,opts){
+  const box1=WMODE==='druck'&&!opts.wide;
+  return {tip,q:q+`<br><span class="muted" style="font-weight:600;font-size:.9em">${WMODE_HINT[box1?'druck':'schreib']}</span>`,build(box,finish){
+    const list=E('div','wlist'); box.appendChild(list);
+    items.forEach(it=>{ const row=E('div','wrow hand'); const lab=E('div','wlab'); lab.innerHTML=it.label+(it.after?` <span class="wafter">… ${it.after}</span>`:'');
+      it.f=box1?printField(it.want):cursiveField(); it.res=E('div','wres'); row.append(lab,it.f,it.res); it.row=row; list.appendChild(row); });
+    const btn=doneBtn(box,()=>{
+      if(box1){ let right=0;
+        items.forEach(it=>{ const got=it.f.getValue(), ok=got===it.want; if(ok)right++; it.f.lock(); it.row.classList.add(ok?'good':'bad');
+          it.res.innerHTML=ok?'<span class="wok">✓</span>':`<span class="wgot">${diffHTML(got,it.want)}</span> <span class="wwant">richtig: <b>${it.want}</b></span>`; });
+        finish({ok:right===items.length,frac:right/items.length,explain:opts.explain?opts.explain():''}); return; }
+      if(items.some(it=>it.f.pad.empty())){ msg.textContent='Schreibe zuerst in alle Felder.'; return; }
+      btn.remove(); msg.textContent='Vergleiche: Hast du jedes Wort richtig geschrieben? Tippe ✔ oder ✘.';
+      items.forEach(it=>{ it.f.lock(); it.ok=null;
+        const cmp=E('div','cmp'); const model=E('div','cmodel',it.want); model.style.fontFamily=`"${WFONTS[WFONT]}",cursive`;
+        const yes=E('button','opt','✔ richtig'), no=E('button','opt','✘ nicht ganz');
+        const set=v=>{ it.ok=v; yes.classList.toggle('sel',v===true); no.classList.toggle('sel',v===false); check(); };
+        yes.addEventListener('click',()=>set(true)); no.addEventListener('click',()=>set(false));
+        const sb=E('div','optrow'); sb.append(yes,no); cmp.append(E('span','muted','So ist es richtig:'),model,sb); it.res.appendChild(cmp); });
+      const fin=doneBtn(box,()=>{ if(items.some(it=>it.ok===null))return;
+        const wrong=items.filter(it=>!it.ok);
+        if(wrong.length&&!S.hwRetry){ S.hwRetry=true; msg.textContent='Schreibe die Wörter mit ✘ noch einmal richtig ab.'; fin.remove();
+          wrong.forEach(it=>{ const again=cursiveField(); it.again=again; it.res.appendChild(again); });
+          doneBtn(box,()=>{ if(wrong.some(it=>it.again.pad.empty())){msg.textContent='Schreibe zuerst jedes Wort nochmal ab.';return;} S.hwRetry=false; wrong.forEach(it=>it.again.lock()); score(); },'Fertig');
+          return; }
+        S.hwRetry=false; score(); },'Auswerten');
+      fin.disabled=true; const check=()=>{fin.disabled=items.some(it=>it.ok===null);};
+      function score(){ const right=items.filter(it=>it.ok).length; items.forEach(it=>it.row.classList.add(it.ok?'good':'bad'));
+        finish({ok:right===items.length,frac:right/items.length,explain:opts.explain?opts.explain():items.map(it=>`<span class="split">${it.want}</span>`).join('')}); }
+      box.appendChild(fin); box.appendChild(msg);
+    },'Fertig geschrieben');
+    const msg=E('p','muted',''); box.appendChild(msg);
+  }};
+}
+function writeTaskKeys(q,tip,items,opts={}){
   return {tip,q,build(box,finish){
     let last=null; const list=E('div','wlist'); box.appendChild(list);
     items.forEach((it,k)=>{ const row=E('div','wrow'+(opts.wide?' wide':'')); const lab=E('div','wlab'); lab.innerHTML=it.label;
