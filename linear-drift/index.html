@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#071737">
+<meta name="robots" content="noindex">
+<title>Linear Drift · Sonnenpass</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1q4-3 8-1t8 0v11q-4 2-8 0t-8 1"/><path d="M6 4h4v4H6zm4 4h4v4h-4zm4-4h4v4h-4zm4 4h3v4h-3z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zm5 5 6 6m-6 0 6-6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M7 8c0-6 10-6 10 0 0 4-5 3-5 7m0 4v.4" stroke-width="3.3"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8" stroke-width="3.8"/></symbol>
+<symbol id="i-go" viewBox="0 0 32 24"><path d="M0 2h8l8 10-8 10H0l8-10zm14 0h8l8 10-8 10h-8l8-10z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke-width="3.4"/></symbol>
+<symbol id="i-alps" viewBox="0 0 28 24"><path d="M1 21 12 3l11 18zM9 10l3 2 3-2m1-1 3-4 8 16h-4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke-width="3"/></symbol>
+<symbol id="i-speed" viewBox="0 0 24 24"><path d="M3 18A10 10 0 1 1 21 18M12 14l6-6M5 13h1m1-5 1 1m4-4v1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m12 1-9 13h8l-1 9L22 9h-8l3-8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 4v7h7"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v6m-5 0h10"/></symbol>
+</defs></svg>
+<canvas id="view" aria-label="Rennstrecke am Sonnenpass"></canvas>
+<canvas id="fx"></canvas>
+<div id="home" hidden>
+ <div class="veil"></div>
+ <div class="bar"><span class="alps"><svg><use href="#i-alps"/></svg> SONNENPASS <i></i> 12 TORE</span>
+ <div class="tools"><button id="sound" class="icon" aria-label="Ton einschalten"><svg><use href="#i-mute"/></svg></button>
+ <button id="help" class="icon" aria-label="Anleitung"><svg><use href="#i-help"/></svg></button></div></div>
+ <div class="front">
+ <section class="primary">
+  <h1 aria-label="Linear Drift"><span class="rechen" data-word="LINEAR">LINEAR</span><span class="rush" data-word="DRIFT">DRIFT</span><i class="marks"></i></h1>
+  <div class="setup">
+   <label><small>Rechenthema</small><select id="topic" aria-label="Rechenthema"></select><svg><use href="#i-down"/></svg></label>
+   <label><small>Tempo</small><select id="pace" aria-label="Tempo"><option value="12">Sehr ruhig</option><option value="8" selected>Ruhig</option><option value="5.5">Normal</option><option value="3.8">Rasant</option></select><svg><use href="#i-down"/></svg></label>
+  </div>
+  <button class="main" id="start">Rennen starten <svg><use href="#i-go"/></svg></button>
+ </section>
+ <section class="hero">
+  <div class="art"><div class="oval"></div><img id="photo" alt="" draggable="false"></div>
+  <div class="picker">
+  <button class="icon back" id="prev" aria-label="Vorherige Figur"><svg><use href="#i-next"/></svg></button>
+  <button id="garageOpen" aria-label="Fahrerauswahl öffnen"><svg><use href="#i-grid"/></svg><span><b id="name"></b><small id="type"></small></span></button>
+  <button class="icon" id="next" aria-label="Nächste Figur"><svg><use href="#i-next"/></svg></button>
+  </div>
+ </section>
+ </div>
+</div>
+<main id="hud" hidden>
+ <div id="topLeft">
+  <div id="place"><b id="rank">6.</b><span id="maxDrivers">/ 6</span></div>
+  <div id="met"><svg><use href="#i-flag"/></svg> <span id="meter">Tor 1 / 12</span></div>
+  <div class="progress"><div id="done"></div></div>
+ </div>
+ <div id="topRight"><div id="pts"><svg><use href="#i-bolt"/></svg><span id="score">0</span></div>
+ <button class="icon" id="pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+ </div>
+ <canvas id="karte" width="120" height="360" aria-hidden="true"></canvas>
+ <div id="graph" hidden></div>
+ <section id="quiz" hidden>
+  <span id="repeat" hidden>Noch einmal</span>
+  <span id="problem"></span><div class="progress"><div id="timebar"></div></div>
+ </section>
+ <div id="message" hidden></div>
+ <div id="raceStart" hidden></div>
+ <div id="feedback" aria-live="polite" hidden></div>
+ <div id="speed"><b id="velocity">0</b> <span>km/h</span><div id="tach"><i></i></div></div>
+ <div id="pad" aria-label="Antwortspuren"></div>
+ <div id="collect"><svg><use href="#i-bolt"/></svg><span id="coins">0</span></div>
+ <div id="streak" hidden></div>
+</main>
+<section class="overlay" id="garage" hidden>
+<div class="panel choose"><header><h2>Fahrerlager</h2><button class="icon" data-back aria-label="Schließen"><svg><use href="#i-close"/></svg></button></header><p id="seatInfo"></p><div id="lineup"></div></div></section>
+<section class="overlay" id="how" hidden>
+ <div class="panel info"><header><h2>So fährst du</h2><button class="icon" data-back aria-label="Schließen"><svg><use href="#i-close"/></svg></button></header>
+ <p><b>1. Rechne im Kopf.</b> Dein Fahrzeug fährt von selbst. Die Aufgabe steht oben. Du hast je nach Tempo 8, 5,5 oder 3,8 Sekunden Zeit.</p>
+ <p><b>2. Wähle die Spur.</b> Tippe unten auf die richtige Zahl. Am Computer gehen auch die Tasten 1 bis 4 oder die Pfeiltasten. Die weiße Umrandung zeigt deine Wahl.</p>
+ <p><b>3. Hol dir den Turbo.</b> Am Tor zählt die markierte Antwort. Richtig gibt 150 Punkte und Schub. Ab der dritten richtigen Antwort in Folge sind es 180 Punkte. Bei einem Fehler siehst du die Lösung und kannst später noch einmal üben.</p>
+ <p><b>Extras.</b> Sammle Blitzmünzen für je 10 Punkte. Drücke auf der Rampe oder in der Luft die Leertaste oder tippe neben die Tasten für eine Drehung und 50 Punkte. Mit P pausierst du.</p>
+ <button class="main" data-back>Verstanden <svg><use href="#i-go"/></svg></button></div>
+</section>
+<section class="overlay" id="breaktime" hidden><div class="panel info short">
+<header><h2>Boxenstopp</h2><button class="icon" id="sound2" aria-label="Ton umschalten"><svg><use href="#i-mute"/></svg></button></header>
+<button class="main" id="resume">Weiterfahren <svg><use href="#i-go"/></svg></button>
+<button class="plain" id="restart">Neu starten</button><button class="plain" id="abort">Zum Hauptmenü</button>
+</div></section>
+<section class="overlay" id="finish" hidden>
+<div class="panel results"><header><h2 id="finTitle">Im Ziel!</h2><div id="finScore"></div></header>
+<div id="report"></div>
+<div class="summary"><img id="winner" alt=""><div><h3 id="reviewTitle"></h3><div id="mistakes"></div></div></div>
+<p id="cupResult" hidden></p><a class="main" id="zurSicherung" hidden>Zur Sicherung</a><div class="buttons"><button class="plain" id="menu">Menü</button><button class="plain" id="redo">Fehler üben</button><button class="main" id="again">Noch ein Rennen <svg><use href="#i-go"/></svg></button></div>
+</div></section>
+<section class="overlay" id="waiting" hidden><div class="panel standby"><h2 id="cupName">Klassencup</h2><img id="cupKart" alt=""><h3 id="cupCount"></h3><p id="cupText"></p><div class="buttons"><button class="plain" id="cupSound">Ton einschalten</button><button class="plain" id="change" hidden>Figur wechseln</button></div></div></section>
+<div id="cupNet" hidden></div>
+<div id="splash"><span>LINEAR<b>DRIFT</b></span><i></i></div>
+<div id="fail" hidden><strong>3D ist hier nicht verfügbar.</strong> Öffne das Spiel in einem Browser mit aktiviertem WebGL. Auf dem iPad funktioniert es am besten über einen Weblink in Safari.</div>
+<script src="libs/three.min.js"></script>
+<script src="garage.js"></script>
+<script src="stoff.js"></script>
+<script src="mathe.js"></script>
+<script src="grund.js"></script>
+<script src="strecke.js"></script>
+<script src="karts.js"></script>
+<script src="libs/peerjs.js"></script>
+<script src="netz.js"></script>
+<script src="klasse.js"></script>
+<script src="effekte.js"></script>
+<script src="rennen.js"></script>
+</body></html>

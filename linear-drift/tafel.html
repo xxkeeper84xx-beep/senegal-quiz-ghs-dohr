@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Linear Drift · Tafel</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/barlow.woff2);font-weight:700}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a1f48;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}
+dialog{font:700 20px/1.4 Barlow,Arial,sans-serif;color:#14213f;background:#fff;border:0;border-radius:16px;padding:26px 28px;width:min(92vw,470px)}dialog::backdrop{background:#061531c7}
+h2{margin:0 0 .3em;font-size:26px}p{margin:.2em 0 .8em}input[type=password]{font:inherit;width:100%;padding:12px;border:2px solid #5f7bb0;border-radius:10px}
+label.m{display:flex;gap:.6em;align-items:center;margin:.9em 0}label.m input{width:22px;height:22px}#falsch{color:#b3261e;min-height:1.4em;margin:.5em 0 0}
+.z{display:flex;gap:12px;justify-content:flex-end}button{font:inherit;padding:11px 20px;border-radius:10px;border:2px solid #5f7bb0;background:#fff;color:#14213f;cursor:pointer}button.j{background:#ffd21c;border-color:#d9ac00}
+</style></head>
+<body><iframe id="bild" title="Tafel"></iframe>
+<dialog id="tresor"><form method="dialog"><h2>Passwort der Lehrkraft</h2><p>Es öffnet die Lösungen der Sicherungsfragen.</p>
+<input type="password" id="pw" autocomplete="off" aria-label="Passwort"><p id="falsch" role="alert"></p>
+<label class="m"><input type="checkbox" id="merkpw">Auf diesem Gerät merken. Nur auf deinem eigenen Rechner.</label>
+<div class="z"><button type="button" id="ab">Abbrechen</button><button class="j" id="auf">Öffnen</button></div></form></dialog>
+<script src="libs/peerjs.js"></script><script src="stoff.js"></script><script src="fragen.js"></script><script src="loesungen.js"></script><script src="netz.js"></script><script src="leitung.js"></script><script src="tafel.js"></script></body></html>
