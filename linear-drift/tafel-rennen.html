@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Linear Drift · Klassencup</title>
+<link rel="stylesheet" href="stil.css">
+<style>
+body{background:radial-gradient(ellipse at 70% 22%,#19478f,transparent 58%),linear-gradient(148deg,#0d2858,#061531 62%);display:flex;flex-direction:column;gap:2.6vh;overflow:auto;padding:3.3vh 3vw 2.4vh}
+header,footer,.row,.invite,.codebox,.lane,.laps{display:flex;align-items:center;gap:.87em}
+header{justify-content:space-between}h2 i{color:#ffd816}h2{font-size:clamp(28px,4.2vmin,60px)}.line{display:flex;align-items:center;gap:.7em}
+header>div:first-child{display:flex;align-items:center;gap:.81em}
+#members{border:1.5px solid #6c93d3;border-radius:4em;padding:.43em .95em;font-size:.95em}
+#stat{color:#5dffde;font:var(--rush);font-size:1.44em}
+main{flex:1;display:grid;grid-template-columns:30% 1fr;gap:2.2vw;min-height:0}
+main.fill{grid-template-columns:1fr}
+.codebox{flex-direction:column;justify-content:center;text-align:center;padding:1.6vmin 1.7vmin;border-radius:1em;background:#092048c9;border:solid 2px #315387;overflow:auto}
+.codebox p{font-size:.98em;color:#dfeafa}.codebox b{font:var(--rush);font-size:1.25em}
+#qr{width:min(94%,33vh);line-height:0}#qr svg{display:block;width:100%;height:auto;fill:black;stroke:none;border-radius:4%}
+.codebox select{font-size:.78em;padding:.51em;border:1px solid #96cbff;text-align:center;appearance:auto}
+#link{font-size:.69em;overflow-wrap:anywhere;user-select:all;color:#a8e1ff}
+#board{overflow:auto;display:grid;grid-template:repeat(6,1fr)/repeat(4,1fr);gap:1vmin;align-content:stretch;grid-auto-flow:row}
+.lobby .row{justify-content:flex-start;border-radius:.81em;background:#21468199;border:1px solid #a1ccff35;font-size:.86em;gap:.33em;padding:0 .31em;min-height:0;position:relative;overflow:hidden}
+.lobby .row img{height:min(9.25vh,7.58vw);width:38%;object-fit:contain}
+.row span{display:block;color:#89fad8;font-size:.86em}.row.off span{color:#ffb882}.lobby .row b{font-size:1em}
+.row button{position:absolute;top:.19em;right:.4em;color:#c5e0ff;font-size:.93em;border-radius:50%;width:1.21em ;height:1.21em}
+#board.race{grid-template:repeat(var(--rows),minmax(0,1fr))/repeat(var(--cols),minmax(0,1fr));grid-auto-flow:column;gap:.61vh 2vw}
+.race .row{background:#082048b3;gap:.55em;border-radius:.53em;font-size:min(2.42vh,1.58vw);padding:.13em .78em}
+.race .num{font:var(--rush);font-size:1.48em;color:#7fefff;min-width:1.44em}.race .row b.name{font-size:.93em;width:8.21em}
+.race span{font-size:.76em}.race .lane{flex:1;height:52%;margin:0 .1em;background:linear-gradient(to bottom,#4e678a 0 7%,transparent 7% 93%,#4e678a 93% 100%);position:relative}
+.lane:after{content:"";position:absolute;right:0;top:-7%;height:114%;width:1.3em;background:repeating-conic-gradient(#fff 0 25%,#101934 0 50%) 0/50% 33.333%}
+.lane:before{content:"";position:absolute;width:100%;height:2px;top:50%;background:repeating-linear-gradient(90deg,transparent 0 8px,#7790b3 8px 24px)}
+.lane img{position:absolute;left:var(--p);top:50%;height:min(5.52vh,3.8vw);transform:translate(-50%,-50%);z-index:3;transition:left .44s linear}
+.lane i{position:absolute;width:var(--p);height:84%;background:linear-gradient(90deg,#18487c66,#12a8d5);border-radius:0 12px 12px 0}
+.race .pts{text-align:right;font:var(--rush);min-width:3.28em;color:#fff4af}.race .row:nth-child(-n+3) .num{color:#ffde25}
+.race .row:nth-child(-n+3){background:linear-gradient(105deg,#244886,#0f376b)}
+footer{gap:1vw}footer .plain,footer .main,footer label{font-size:clamp(13px,min(2.43vmin,1.58vw),33px)}
+footer select{font-size:1em;border:1px solid #6585a6;appearance:auto;padding:.45em .5em;background:#0d2956;margin-left:.52em;width:auto}
+footer .main{margin-left:auto}footer a.plain{color:#fff;text-decoration:none}footer p{font-size:.86em;color:#bbdaf8}button:disabled{opacity:.52}
+#note{color:#ffcf7e;font-size:.85em}#blank{grid-column:1/-1;align-self:start;color:#fff;font-size:1.17em;padding:.6em}
+#cups{display:flex;justify-content:center;align-items:end;gap:1.1em;background:radial-gradient(ellipse at 50% 100%,#1f66ac,#0f1f45);border-radius:1em;padding:1.02em .5em .35em}
+#cups .pod{flex-basis:26%;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:.91em;gap:.32em}
+.pod img{width:100%;height:12vh;object-fit:contain;filter:drop-shadow(0 3px 4px #07153696)}
+.pod b{font:var(--rush);font-size:1.15em;color:#071737;background:linear-gradient(#fff38e,#ffc10b);padding:.41em 1em 1.41em;border-radius:.52em;width:100%}
+.pod.c2 b{background:#c9dcf5;padding-bottom:.9em}.pod.c3 b{background:#ec9d68;padding-bottom:.61em}
+#wrap:has(#cups:not([hidden])) #board{max-height:42vh}.race.compact .row{font-size:min(1.82vh,1.2vw)}.race.compact .lane img{height:3.12vh}
+@media(max-aspect-ratio:6/5){body{padding:2vh 1.8vw}#board.lobby{grid-template:repeat(8,1fr)/repeat(3,1fr)}.row{font-size:1.13vw}#stat{font-size:1.13em}.lobby .row{font-size:1.32vw}.race .row{font-size:1.41vw}.codebox p{font-size:.77em}.race .row b.name{width:6.62em}}
+#strecke{height:31vh;flex:none;background:#0a1f48;border:2px solid #315387;border-radius:1em}#strecke svg{display:block;width:100%;height:100%;stroke:none}.race .row b.name{width:10.4em}
+</style></head>
+<body><header><div><h2>LINEAR<i>DRIFT</i></h2><span id="members">0 / 24</span></div><div id="stat">Klassencup</div></header>
+<div id="cups" hidden></div>
+<div id="strecke" hidden></div>
+<main id="wrap">
+<div class="codebox" id="invite">
+<b>Mach mit!</b>
+<div id="qr"></div>
+<p id="scan">Scanne den Code und wähle eine freie Figur.</p>
+<div id="link"></div><p id="netz" role="status"></p>
+</div>
+<section id="board" class="lobby"></section></main>
+<footer>
+<label id="topicBox">Thema<select id="topic"></select></label>
+<label id="paceBox">Tempo<select id="pace"><option value="12">Sehr ruhig</option><option value="8" selected>Ruhig</option><option value="5.5">Normal</option><option value="3.8">Rasant</option></select></label>
+<p id="info"></p><span id="note"></span>
+<button class="plain" id="lehrer">Lehreransicht</button><button class="plain" id="sichern">Zur Sicherung</button><button class="plain" id="new">Raum wechseln</button><button class="main" id="go" disabled>Rennen starten</button>
+</footer>
+<script src="libs/qrcode.js"></script><script src="garage.js"></script><script src="stoff.js"></script><script src="strecke-karte.js"></script><script src="tafel-rennen.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Linear Drift · Lehreransicht</title>
+<style>
+@font-face{font-family:Exo;src:url(assets/exo-2.woff2);font-weight:900;font-style:italic}@font-face{font-family:Barlow;src:url(assets/barlow.woff2);font-weight:700}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f6fb;color:#14213f;font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif}
+header{background:#0c2149;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}h1{font:italic 900 25px Exo,Arial;margin:0}h1 i{color:#ffd816}
+nav{display:flex;gap:6px}nav button{font:inherit;font-weight:600;color:#fff;background:none;border:0;border-radius:8px;padding:9px 15px;cursor:pointer}nav button[aria-selected=true]{background:#fff;color:#0c2149}
+#lage{margin-left:auto;color:#a8e1ff}.hin{background:#ffe9b8;padding:8px 24px}
+main{padding:20px 24px 48px;max-width:1320px;margin:auto}h2{font-size:21px;margin:26px 0 10px}h2:first-child{margin-top:0}h3{font-size:17px;margin:0 0 4px}
+#strecke{background:#0a1f48;border-radius:12px;height:200px}#strecke svg{width:100%;height:100%;display:block}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #dde5f0;vertical-align:middle}th{background:#e4ebf6;font-size:14px;vertical-align:bottom}td.m,th.m{text-align:center}
+.rolle{overflow-x:auto}td img{height:36px;width:44px;object-fit:contain;vertical-align:middle;margin-right:6px}td b{white-space:nowrap}td:has(img){white-space:nowrap}.fragen{margin-top:12px}
+input{font:inherit;width:125px;padding:5px 7px;border:1px solid #8fa1bd;border-radius:6px;background:#fff}
+.tor{display:inline-flex;gap:3px}.tor i{width:19px;height:19px;border-radius:4px;background:#e1e7f0;font:700 12px/19px Arial;text-align:center;color:#fff}.tor i.j{background:#13795b}.tor i.n{background:#c2410c}
+.st{display:inline-block;padding:3px 9px;border-radius:6px;font-weight:600;font-size:14px;white-space:nowrap}.sicher{background:#d3f0e3;color:#0b5a41}.wackelt{background:#ffeab8;color:#6a4500}.ueben{background:#fddccc;color:#8e2c06}.offen{background:#e7ecf4;color:#4b5b75}
+small{display:block;color:#4b5b75;font-size:13px}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(370px,1fr));gap:14px}.k{background:#fff;border-radius:12px;padding:16px 18px;break-inside:avoid}.k p{margin:6px 0}.k ul{margin:6px 0;padding-left:20px}.k.gross{grid-column:1/-1;background:#fff3dc}
+.knopf{font:inherit;font-weight:600;background:#0c2149;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #e0700a;outline-offset:2px}
+#leer{background:#fff;border-radius:12px;padding:22px}
+@media print{header nav,.hin,.knopf,#lage{display:none}body{background:#fff;font-size:12px}main{padding:0;max-width:none}main{display:flex;flex-direction:column}#s-planung{order:-1}#s-planung[hidden],#s-sicherung[hidden]{display:block!important}#s-rennen,.fragen{display:none}tr{break-inside:avoid}.seite{break-before:page}td,th{padding:4px 7px}td img{height:24px;width:30px}header{background:none;color:#000;padding:0 0 8px}h1 i{color:#000}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}input{border:0}.karten{grid-template-columns:1fr 1fr}@page{size:A4 landscape;margin:12mm}}
+</style></head>
+<body><header><h1>LINEAR<i>DRIFT</i></h1><nav role="tablist"><button role="tab" data-s="rennen">Rennen</button><button role="tab" data-s="sicherung">Sicherung</button><button role="tab" data-s="planung">Nächste Stunde</button></nav><span id="lage"></span></header>
+<div class="hin">Nur für dich: Dieses Fenster nicht auf den Beamer legen.</div>
+<main><section id="s-rennen"><div class="live"><div id="strecke"></div></div><h2 id="rTitel"></h2><div class="rolle" id="rTab"></div><h2>Falsche Antworten im Rennen</h2><div class="karten" id="rFehler"></div></section>
+<section id="s-sicherung" hidden><div id="sInhalt"></div></section>
+<section id="s-planung" hidden><div id="pInhalt"></div><p><button class="knopf" id="druck">Drucken oder als PDF sichern</button></p><small>Beim Raumwechsel und beim Schließen der Tafel sind alle Ergebnisse gelöscht. Namen bleiben nur in diesem Fenster und werden nicht übertragen.</small></section></main>
+<script src="garage.js"></script><script src="stoff.js"></script><script src="mathe.js"></script><script src="fragen.js"></script><script src="strecke-karte.js"></script><script src="auswertung.js"></script><script src="lehrer.js"></script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Linear Drift · Sicherung an der Tafel</title>
+<style>
+@font-face{font-family:Exo;src:url(assets/exo-2.woff2);font-weight:900;font-style:italic}@font-face{font-family:Barlow;src:url(assets/barlow.woff2);font-weight:700}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;height:100vh;background:linear-gradient(150deg,#123572,#081833 65%);color:#fff;font:700 clamp(17px,2.5vh,34px)/1.35 Barlow,Arial,sans-serif;display:flex;flex-direction:column;gap:2vh;padding:3vh 3vw}
+header,footer{display:flex;align-items:center;gap:1em}h1{font:italic 900 1.7em Exo,Arial;margin:0}h1 i{color:#ffd816}#zahl{margin-left:auto;color:#5dffde}
+main{flex:1;min-height:0;display:flex;gap:3vw}#qr{flex:0 0 min(38vw,62vh)}#qr svg{display:block;width:100%;height:auto;border-radius:12px}
+#start{display:flex;gap:4vw;align-items:center;flex:1}#start h2{font-size:1.7em;margin:0 0 .5em}#link{font-size:.8em;color:#a8e1ff;overflow-wrap:anywhere}
+#frage{flex:1;display:grid;grid-template-columns:1fr;gap:1.6vh;align-content:center}#frage.mitbild{grid-template-columns:auto 1fr;column-gap:3vw}#frage.mitbild>*{grid-column:2}#frage.mitbild>.gr{grid-column:1;grid-row:1/9;height:62vh}
+.gr{fill:none}.t{color:#9fd4ff}.f{font-size:1.5em}.q{font-size:1.25em}
+.b{display:grid;grid-template-columns:minmax(0,1fr) 32% 4.4em;align-items:center;gap:1em;background:#ffffff12;border:3px solid transparent;border-radius:.5em;padding:.45em .8em}.b.r{border-color:#35d59a;background:#35d59a26}
+.b div{height:1.1em;background:#ffffff1f;border-radius:.3em;overflow:hidden}.b div i{display:block;height:100%;background:#7fb4ff}.b.r div i{background:#35d59a}.b span:last-child{text-align:right}
+.w{background:#fff3dc;color:#14213f;border-radius:.5em;padding:.6em .9em}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:1.5vh 3vw}
+button,select{font:inherit;color:#fff;background:#1b4a96;border:2px solid #5f93dc;border-radius:.6em;padding:.45em 1em;cursor:pointer}button.main{background:#ffd21c;color:#14213f;border-color:#fff;margin-left:auto}button:disabled{opacity:.4}footer a{color:#a8e1ff}
+button:focus-visible{outline:4px solid #fff}
+</style></head>
+<body><header><h1>LINEAR<i>DRIFT</i></h1><span>Sicherung</span><span id="zahl"></span></header>
+<main><div id="start"><div id="qr"></div><div><h2 id="titel"></h2><p id="text"></p><div id="link"></div></div></div><section id="frage" hidden></section></main>
+<footer><button id="rennen">Zum Rennen</button><button id="lehrer">Lehreransicht</button><label id="satzBox">Fragen <select id="satz"></select></label><button id="zur">Zurück</button><button id="vor">Weiter</button><span id="note"></span><button class="main" id="go">Abfrage öffnen</button></footer>
+<script src="libs/qrcode.js"></script><script src="stoff.js"></script><script src="mathe.js"></script><script src="fragen.js"></script><script src="tafel-sicherung.js"></script></body></html>
