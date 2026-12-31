@@ -169,7 +169,7 @@ el('topic').onchange = () => {
 el('lehrer').onclick = () => parent.lehrer();
 el('sichern').onclick = () => parent.zeigen('sicherung');
 el('new').onclick = () => {
-  if (!data.rows.length || confirm('Neuen QR-Code erzeugen und alle Plätze freigeben? Die Ergebnisse in der Lehreransicht werden dabei gelöscht.')) call('new');
+  if (!data.rows.length || confirm('Raum leeren und alle Plätze freigeben? Die Ergebnisse in der Lehreransicht werden dabei gelöscht.')) call('new');
 };
 el('board').onclick = (e) => {
   let b = e.target.closest('button[data-remove]');
