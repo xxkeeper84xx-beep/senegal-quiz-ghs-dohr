@@ -163,8 +163,8 @@ kanal.onmessage = ({ data }) => {
   zuletzt = Date.now();
   t = data.stand;
   if (t.loesung) for (const k in t.loesung) loesungDazu(k, t.loesung[k]);
-  if (merk !== 'LinearDrift.namen.' + t.code) {
-    merk = 'LinearDrift.namen.' + t.code;
+  if (merk !== 'LinearDrift.namen.' + t.sitzung) {
+    merk = 'LinearDrift.namen.' + t.sitzung;
     namen = {};
     try {
       namen = JSON.parse(sessionStorage.getItem(merk)) || {};

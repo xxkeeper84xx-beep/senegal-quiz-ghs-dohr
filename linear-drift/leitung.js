@@ -3,6 +3,8 @@
 'use strict';
 const zufall = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => x.toString(16).padStart(2, '0')).join('');
 let loesung = null,
+  fest = null,
+  sitzung = zufall(4),
   netzText = '';
 const topics = ['lin', 'zuo', ...STOFF.map((s) => s.k), ...GRUNDLAGEN.map((g) => g[0])],
   paces = ['12', '8', '5.5', '3.8'];
@@ -48,7 +50,8 @@ function reset(wipe) {
   timer = 0;
   if (wipe) {
     players = [];
-    code = zufall(4).toUpperCase();
+    code = fest || zufall(4).toUpperCase();
+    sitzung = zufall(4);
     check = neueSicherung('A');
     altSicherungen = [];
     runden = [];
@@ -137,6 +140,7 @@ function hostRuf(b) {
         ...state(true),
         runden: mode === 'open' ? runden : [...runden, rundeJetzt()],
         loesung,
+        sitzung,
         sicherungen: [...altSicherungen, ...(check.phase === 'zu' ? [] : [check])].map(sicherungSicht),
       });
     case 'state':
@@ -249,7 +253,7 @@ function merken() {
   try {
     sessionStorage.setItem(
       ABLAGE,
-      JSON.stringify({ players, code, mode, round, launch, seed, topic, pace, timer, runden, check: packen(check), alt: altSicherungen.map(packen) }),
+      JSON.stringify({ players, code, sitzung, mode, round, launch, seed, topic, pace, timer, runden, check: packen(check), alt: altSicherungen.map(packen) }),
     );
   } catch {}
 }
@@ -257,7 +261,7 @@ reset(true);
 try {
   const z = JSON.parse(sessionStorage.getItem(ABLAGE));
   if (z?.code) {
-    ({ players, code, mode, round, launch, seed, topic, pace, timer, runden } = z);
+    ({ players, code, sitzung, mode, round, launch, seed, topic, pace, timer, runden } = z);
     check = auspacken(z.check);
     altSicherungen = z.alt.map(auspacken);
   }

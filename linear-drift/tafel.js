@@ -19,6 +19,7 @@ function verbinden() {
   peer?.destroy();
   raum = code;
   netzText = 'Verbindung wird aufgebaut …';
+  let offen = false;
   const p = (peer = new Peer(VORSATZ + raum, window.PEER_OPT || {})),
     nochmal = (text) => {
       if (p !== peer) return;
@@ -27,6 +28,7 @@ function verbinden() {
       neustart = setTimeout(verbinden, 3000);
     };
   p.on('open', () => {
+    offen = true;
     if (p === peer) netzText = 'Bereit. Niemand muss sich anmelden.';
   });
   p.on('connection', (c) => {
@@ -42,26 +44,24 @@ function verbinden() {
     });
   });
   p.on('disconnected', () => {
-    if (p !== peer || p.destroyed) return;
+    if (p !== peer || p.destroyed || !offen) return;
     // Verbundene Geräte fahren weiter, nur neue können gerade nicht dazukommen.
     netzText = 'Der Vermittlungsdienst ist weg. Ich verbinde neu …';
     setTimeout(() => p === peer && !p.destroyed && p.disconnected && p.reconnect(), 2000);
   });
   p.on('error', (e) => {
-    if (e.type === 'unavailable-id') nochmal('Der Raum wird wieder geöffnet …');
+    if (e.type === 'unavailable-id') nochmal('Der Raum ist noch belegt. Ist die Tafel in einem anderen Fenster oder Gerät offen? Schließe sie dort.');
     else if (p.destroyed || !p.open) nochmal('Keine Verbindung. Vielleicht sperrt das Netz den Dienst. Ich versuche es weiter …');
   });
 }
-setInterval(() => {
-  if (raum !== code) verbinden();
-  merken();
-}, 1000);
-verbinden();
 // ---------- Lösungen ----------
 const PW = 'LinearDrift.passwort';
+let raumFest = null;
 async function probieren(text) {
   try {
-    loesung = await tresorOeffnen(text);
+    const z = await tresorOeffnen(text);
+    loesung = z.fragen;
+    raumFest = z.raum;
     return true;
   } catch {
     return false;
@@ -123,4 +123,20 @@ addEventListener('beforeunload', (e) => {
 const wach = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wach());
 wach();
-zeigen(check.phase === 'zu' ? 'rennen' : 'sicherung');
+// tafel.html?klasse öffnet den festen Raum, dessen QR-Code in der Präsentation steht.
+async function starten() {
+  if (new URLSearchParams(location.search).has('klasse')) {
+    $('wozu').textContent = 'Es öffnet deinen Klassenraum und die Lösungen der Sicherungsfragen.';
+    if (await entsperren()) {
+      fest = raumFest;
+      if (code !== fest) reset(true);
+    }
+  }
+  verbinden();
+  setInterval(() => {
+    if (raum !== code) verbinden();
+    merken();
+  }, 1000);
+  zeigen(check.phase === 'zu' ? 'rennen' : 'sicherung');
+}
+starten();
