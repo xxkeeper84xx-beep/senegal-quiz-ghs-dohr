@@ -2,7 +2,7 @@
 'use strict';
 const el = (id) => document.getElementById(id);
 el('satz').innerHTML =
-  '<optgroup label="Fünf Fragen gemischt"><option value="A">Lineare Funktionen, Satz A</option><option value="B">Lineare Funktionen, Satz B</option><option value="zuo">Zuordnungen (Stunde 1–5)</option></optgroup><optgroup label="Drei Fragen zur Stunde">' +
+  '<optgroup label="Fünf Fragen gemischt"><option value="A">Lineare Funktionen, Satz A</option><option value="B">Lineare Funktionen, Satz B</option></optgroup><optgroup label="Drei Fragen zur Stunde">' +
   STOFF.map((s) => `<option value="${s.k}">${s.n} · ${s.t}</option>`).join('') +
   '</optgroup>';
 let gewaehlt = false;

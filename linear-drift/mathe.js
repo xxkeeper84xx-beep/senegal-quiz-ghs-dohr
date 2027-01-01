@@ -4,8 +4,11 @@ function randomFrom(n) {
   return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 const LINEAR = ['mb', 'graph', 'wert', 'gleich', 'sach'],
-  SCHRITTE = ['punkt', 'prop', 'anti', 'dreisatz', 'funk', 'start', 'probe', 'steil', 'dreieck', 'zeichnen', 'mess', 'tarif'],
-  ZUORDNUNG = ['punkt', 'prop', 'anti', 'funk'];
+  SCHRITTE = ['punkt', 'prop', 'anti', 'funk', 'start', 'probe', 'steil', 'dreieck', 'zeichnen', 'zwei', 'mess'],
+  // Kurze Wiederholung aus Klasse 7/8, zählt als ein Thema
+  ZUORDNUNG = ['punkt', 'prop', 'anti'],
+  // Gemischtes Rennen: dieselben Aufgabenarten wie in der Klassenarbeit
+  GEMISCHT = ['wert', 'mb', 'graph', 'dreieck', 'zeichnen', 'zwei', 'gleich', 'sach'];
 // Zahl mit richtigem Minuszeichen, Term m·x + b in Schreibweise des Hefts
 const zahl = (v) => String(v).replace('-', '−'),
   klammer = (v) => (v < 0 ? '(' + zahl(v) + ')' : String(v)),
@@ -41,10 +44,10 @@ function drawTasks(type, seed, practice = []) {
       near,
       short = '',
       sub = '';
-    const art = type === 'lin' ? LINEAR[int(0, 4)] : type === 'zuo' ? ZUORDNUNG[int(0, 3)] : type,
+    const art = type === 'lin' ? GEMISCHT[int(0, 7)] : type === 'zuo' ? ZUORDNUNG[int(0, 2)] : type,
       vz = () => (rnd() < 0.5 ? -1 : 1);
     if (LINEAR.includes(art)) return { ...linear(art, int, vz, rnd), art };
-    if (SCHRITTE.includes(art)) return { ...schritt(art, int, vz, rnd), art };
+    if (SCHRITTE.includes(art)) return { ...schritt(art, int, vz, rnd), art: type === 'zuo' ? 'zuo' : art };
     switch (type) {
       case 'plus': {
         a = int(13, 64);
@@ -111,22 +114,24 @@ function drawTasks(type, seed, practice = []) {
   function linear(art, int, vz, rnd) {
     let m, b, x, v;
     if (art === 'mb' || art === 'graph') {
+      // Jeder dritte Graph hat Achsen in Zweierschritten, wie in der Klassenarbeit
+      const zweier = art === 'graph' && rnd() < 0.34;
       do {
         m = vz() * int(1, art === 'mb' ? 6 : 3);
-        b = vz() * int(1, art === 'mb' ? 9 : 3);
-      } while (Math.abs(m) === Math.abs(b));
+        b = vz() * (zweier ? 2 * int(1, 2) : int(1, art === 'mb' ? 9 : 3));
+      } while (Math.abs(m) === Math.abs(b) || (zweier && Math.abs(m) === Math.abs(b) / 2));
       const s = rnd() < 0.5,
         n = s ? 'm' : 'b';
       v = s ? m : b;
       return {
-        text: (art === 'mb' ? 'y = ' + term(m, b) : 'Graph ' + term(m, b)) + ' · ' + n,
+        text: (art === 'mb' ? 'y = ' + term(m, b) : 'Graph ' + term(m, b) + (zweier ? ' in Zweierschritten' : '')) + ' · ' + n,
         kopf: s ? 'Wie groß ist die Steigung?' : 'Wie groß ist der Startwert?',
         zeile: (art === 'mb' ? 'y = ' + term(m, b) + ', &nbsp;' : '') + n + ' = ?',
         short: 'y = ' + term(m, b) + ' → ' + n,
-        graph: art === 'graph' ? { m, b } : null,
+        graph: art === 'graph' ? { m, b, ...(zweier ? { e: 2 } : {}) } : null,
         value: v,
-        near: [s ? b : m, -v, s ? -b : -m],
-        fehl: [[s ? b : m, 'm und b vertauscht'], [-v, 'Vorzeichen falsch'], [s ? -b : -m, 'm und b vertauscht']],
+        near: [...(zweier && !s ? [b / 2] : []), s ? b : m, -v, s ? -b : -m],
+        fehl: [[s ? b : m, 'm und b vertauscht'], [-v, 'Vorzeichen falsch'], [s ? -b : -m, 'm und b vertauscht'], ...(zweier && !s ? [[b / 2, 'Zweierschritte an der Achse übersehen']] : [])],
         neg: true,
         m,
         b,
@@ -261,8 +266,6 @@ function drawTasks(type, seed, practice = []) {
           { neg: false },
         );
       }
-      case 'dreisatz':
-        return schritt(rnd() < 0.5 ? 'prop' : 'anti', int, vz, rnd);
       case 'funk': {
         const xs = [],
           ys = [];
@@ -332,6 +335,21 @@ function drawTasks(type, seed, practice = []) {
         x = int(1, 3);
         return auf(f + ' · ' + x + ' rechts', 'Du zeichnest ' + f + '. Gehe ' + x + ' nach rechts.', 'Hoch (+) oder runter (−): ?', x + ' · ' + klammer(m), m * x, [[-m * x, 'hoch und runter verwechselt'], [b, 'm und b vertauscht'], [m * x + b, 'b noch einmal addiert'], [m, 'nur einen Schritt gerechnet']]);
       }
+      // Gleichung aus zwei Punkten: erst m, dann einen Punkt einsetzen und b ausrechnen
+      case 'zwei': {
+        const dx = int(1, 3);
+        do {
+          m = vz() * int(1, 3);
+          x = int(1, 3);
+          b = vz() * int(1, 6);
+          y = m * x + b;
+        } while (Math.abs(m) === Math.abs(b) || y === b || y === 0);
+        const A = 'A(' + x + ' | ' + zahl(y) + ')',
+          B = 'B(' + (x + dx) + ' | ' + zahl(y + m * dx) + ')',
+          F = [[y + m * x, 'Vorzeichen beim Umstellen falsch'], [m, 'm statt b genannt'], [y, 'm · x nicht abgezogen'], [-b, 'Vorzeichen von b falsch'], [y - m, 'x beim Einsetzen vergessen'], [b + 1, 'verrechnet'], [b - 1, 'verrechnet']].filter(([q], i, l) => q !== b && l.findIndex((z) => z[0] === q) === i);
+        if (rnd() < 0.5) return auf('m = ' + zahl(m) + ' durch ' + A + ' · b', 'Eine Gerade hat m = ' + zahl(m) + ' und geht durch ' + A + '.', 'b = ?', zahl(y) + ' = ' + zahl(m) + ' · ' + x + ' + b → b', b, F);
+        return auf(A + ' ' + B + ' · b', 'Gerade durch ' + A + ' und ' + B, 'Erst m, dann b = ?', 'm = ' + zahl(m) + ', ' + zahl(y) + ' = ' + zahl(m) + ' · ' + x + ' + b → b', b, F);
+      }
       case 'mess': {
         m = int(2, 5);
         b = int(3, 9);
@@ -345,14 +363,6 @@ function drawTasks(type, seed, practice = []) {
         x = c + int(1, 3);
         v = m * x + b;
         return auf('Becher ' + a + ':' + A + ' ' + c + ':' + B + ' ' + x, kopf, w(x) + ': ? cm', B + ' + ' + (x - c) + ' · ' + m, v, [[B + B - A, 'Unterschied falsch weitergeführt'], [m * x, 'Startwert vergessen'], [v + m, 'einen Schritt zu viel'], [v - m, 'einen Schritt zu wenig']], { neg: false });
-      }
-      case 'tarif': {
-        x = int(2, 9);
-        const m2 = int(1, 3),
-          m1 = m2 + int(1, 3),
-          b1 = int(1, 6),
-          b2 = b1 + (m1 - m2) * x;
-        return auf('A ' + b1 + '+' + m1 + 'x B ' + b2 + '+' + m2 + 'x', 'A: ' + b1 + ' € + ' + m1 + ' € pro km. B: ' + b2 + ' € + ' + m2 + ' € pro km.', 'Gleich teuer bei ? km', '(' + b2 + ' − ' + b1 + ') : ' + (m1 - m2), x, [[b2 - b1, 'nur die Grundpreise verglichen'], [m1 - m2, 'nur die Preise pro km verglichen'], [x + 1, 'verrechnet'], [x - 1, 'verrechnet'], [x + 2, 'verrechnet']], { neg: false });
       }
     }
   }
@@ -401,7 +411,7 @@ function graphBild(f, klasse = '') {
     `<svg class="${klasse}" viewBox="0 0 200 220" role="img" aria-label="${f.p ? 'Punkt P im Koordinatensystem' : 'Graph einer linearen Funktion'}"><defs><clipPath id="gk"><rect x="20" y="10" width="160" height="200"/></clipPath></defs><rect width="200" height="220" rx="8" fill="#fff"/>` +
     `<g stroke="#c9d5e6" stroke-width="1.4">${s}</g><g stroke="#14213f" stroke-width="3"><path d="M14 ${Y(0)}H188M${X(0)} 214V6"/></g>` +
     (f.p ? '' : `<path clip-path="url(#gk)" d="M${X(-4)} ${Y(-4 * f.m + f.b)}L${X(4)} ${Y(4 * f.m + f.b)}" stroke="#d63a0a" stroke-width="5"/>`) +
-    `<g font-size="17" font-weight="700" fill="#14213f" stroke="#fff" stroke-width="5" paint-order="stroke"><text x="${X(1) - 4}" y="${Y(0) + 18}">1</text><text x="${X(0) - 15}" y="${Y(1) + 6}">1</text><text x="184" y="${Y(0) - 7}">x</text><text x="${X(0) + 8}" y="17">y</text>` +
+    `<g font-size="17" font-weight="700" fill="#14213f" stroke="#fff" stroke-width="5" paint-order="stroke">${(f.e === 2 ? [2, 4] : [1]).map((n) => `<text x="${X(n) - 4 - (n > 3 ? 4 : 0)}" y="${Y(0) + 18}">${n}</text><text x="${X(0) - 15}" y="${Y(n) + 6}">${n}</text>`).join('')}<text x="184" y="${Y(0) - 7}">x</text><text x="${X(0) + 8}" y="17">y</text>` +
     (f.p ? `<text x="${X(f.p[0]) + 9}" y="${Y(f.p[1]) - 7}" fill="#d63a0a" font-size="20">P</text></g><circle cx="${X(f.p[0])}" cy="${Y(f.p[1])}" r="6.5" fill="#d63a0a" stroke="none"/>` : '</g>') +
     '</svg>'
   );

@@ -6,7 +6,7 @@ let loesung = null,
   fest = null,
   sitzung = zufall(4),
   netzText = '';
-const topics = ['lin', 'zuo', ...STOFF.map((s) => s.k), ...GRUNDLAGEN.map((g) => g[0])],
+const topics = ['lin', ...STOFF.map((s) => s.k), ...GRUNDLAGEN.map((g) => g[0])],
   paces = ['12', '8', '5.5', '3.8'];
 let players = [],
   code,
